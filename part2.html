@@ -1979,6 +1979,16 @@
         }
       }
     </style>
+    <script>
+      // Keep downloaded copies and local previews offline.
+      if (location.hostname === "sethuiyer.github.io") {
+        const tracker = document.createElement("script");
+        tracker.async = tracker.defer = true;
+        tracker.src = "https://beampipe.io/js/tracker.js";
+        tracker.setAttribute("data-beampipe-domain", "sethuiyer.github.io");
+        document.head.append(tracker);
+      }
+    </script>
   </head>
   <body id="top">
     <a class="skip" href="#story">Skip to the essay</a>
@@ -1999,6 +2009,7 @@
         <div class="menu">
           <a href="index.html">← Part I</a>
           <a href="#circuit">Circuit explorer</a>
+          <a href="part3.html">Part III →</a>
           <span class="divider" aria-hidden="true"></span>
           <button id="menuToggle" aria-controls="contents" aria-expanded="false">
             Contents
@@ -2048,6 +2059,7 @@
             ><a href="#challenge"><b>08</b>Test your intuition</a
             ><a href="#sources"><b>09</b>Sources and context</a
             ><a href="index.html"><b>←</b>Part I · Squeezing space</a>
+            <a href="part3.html"><b>→</b>Part III · Programming dissipation</a>
           </nav>
         </div>
       </div>
@@ -2204,6 +2216,7 @@
         <div><span>Author</span>Sethu Iyer</div>
         <div>
           <span>Series</span><a href="index.html">← Part I · Squeezing space</a>
+          &nbsp; / &nbsp; <a href="part3.html">Part III →</a>
         </div>
         <div>
           <span>Explore</span><a href="#nandLab">Build a NAND</a> &nbsp; / &nbsp;
@@ -3765,6 +3778,7 @@
                 Space</a
               >
             </p>
+            <p><a href="part3.html">Next, run a four-bit program in Part III · Programming Dissipation →</a></p>
           </div>
         </section>
       </article>
@@ -3774,6 +3788,7 @@
         <span>Sethu Iyer &nbsp; / &nbsp; Part 02</span>
         <div class="buttons">
           <a href="index.html">← Read Part I</a>
+          <a href="part3.html">Read Part III →</a>
           <a href="part2.html" download="part2.html" id="downloadEssay"
             >Save for offline reading</a
           >

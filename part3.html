@@ -1,0 +1,4868 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Programming Dissipation · Sethu Iyer</title>
+    <meta name="author" content="Sethu Iyer" />
+    <meta
+      name="description"
+      content="Run a four-bit computer made of controlled pairwise exchanges. Edit its assembly, inspect a single pulse and explore computation without a clock. An interactive essay by Sethu Iyer."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Programming Dissipation" />
+    <meta
+      property="og:description"
+      content="Run a four-bit computer made of controlled pairwise exchanges. Edit its assembly, inspect a single pulse and explore computation without a clock. An interactive essay by Sethu Iyer."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ffffff'/%3E%3Cg fill='none' stroke='%232457e8' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='16' ry='7' transform='rotate(-40 20 20)'/%3E%3Ccircle cx='20' cy='20' r='16'/%3E%3C/g%3E%3Ccircle cx='20' cy='5' r='4' fill='%23f03649'/%3E%3C/svg%3E"
+    />
+    <script>
+      try {
+        const choice = localStorage.getItem("squeeze-theme");
+        if (
+          choice === "dark" ||
+          (!choice && matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {
+        // Private windows may disallow persistent preferences.
+      }
+    </script>
+    <style>
+      /* Paper, ink and type */
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --ink: #151a24;
+        --muted: #515c70;
+        --blue: #2457e8;
+        --pale: #eef4ff;
+        --red: #cd3044;
+        --hot: #f03649;
+        --gold: #996010;
+        --card: #ffffff;
+        --rule: #dce2eb;
+        --axis: #8797b0;
+        --soft: #f5f7fb;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        --gutter: clamp(20px, 5.2vw, 94px);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #10141e;
+        --ink: #f3f6fc;
+        --muted: #b2bfd4;
+        --blue: #8dafff;
+        --pale: #1b2b4d;
+        --red: #ff8394;
+        --hot: #ff5066;
+        --gold: #f1bf69;
+        --card: #151c2b;
+        --rule: #344259;
+        --axis: #7386ab;
+        --soft: #1c2638;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 90px;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font: 17px/1.55 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        color: var(--ink);
+        background: var(--pale);
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 0.19em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--blue);
+      }
+      button,
+      select {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button,
+      input,
+      select,
+      summary {
+        touch-action: manipulation;
+      }
+      input[type="range"] {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        cursor: pointer;
+        height: 36px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 4px;
+        border-radius: 5px;
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      svg text {
+        user-select: none;
+      }
+      figure,
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote {
+        margin: 0;
+      }
+      output,
+      .tabnums {
+        font-variant-numeric: tabular-nums;
+      }
+      .skip {
+        position: fixed;
+        z-index: 15;
+        top: 6px;
+        left: 10px;
+        transform: translateY(-160%);
+        background: var(--card);
+        padding: 12px 20px;
+      }
+      .skip:focus {
+        transform: none;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .frame {
+        width: min(1300px, 100% - 2 * var(--gutter));
+        margin-inline: auto;
+      }
+      /* The reading bar */
+      header {
+        position: sticky;
+        top: 0;
+        background: var(--paper);
+        z-index: 10;
+        border-bottom: 1px solid var(--rule);
+      }
+      header .frame,
+      .identity,
+      .menu,
+      .menu button {
+        display: flex;
+        align-items: center;
+      }
+      header .frame {
+        justify-content: space-between;
+        height: 72px;
+      }
+      .identity {
+        gap: 11px;
+        color: var(--ink);
+        text-decoration: none;
+        font: 600 23px/1 var(--serif);
+        letter-spacing: -0.04em;
+      }
+      .menu {
+        position: relative;
+        gap: 22px;
+      }
+      .menu button,
+      .menu > a {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        justify-content: center;
+        font: 550 14px/1.3 var(--sans);
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .menu button:hover,
+      .menu a:hover {
+        color: var(--blue);
+      }
+      .menu .divider {
+        height: 20px;
+        width: 1px;
+        background: var(--rule);
+      }
+      #theme {
+        width: 44px;
+        margin-inline: -12px 0;
+      }
+      [data-theme="dark"] #moon,
+      :root:not([data-theme="dark"]) #sun {
+        display: none;
+      }
+      #contents {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        padding: 10px;
+        width: min(340px, 89vw);
+        max-height: 75svh;
+        overflow: auto;
+        box-shadow: 0 12px 44px #0b312021;
+      }
+      #contents a {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 15px;
+        padding: 12px;
+        border-radius: 9px;
+      }
+      #contents a:hover {
+        background: var(--pale);
+      }
+      #contents b {
+        padding-right: 14px;
+        color: var(--blue);
+        font: 13px var(--mono);
+      }
+      #readBar {
+        position: absolute;
+        top: 100%;
+        height: 2px;
+        background: var(--blue);
+        width: 100%;
+        left: 0;
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      /* Frontispiece */
+      .cover {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 1.5%;
+        padding-block: clamp(48px, 5.1vw, 90px);
+      }
+      .eyebrow,
+      .labtitle,
+      .kicker,
+      .smallprint {
+        font: 600 12px/1.45 var(--mono);
+        letter-spacing: 0.115em;
+        text-transform: uppercase;
+        color: var(--blue);
+      }
+      .eyebrow,
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 35px;
+        height: 2px;
+        background: var(--red);
+      }
+      .cover h1 {
+        font: 400 clamp(44px, 5.05vw, 74px)/1.025 var(--serif);
+        letter-spacing: -0.053em;
+        margin-block: 25px;
+      }
+      .cover h1 span {
+        display: block;
+      }
+      .cover h1 i {
+        color: var(--blue);
+        font-weight: normal;
+      }
+      .standfirst {
+        max-width: 32em;
+        padding-right: 7%;
+        font: 400 clamp(18px, 1.55vw, 23px)/1.5 var(--serif);
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+      .hero-cta {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        margin-top: 34px;
+      }
+      .filled,
+      .plain,
+      .toggle-group button,
+      .action,
+      .tool-select {
+        padding: 10px 16px;
+        min-height: 44px;
+        font: 580 14px/1.35 var(--sans);
+        border-radius: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+      }
+      .filled,
+      .toggle-group [aria-pressed="true"] {
+        color: var(--card);
+        background-color: var(--blue);
+      }
+      .hero-cta .filled {
+        min-height: 54px;
+        padding: 14px 24px;
+        font-size: 16px;
+      }
+      .filled:hover {
+        filter: brightness(1.1);
+      }
+      .plain {
+        text-decoration: none;
+        color: var(--ink);
+        padding: 0;
+        font-size: 15px;
+      }
+      .plain:hover {
+        color: var(--blue);
+      }
+      #frontArt {
+        width: 100%;
+      }
+      .front-controls {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding-inline: 8%;
+        margin-top: 5px;
+      }
+      .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 100%;
+      }
+      .icon-btn:hover {
+        background: var(--pale);
+      }
+      #introPct {
+        font: 13px var(--mono);
+        min-width: 4ch;
+        text-align: right;
+      }
+      #coverFig figcaption {
+        text-align: center;
+        margin: 5px auto 0;
+        font-size: 13px;
+        color: var(--muted);
+        letter-spacing: 0.008em;
+      }
+      #coverFig figcaption b {
+        font: 600 12px var(--mono);
+        color: var(--blue);
+      }
+      /* Reading column */
+      .start-rule {
+        border-top: 1px solid var(--rule);
+      }
+      article {
+        width: min(960px, 100% - var(--gutter) * 2);
+        margin-inline: auto;
+      }
+      .chapter {
+        margin: clamp(65px, 7vw, 112px) auto;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .pull,
+      .source-list,
+      .end-credit {
+        max-width: 704px;
+        margin-inline: auto;
+      }
+      .copy {
+        font: 400 clamp(19px, 1.58vw, 22px)/1.66 var(--serif);
+        text-wrap: pretty;
+      }
+      .kicker {
+        margin-bottom: 18px;
+      }
+      .kicker::after {
+        content: "";
+        background: var(--rule);
+        height: 1px;
+        width: 54px;
+      }
+      h2,
+      h3 {
+        font-family: var(--serif);
+        text-wrap: balance;
+        font-weight: 400;
+      }
+      h2 {
+        font-size: clamp(37px, 3.55vw, 56px);
+        letter-spacing: -0.04em;
+        line-height: 1.09;
+        margin: 0 0 28px;
+      }
+      h3 {
+        font-size: clamp(27px, 2.3vw, 34px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        margin-block: 38px 16px;
+      }
+      .copy p + p,
+      .copy ul + p {
+        margin-top: 1.03em;
+      }
+      .copy strong {
+        font-weight: 600;
+      }
+      .copy .footlink {
+        font: 12px var(--mono);
+        vertical-align: super;
+      }
+      .copy ul {
+        padding-left: 1.15em;
+      }
+      .copy li {
+        margin-block: 0.6em;
+      }
+      .copy li::marker {
+        color: var(--blue);
+      }
+      .copy .aside {
+        font: 15px/1.65 var(--sans);
+        color: var(--muted);
+        margin-top: 1.6em;
+      }
+      .eq {
+        text-align: center;
+        color: var(--blue);
+        line-height: 1.45;
+        font-size: clamp(21px, 2.3vw, 32px);
+        padding: 14px 0;
+        margin: 14px auto;
+        font-family: var(--serif);
+        text-wrap: balance;
+      }
+      .eq sub,
+      .eq sup {
+        font-size: 0.63em;
+      }
+      .eq .term {
+        white-space: nowrap;
+      }
+      .eq.major {
+        background: var(--pale);
+        padding: 26px 12px;
+        margin-block: 32px;
+        border-radius: 10px;
+      }
+      .eq math {
+        margin-inline: auto;
+      }
+      .bar {
+        text-decoration: overline;
+      }
+      .pull {
+        border-left: 3px solid var(--red);
+        padding-left: 24px;
+        margin-block: 38px;
+        font: italic clamp(26px, 2.4vw, 36px)/1.28 var(--serif);
+        color: var(--blue);
+        text-wrap: balance;
+      }
+      .math-note,
+      .check {
+        border-block: 1px solid var(--rule);
+        margin-block: 32px;
+      }
+      .math-note summary,
+      .check summary {
+        list-style: none;
+        padding-block: 20px;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        font: 600 16px/1.5 var(--sans);
+        color: var(--blue);
+        cursor: pointer;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      details > summary::after {
+        content: "+";
+        font: 22px var(--mono);
+        align-self: center;
+      }
+      details[open] > summary::after {
+        content: "−";
+      }
+      details .copy {
+        font-size: 18px;
+        padding-bottom: 28px;
+      }
+      details .eq {
+        font-size: clamp(19px, 1.8vw, 25px);
+      }
+      .check {
+        padding: 23px 0 0;
+      }
+      .check p {
+        font: 20px/1.5 var(--serif);
+        margin-top: 8px;
+      }
+      .check details p {
+        color: var(--muted);
+        padding-bottom: 22px;
+        margin: 0;
+      }
+      .check b {
+        font: 600 12px/1.4 var(--mono);
+        color: var(--red);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Shared apparatus */
+      .lab {
+        margin: clamp(32px, 4vw, 55px) auto;
+        max-width: 960px;
+        padding: clamp(16px, 3vw, 36px);
+        border: 1px solid var(--rule);
+        border-radius: 20px;
+        background: var(--card);
+        font: 15px/1.55 var(--sans);
+      }
+      .labtitle {
+        letter-spacing: 0.085em;
+      }
+      .lab figcaption {
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        padding-top: 18px;
+        margin-top: 22px;
+        font: 15px/1.6 var(--sans);
+      }
+      .hint {
+        font-size: 15px;
+        margin: 14px 0;
+        max-width: 44em;
+        text-wrap: pretty;
+      }
+      .lineup {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .action,
+      .tool-select {
+        border: 1px solid var(--rule);
+        background: var(--card);
+      }
+      .toggle-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        border-radius: 24px;
+        padding: 3px;
+        background: var(--soft);
+      }
+      .toggle-group button:not([aria-pressed="true"]):hover,
+      .action:hover {
+        color: var(--blue);
+        background: var(--pale);
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .ledger {
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+      }
+      .ledger li {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        display: grid;
+        align-items: baseline;
+        grid-template-columns: 80px 1fr;
+        gap: 18px;
+        font: 15px/1.6 var(--sans);
+        color: var(--muted);
+      }
+      .ledger li:first-child {
+        border: 0;
+      }
+      .ledger time {
+        font: 600 16px var(--mono);
+        color: var(--blue);
+      }
+      .ledger a {
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 570;
+      }
+      .ledger p {
+        margin-top: 0.3em;
+      }
+      .end-credit {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 60px;
+        padding: 32px 0 55px;
+        border-top: 1px solid var(--rule);
+        font-size: 14px;
+      }
+      footer .buttons {
+        gap: 24px;
+      }
+      @media (max-width: 980px) {
+        .cover h1 {
+          font-size: 5.25vw;
+        }
+        .hero-cta {
+          gap: 14px;
+        }
+        .hero-cta .filled {
+          padding: 12px 18px;
+          font-size: 14px;
+        }
+        .plain {
+          font-size: 14px;
+        }
+        .standfirst {
+          padding-right: 0;
+        }
+        .front-controls {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 760px) {
+        header .frame {
+          height: 60px;
+        }
+        .identity {
+          font-size: 21px;
+          gap: 7px;
+        }
+        .menu {
+          gap: 14px;
+        }
+        .menu > a {
+          display: none;
+        }
+        .cover {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 20px;
+          max-width: 570px;
+          padding-block: 34px;
+        }
+        .cover h1 {
+          font-size: clamp(34px, 9.8vw, 60px);
+          margin: 17px 0;
+        }
+        .cover h1 span {
+          display: inline;
+        }
+        .standfirst {
+          font-size: 18px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle {
+          font-size: 11px;
+        }
+        .hero-cta {
+          margin-top: 20px;
+          gap: 22px;
+        }
+        .hero-cta .filled {
+          min-height: 46px;
+        }
+        #coverFig {
+          width: min(100%, 495px);
+          margin-inline: auto;
+        }
+        .front-controls {
+          margin-top: 0;
+          padding-inline: 2%;
+        }
+      }
+      @media (max-width: 600px) {
+        .ledger li {
+          display: block;
+        }
+        .ledger time {
+          display: block;
+          margin-bottom: 10px;
+        }
+        .hero-cta {
+          gap: 16px;
+        }
+      }
+      @media (max-width: 360px) {
+        .hero-cta {
+          gap: 12px;
+        }
+        .hero-cta .filled {
+          font-size: 13px;
+          padding: 10px 14px;
+        }
+        .hero-cta .plain {
+          font-size: 13px;
+        }
+        .menu {
+          gap: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+      @media print {
+        :root,
+        :root[data-theme] {
+          --paper: white;
+          --ink: black;
+          --card: white;
+          --soft: #f3f3f3;
+          --muted: #343434;
+          --blue: #2457e8;
+          --red: #b43720;
+          --pale: #eef4ff;
+        }
+        header {
+          position: static;
+        }
+        .menu,
+        .hero-cta,
+        .front-controls,
+        input,
+        footer,
+        button {
+          display: none !important;
+        }
+        .cover,
+        .chapter {
+          margin: 32px 0;
+        }
+        .copy {
+          max-width: none;
+          font-size: 12pt;
+        }
+        .lab {
+          break-inside: avoid;
+        }
+        h2,
+        h3,
+        .kicker {
+          break-after: avoid;
+        }
+      }
+      /* Journal typography and wide figures */
+      .frame {
+        max-width: 1180px;
+      }
+      header .frame {
+        height: 62px;
+      }
+      .identity {
+        font: 650 19px var(--sans);
+        letter-spacing: -0.035em;
+      }
+      .identity svg {
+        width: 33px;
+        height: 33px;
+      }
+      .menu button,
+      .menu > a {
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .cover {
+        padding-block: clamp(28px, 3vw, 52px);
+        grid-template-columns: 52% 46.5%;
+      }
+      .eyebrow,
+      .kicker,
+      .labtitle,
+      .check b {
+        font: 650 12px/1.5 var(--sans);
+        letter-spacing: 0.09em;
+      }
+      .eyebrow::before {
+        background: var(--blue);
+        width: 25px;
+      }
+      .cover h1 {
+        font: 700 min(4.52vw, 59px)/1.075 var(--sans);
+        letter-spacing: -0.055em;
+        margin: 22px 0;
+      }
+      .cover h1 i {
+        font-style: normal;
+        font-weight: inherit;
+      }
+      .standfirst {
+        font: 400 clamp(18px, 1.55vw, 21px)/1.5 var(--sans);
+        max-width: 28em;
+        padding: 0;
+      }
+      .hero-cta .filled {
+        min-height: 48px;
+        padding: 12px 21px;
+        font-size: 15px;
+      }
+      .filled,
+      .toggle-group button,
+      .plain,
+      .action,
+      .tool-select,
+      .toggle-group,
+      .eq.major {
+        border-radius: 5px;
+      }
+      #coverFig figcaption {
+        font-size: 13px;
+      }
+      .front-controls {
+        padding-inline: 11%;
+      }
+      .start-rule {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        padding: 24px 4%;
+        border-bottom: 1px solid var(--rule);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .start-rule span {
+        display: block;
+        color: var(--muted);
+        font: 600 11px/1.5 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        margin-bottom: 4px;
+      }
+      .start-rule a {
+        text-decoration: none;
+      }
+      .start-rule a:hover {
+        text-decoration: underline;
+      }
+      .copy,
+      .check p {
+        font: 400 clamp(17px, 1.38vw, 19px)/1.7 var(--sans);
+        letter-spacing: -0.008em;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .source-list,
+      .end-credit {
+        max-width: 680px;
+      }
+      .chapter {
+        margin-block: 76px;
+      }
+      h2,
+      h3 {
+        font-family: var(--sans);
+        font-weight: 650;
+      }
+      h2 {
+        font-size: clamp(31px, 3vw, 42px);
+        letter-spacing: -0.045em;
+        margin-bottom: 22px;
+      }
+      h3 {
+        font-size: clamp(23px, 2vw, 28px);
+      }
+      .pull {
+        font: 500 clamp(22px, 2vw, 27px)/1.42 var(--sans);
+        letter-spacing: -0.025em;
+        border-color: var(--blue);
+        color: var(--ink);
+      }
+      .eq {
+        color: var(--ink);
+        font-size: clamp(21px, 2.2vw, 29px);
+      }
+      .eq.major {
+        color: var(--blue);
+        background: var(--pale);
+        padding-block: 20px;
+      }
+      .lab {
+        border: 0;
+        border-block: 1px solid var(--rule);
+        border-radius: 0;
+        padding-inline: clamp(4px, 2vw, 28px);
+        background: var(--paper);
+      }
+      .lab figcaption {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .check b {
+        color: var(--blue);
+      }
+      .kicker::after {
+        display: none;
+      }
+      @media (min-width: 1180px) {
+        .chapter {
+          position: relative;
+        }
+        .kicker {
+          position: absolute;
+          right: calc(50% + 382px);
+          top: 5px;
+          width: clamp(125px, calc(49vw - 410px), 180px);
+          display: block;
+          border-top: 2px solid var(--blue);
+          padding-top: 11px;
+          line-height: 1.6;
+          font-size: 11px;
+        }
+        .copy:has(> .aside) {
+          position: relative;
+        }
+        .copy .aside {
+          position: absolute;
+          left: calc(100% + 40px);
+          width: min(190px, calc(49vw - 410px));
+          margin: 0;
+          border-top: 1px solid var(--rule);
+          padding-top: 12px;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 900px) {
+        .start-rule {
+          padding-inline: 0;
+          font-size: 14px;
+        }
+        .hero-cta .filled {
+          font-size: 14px;
+          padding-inline: 15px;
+        }
+      }
+      @media (max-width: 760px) {
+        .cover {
+          padding-block: 32px;
+          gap: 22px;
+        }
+        .cover h1 {
+          font-size: min(9.2vw, 55px);
+          margin: 16px 0;
+        }
+        .cover h1 span {
+          display: block;
+        }
+        .start-rule {
+          display: grid;
+          grid-template-columns: 1fr 1.45fr;
+          gap: 16px 10px;
+          font-size: 14px;
+        }
+        .start-rule > div:nth-child(3) {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        .chapter {
+          margin-block: 55px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle,
+        .check b {
+          font-size: 11px;
+        }
+        .lab {
+          margin-inline: 0;
+          padding: 23px 0;
+        }
+        .standfirst {
+          font-size: 17px;
+        }
+        .hero-cta {
+          margin-top: 19px;
+        }
+      }
+      @media (max-width: 400px) {
+        .start-rule {
+          grid-template-columns: 27% 1fr;
+          font-size: 13px;
+        }
+        .eyebrow {
+          font-size: 10px;
+        }
+        .hero-cta .filled {
+          padding-inline: 12px;
+          font-size: 13px;
+        }
+        .cover h1 {
+          font-size: 9vw;
+        }
+      }
+
+      /* Part III. Shared text, navigation and reader controls above come from Part II. */
+      :root {
+        --teal: #057c74;
+      }
+      :root[data-theme="dark"] {
+        --teal: #63d9cb;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      code,
+      .mono,
+      #watch,
+      .readout,
+      .microData strong,
+      .stats strong,
+      .values strong,
+      td:not(:first-child),
+      #ringT {
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      code {
+        font-size: 0.9em;
+        white-space: nowrap;
+      }
+      .cover {
+        grid-template-columns: 44fr 53fr;
+        gap: 3%;
+        padding-block: clamp(36px, 4.5vw, 75px);
+      }
+      .cover h1 {
+        font-size: clamp(43px, 5.1vw, 68px);
+      }
+      .cover > *,
+      .split > *,
+      .computer > *,
+      .stats > *,
+      .microData > * {
+        min-width: 0;
+      }
+      .cover .standfirst {
+        max-width: 23em;
+        line-height: 1.45;
+        font-size: clamp(19px, 1.74vw, 24px);
+        color: var(--ink);
+        letter-spacing: -0.014em;
+      }
+      .intro {
+        color: var(--muted);
+        font-size: clamp(16px, 1.38vw, 18px);
+        max-width: 25em;
+        margin-top: 16px;
+        line-height: 1.55;
+        text-wrap: pretty;
+      }
+      .hero-cta {
+        margin-top: 27px;
+      }
+      .hero-cta .plain {
+        gap: 8px;
+      }
+      .hero-cta .plain span {
+        font-size: 21px;
+        line-height: 1;
+      }
+      .console {
+        --paper: #0d1931;
+        background: #101d36;
+        color: #eceff8;
+        --blue: #9dbdff;
+        --rule: #314366;
+        --muted: #a7b9d5;
+        border: 1px solid #27395a;
+        border-radius: 13px;
+        padding: 19px clamp(17px, 2.2vw, 30px) 8px;
+        box-shadow:
+          0 12px 24px #10254e10,
+          0 2px 4px #10254e16;
+        font-variant-numeric: tabular-nums;
+      }
+      .barline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .console .barline {
+        color: #cad6eb;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .console .barline:first-child {
+        padding-bottom: 13px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .lit {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #fff;
+      }
+      .lit:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ff6378;
+        display: block;
+      }
+      .lit.running:before {
+        background: #86ead8;
+      }
+      #fileName {
+        color: #adc0df;
+      }
+      .scope {
+        display: grid;
+        grid-template-columns: 22% 75%;
+        gap: 3%;
+        align-items: center;
+        min-height: 143px;
+        padding: 10px 0 16px;
+      }
+      .scope strong {
+        display: block;
+        font: 600 clamp(48px, 4.8vw, 66px)/1.1 var(--sans);
+        letter-spacing: -0.055em;
+        margin-block: 0 2px;
+      }
+      .scope .mono {
+        letter-spacing: 0.16em;
+        color: #86ead8;
+        font-size: 16px;
+      }
+      .legend {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        font: 600 12px/1.4 var(--sans);
+      }
+      .lights {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr) repeat(8, 1.05fr);
+        grid-auto-rows: auto;
+        column-gap: clamp(3px, 0.55vw, 8px);
+        row-gap: 11px;
+        margin: 13px auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--rule);
+        position: relative;
+      }
+      .lights > div {
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+        position: relative;
+        padding-bottom: 17px;
+      }
+      .lights > div:nth-child(-n + 6) {
+        grid-row: span 2;
+        align-items: center;
+        gap: 3px;
+        background: #192947;
+        border-radius: 3px;
+      }
+      .lights > div:nth-child(7) {
+        grid-column: 7;
+      }
+      .lights i {
+        height: 14px;
+        display: inline-block;
+        flex: 1 1 auto;
+        border-radius: 1.5px;
+        background: #334869;
+        max-width: 8px;
+      }
+      .lights > div:nth-child(-n + 6) i {
+        height: 25px;
+      }
+      .lights i.on {
+        background: #8caeff;
+        box-shadow: 0 0 7px #649bff33;
+      }
+      .lights span {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #b5c5df;
+        font: 11px/14px var(--mono);
+      }
+      .lights .watch span {
+        color: #86ead8;
+        font-weight: 800;
+      }
+      .lights .watch i {
+        background: #325559;
+      }
+      .lights .watch .on {
+        background: #86ead8;
+      }
+      .consoleFoot {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-top: 1px solid var(--rule);
+        padding-top: 5px;
+      }
+      .consoleFoot button,
+      .consoleFoot select {
+        font: 26px/1 var(--sans);
+        height: 39px;
+        min-width: 34px;
+        display: grid;
+        place-content: center;
+        border-radius: 4px;
+        color: #d7e3f7;
+      }
+      .consoleFoot select {
+        font: 14px var(--mono);
+        min-width: 51px;
+        text-align: center;
+        color-scheme: dark;
+      }
+      .consoleFoot option {
+        background: #101d36;
+      }
+      .consoleFoot button:hover {
+        background: #243556;
+      }
+      .consoleFoot input {
+        accent-color: #8aafff;
+      }
+      .consoleFoot :focus-visible {
+        outline: 2px solid #aacaee;
+        outline-offset: 1px;
+      }
+      #coverFig figcaption {
+        margin-top: 14px;
+      }
+      .lab .hint {
+        color: var(--muted);
+      }
+      .lab svg {
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      .split,
+      .computer {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        align-items: center;
+        gap: clamp(20px, 5%, 50px);
+        margin-block: 28px 20px;
+      }
+      .split label,
+      .barline label {
+        font-weight: 550;
+      }
+      .split input[type="range"] {
+        margin: 5px 0 17px;
+      }
+      .barline output,
+      #waveAt {
+        color: var(--blue);
+        font-family: var(--mono);
+      }
+      .computer {
+        grid-template-columns: 0.8fr 1.2fr;
+        align-items: start;
+      }
+      .rom {
+        background: var(--soft);
+        border: 1px solid var(--rule);
+        padding: 12px 13px;
+        border-radius: 6px;
+      }
+      .rom > .barline {
+        padding: 0 4px 12px;
+      }
+      .romList > div {
+        display: grid;
+        grid-template-columns: 1.3fr 4fr 1fr;
+        padding: 3px 10px;
+        font: 14px/1.42 var(--mono);
+        color: var(--muted);
+        border-radius: 3px;
+      }
+      .romList b {
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .romList > div span:last-child {
+        text-align: right;
+      }
+      .romList > .selected,
+      .romList > .selected b {
+        background: var(--blue);
+        color: var(--paper);
+      }
+      .romList > .selected span:first-child:before {
+        content: "› ";
+        font-weight: bold;
+      }
+      .monitor > .barline:first-child {
+        margin: 4px 0 15px;
+        font-size: 17px;
+      }
+      .monitor .seek {
+        margin: 6px 0 4px;
+      }
+      .monitor .buttons button {
+        flex: 1;
+        padding: 10px 9px;
+        min-height: 42px;
+      }
+      #pos {
+        font: 15px var(--mono);
+        color: var(--blue);
+      }
+      .values,
+      .stats,
+      .memory {
+        display: grid;
+        text-align: left;
+        grid-template-columns: repeat(6, 1fr);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 16px 0;
+        gap: 12px;
+      }
+      .values {
+        margin: 0 0 18px;
+        border-block: 1px solid var(--rule);
+      }
+      .stats {
+        grid-template-columns: repeat(4, 1fr);
+        margin-top: 20px;
+        border-top: 1px solid var(--rule);
+        padding-bottom: 0;
+      }
+      .stats strong,
+      .values strong {
+        display: block;
+        color: var(--ink);
+        font-size: clamp(19px, 2vw, 25px);
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        margin-top: 4px;
+      }
+      .split .stats {
+        grid-template-columns: 1fr 1fr;
+        margin-bottom: 16px;
+      }
+      .memory {
+        grid-template-columns: repeat(8, 1fr);
+        gap: 6px;
+        margin-bottom: 2px;
+        padding: 10px 0;
+      }
+      .memory button {
+        color: var(--ink);
+        background: var(--soft);
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        padding: 6px 0;
+        min-height: 51px;
+      }
+      .memory button span {
+        display: block;
+        font: 11px var(--mono);
+        color: var(--muted);
+      }
+      .memory button b {
+        font: 600 17px/1.3 var(--mono);
+      }
+      .memory button:hover,
+      .stageStrip button:hover {
+        border-color: var(--blue);
+      }
+      .memory button[aria-pressed="true"],
+      .bit[aria-pressed="true"],
+      .stageStrip button[aria-pressed="true"] {
+        background: var(--pale);
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+      .readout,
+      .log {
+        font: 13px/1.6 var(--mono);
+        margin: 8px 0 16px;
+        color: var(--muted);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .wide {
+        max-width: none;
+        margin-block: 20px 0;
+      }
+      .wide .split {
+        align-items: start;
+        grid-template-columns: 1fr 1fr;
+        margin: 0;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        resize: vertical;
+        background: var(--soft);
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        font: 14px/1.42 var(--mono);
+        margin: 12px 0;
+        border-radius: 4px;
+      }
+      input[type="number"] {
+        max-width: 5em;
+        background: var(--card);
+        border: 1px solid var(--rule);
+        padding: 7px;
+        border-radius: 4px;
+      }
+      .instructions p {
+        margin-bottom: 15px;
+      }
+      #message {
+        color: var(--red);
+        margin: 12px 0;
+      }
+      table {
+        margin-block: 24px;
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        text-align: right;
+        letter-spacing: 0;
+      }
+      caption {
+        text-align: left;
+        font-weight: 600;
+        padding-bottom: 10px;
+      }
+      th,
+      td {
+        padding: 11px 5px;
+        border-bottom: 1px solid var(--rule);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 550;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      #certificate td {
+        font-size: 14px;
+      }
+      #certificate button,
+      .audit {
+        margin: 24px 0 15px;
+      }
+      #proofResult,
+      #auditResult {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--teal);
+      }
+      .stageStrip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 6px;
+        align-items: stretch;
+      }
+      .stageStrip button {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        text-align: left;
+        border: 1px solid var(--rule);
+        background: var(--soft);
+        border-radius: 5px;
+        padding: 10px;
+        font-size: 13px;
+      }
+      .stageStrip button b {
+        font: 600 16px var(--mono);
+        margin-top: 7px;
+      }
+      .microLine {
+        margin: 22px 0 8px;
+        font-weight: 600;
+      }
+      .microData {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 25px 0;
+        border-block: 1px solid var(--rule);
+        text-align: center;
+      }
+      .microData > div + div {
+        border-left: 1px solid var(--rule);
+      }
+      .microData span {
+        display: block;
+      }
+      .microData strong {
+        display: block;
+        font-size: clamp(16px, 2.15vw, 27px);
+        font-weight: 500;
+        letter-spacing: -0.03em;
+      }
+      .microData div span:last-child {
+        font: 16px/1.5 var(--mono);
+        color: var(--blue);
+      }
+      #ctrl,
+      .microData div:first-child span:last-child {
+        color: var(--red);
+      }
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+      .stepper button {
+        font-size: 17px;
+      }
+      .waveformControls {
+        margin: 20px 0;
+      }
+      .waveSplit {
+        grid-template-columns: 1.65fr 1fr;
+      }
+      #waveValues .barline {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .ringPlots {
+        grid-template-columns: 1.5fr 1fr;
+        align-items: start;
+      }
+      .ringPlots .legend {
+        text-align: center;
+      }
+      #ringT {
+        min-width: 10ch;
+        text-align: right;
+      }
+      .end-credit {
+        margin-top: 28px;
+      }
+      .audit {
+        gap: 20px;
+      }
+      @media (min-width: 1180px) {
+        .chapter {
+          position: relative;
+        }
+      }
+      @media (max-width: 1000px) {
+        .lights {
+          column-gap: 3px;
+        }
+        .lights > div:nth-child(-n + 6) {
+          gap: 2px;
+        }
+        .cover h1 {
+          font-size: 5vw;
+        }
+        .intro {
+          font-size: 16px;
+        }
+        .scope {
+          min-height: 130px;
+        }
+        .cover .standfirst {
+          font-size: 18px;
+        }
+        .console .barline {
+          font-size: 12px;
+        }
+        .stageStrip {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      @media (max-width: 820px) {
+        .cover {
+          display: flex;
+          align-items: stretch;
+          flex-direction: column;
+          max-width: 590px;
+          gap: 26px;
+          padding-block: 30px;
+        }
+        .cover h1 {
+          font-size: clamp(40px, 9.5vw, 58px);
+          margin: 16px 0;
+        }
+        .cover .standfirst,
+        .intro {
+          max-width: 31em;
+        }
+        .hero-cta {
+          margin-top: 18px;
+        }
+        .computer {
+          gap: 20px;
+        }
+        .console .lights {
+          column-gap: 5px;
+        }
+      }
+      @media (max-width: 680px) {
+        .split,
+        .computer,
+        .wide .split {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .lab .lineup {
+          gap: 12px;
+        }
+        .monitor {
+          grid-row: 1;
+        }
+        .romList {
+          display: grid;
+          grid-auto-flow: column;
+          grid-template-rows: repeat(8, 1fr);
+          column-gap: 8px;
+        }
+        .romList > div {
+          padding-inline: 5px;
+          font-size: 12px;
+          grid-template-columns: 25% 60% 15%;
+        }
+        .rom {
+          padding: 10px 7px;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .lights > div:nth-child(-n + 6) {
+          gap: 2px;
+        }
+        .console {
+          padding: 15px 15px 5px;
+        }
+        .scope {
+          min-height: 119px;
+        }
+        .console .barline {
+          font-size: 12px;
+        }
+        .scope strong {
+          font-size: 42px;
+        }
+        .scope .mono {
+          font-size: 13px;
+        }
+        .console .lights {
+          column-gap: 4px;
+        }
+        .consoleFoot {
+          gap: 4px;
+        }
+        .consoleFoot button {
+          min-width: 30px;
+        }
+        .consoleFoot select {
+          min-width: 45px;
+        }
+        .microData .legend {
+          font-size: 10px;
+          letter-spacing: 0.01em;
+        }
+        .microData strong {
+          font-size: clamp(12px, 3.3vw, 19px);
+          margin: 5px 0;
+        }
+        .microData div span:last-child {
+          font-size: clamp(10px, 2.9vw, 16px);
+        }
+        .microLine {
+          font-size: 13px;
+        }
+        .stageStrip button {
+          font-size: 12px;
+          padding: 7px;
+        }
+        .ringPlots > div:last-child {
+          max-width: 290px;
+          width: 100%;
+          margin-inline: auto;
+        }
+        .waveSplit {
+          gap: 6px;
+        }
+        .waveformControls label {
+          font-size: 14px;
+        }
+        .readout,
+        .log {
+          font-size: 12px;
+        }
+        .memory {
+          gap: 4px;
+        }
+        #certificate td,
+        td,
+        th {
+          font-size: clamp(11px, 2.9vw, 14px);
+          padding-inline: 2px;
+        }
+        .cover h1 span {
+          display: block;
+        }
+        #coverFig figcaption {
+          font-size: 12px;
+          margin: 10px 0 0;
+        }
+        .menu .divider {
+          display: none;
+        }
+        .cover .standfirst {
+          font-size: 18px;
+        }
+        .intro {
+          font-size: 15px;
+          margin-top: 10px;
+        }
+        .hero-cta {
+          gap: 23px;
+        }
+        .stepper {
+          gap: 10px;
+        }
+        #program .toggle-group button {
+          font-size: 13px;
+          padding: 8px 10px;
+        }
+        .tool-select,
+        .action,
+        .filled {
+          padding: 10px 12px;
+        }
+        .buttons {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 420px) {
+        .stageStrip {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .console .lights {
+          column-gap: 3px;
+        }
+        .console .barline {
+          font-size: 11px;
+        }
+        .scope {
+          min-height: 110px;
+          grid-template-columns: 20% 77%;
+        }
+        .scope strong {
+          font-size: 38px;
+        }
+        .scope .legend {
+          font-size: 10px;
+        }
+        .lights > div,
+        .lights > div:nth-child(-n + 6) {
+          gap: 1px;
+        }
+        .lights > div:nth-child(-n + 6) {
+          background: transparent;
+        }
+        .lights > div:nth-child(-n + 6) i {
+          max-width: 6px;
+        }
+        .monitor .buttons button {
+          font-size: 13px;
+          padding: 9px 6px;
+        }
+        .barline {
+          gap: 6px;
+        }
+        .barline label {
+          font-size: 14px;
+        }
+        .hero-cta .plain {
+          font-size: 14px;
+        }
+        .romList > div span:last-child {
+          display: none;
+        }
+        .romList > div {
+          grid-template-columns: 26% 74%;
+        }
+        #readBits {
+          font-size: 13px;
+        }
+        .values {
+          gap: 6px;
+        }
+      }
+      @media print {
+        .console {
+          print-color-adjust: exact;
+          background: #101d36;
+        }
+        .stageStrip button {
+          display: none;
+        }
+        .lights .on {
+          border: 3px solid #86ead8;
+        }
+        .lab {
+          break-inside: avoid;
+        }
+        .consoleFoot {
+          display: none;
+        }
+      }
+
+      .readout {
+        display: flex;
+        justify-content: space-between;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .readout span {
+        white-space: nowrap;
+      }
+      #ringLab .buttons {
+        flex-wrap: wrap;
+      }
+      @media (max-width: 365px) {
+        .readout {
+          font-size: 11px;
+        }
+      }
+    </style>
+    <script>
+      // Keep downloaded copies and local previews offline.
+      if (location.hostname === "sethuiyer.github.io") {
+        const tracker = document.createElement("script");
+        tracker.async = tracker.defer = true;
+        tracker.src = "https://beampipe.io/js/tracker.js";
+        tracker.setAttribute("data-beampipe-domain", "sethuiyer.github.io");
+        document.head.append(tracker);
+      }
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#story">Skip to the essay</a>
+    <header>
+      <div class="frame">
+        <a
+          class="identity"
+          href="#top"
+          aria-label="Sethu Iyer, back to the top"
+        >
+          <svg
+            width="39"
+            height="39"
+            viewBox="-21 -21 42 42"
+            aria-hidden="true"
+          >
+            <g fill="none" stroke="var(--blue)" stroke-width="1.45">
+              <circle r="17" />
+              <ellipse rx="17" ry="7" transform="rotate(-45)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-22.5)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-67.5)" />
+            </g>
+            <circle cy="-17" r="3.7" fill="var(--hot)" />
+          </svg>
+          Sethu Iyer
+        </a>
+        <div class="menu">
+          <a href="part2.html">← Part II</a>
+          <a href="#program">CPU monitor</a>
+          <a href="#methods">Checks</a>
+          <span class="divider" aria-hidden="true"></span>
+          <button
+            id="menuToggle"
+            aria-controls="contents"
+            aria-expanded="false"
+          >
+            Contents
+            <svg width="14" height="14" aria-hidden="true" viewBox="0 0 16 16">
+              <path
+                d="m3 6 5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </button>
+          <button
+            id="theme"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                id="moon"
+                d="M21 13.6A9 9 0 0 1 10.4 3 9 9 0 1 0 21 13.6Z"
+              />
+              <g id="sun">
+                <circle cx="12" cy="12" r="4.1" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+                />
+              </g>
+            </svg>
+          </button>
+          <nav id="contents" aria-label="Essay contents" hidden>
+            <a href="#story"><b>01</b>The machine</a>
+            <a href="#rule"><b>02</b>One controlled pair</a>
+            <a href="#memoryChapter"><b>03</b>Memory</a>
+            <a href="#inside"><b>04</b>Inside an instruction</a>
+            <a href="#waves"><b>05</b>Continuous waveforms</a>
+            <a href="#depth"><b>06</b>What a clock buys you</a>
+            <a href="#clock"><b>07</b>A five-node oscillator</a>
+            <a href="#methods"><b>08</b>Reproduction</a>
+            <a href="index.html"><b>←</b>Part I · Squeezing space</a>
+            <a href="part2.html"><b>←</b>Part II · Mixing numbers</a>
+          </nav>
+        </div>
+      </div>
+      <div id="readBar" aria-hidden="true"></div>
+    </header>
+    <main>
+      <div class="cover frame" id="machine">
+        <div>
+          <div class="eyebrow">
+            Interactive mathematics &nbsp; / &nbsp; Part 03
+          </div>
+          <h1>
+            <span>Programming</span> <span><i>Dissipation</i></span>
+          </h1>
+          <p class="standfirst">
+            What if a computer could execute a program simply by allowing
+            numbers to equalize?
+          </p>
+          <p class="intro" id="intro">
+            Here’s a four-bit computer adding 5 + 4 + 3 + 2 + 1. The running
+            total lives in the last four bits of memory.
+          </p>
+          <div class="hero-cta">
+            <button class="filled run">
+              <svg
+                width="14"
+                height="16"
+                viewBox="0 0 14 16"
+                aria-hidden="true"
+              >
+                <path fill="currentColor" d="M1 1L13 8L1 15Z" /></svg
+              ><span>Run from start</span>
+            </button>
+            <a href="#story" class="plain"
+              >See the code <span aria-hidden="true">↓</span></a
+            >
+          </div>
+        </div>
+        <figure id="coverFig">
+          <div class="console">
+            <div class="barline mono">
+              <span class="lit" id="status">Paused</span
+              ><span id="fileName">sum.asm</span><span id="current"></span>
+            </div>
+            <div class="scope">
+              <div>
+                <span class="legend" id="watch">RAM[15]</span
+                ><strong id="result">9</strong
+                ><span id="binary" class="mono"></span>
+              </div>
+              <svg
+                role="img"
+                id="sumTrace"
+                aria-label="Selected memory word by CPU cycle"
+                viewBox="0 0 320 118"
+              ></svg>
+            </div>
+            <div class="barline mono">
+              <span id="executed"></span><span id="pulseCount"></span>
+            </div>
+            <div
+              class="lights"
+              id="lights"
+              role="img"
+              aria-label="All 79 architectural state bits"
+            ></div>
+            <div class="consoleFoot">
+              <button
+                class="reset"
+                aria-label="Reset to cycle zero"
+                title="Reset"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M3 3v6h6M3 9a7 7 0 1 1 1.5 6" />
+                </svg>
+              </button>
+              <button
+                class="back"
+                aria-label="Previous cycle"
+                title="Previous cycle"
+              >
+                ‹
+              </button>
+              <input
+                class="seek"
+                aria-label="Completed CPU cycles"
+                type="range"
+                min="0"
+                max="57"
+                value="18"
+              />
+              <button class="step" aria-label="Next cycle" title="Next cycle">
+                ›
+              </button>
+              <select id="speed" aria-label="Playback speed">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+                <option value=".25">¼×</option>
+              </select>
+            </div>
+          </div>
+          <figcaption>
+            <b>Fig. 01</b> &nbsp;
+            <span id="cap"
+              >79 state bits. Drag the slider to rewind the run.</span
+            >
+          </figcaption>
+        </figure>
+      </div>
+      <noscript
+        ><p class="copy">
+          Enable JavaScript for the live computer and experiments. The
+          derivations can be read offline.
+        </p></noscript
+      >
+      <div class="frame start-rule">
+        <div><span>Author</span>Sethu Iyer</div>
+        <div>
+          <span>Series</span><a href="index.html">I · Squeezing space</a> &nbsp;
+          / &nbsp; <a href="part2.html">II · Mixing numbers</a>
+        </div>
+        <div>
+          <span>Explore</span><a href="#inside">One exchange</a> &nbsp; / &nbsp;
+          <a href="#clock">The oscillator</a>
+        </div>
+        <div><span>Level</span>Intermediate</div>
+      </div>
+      <article>
+        <section class="chapter" id="story">
+          <div class="copy">
+            <div class="kicker">01 / The machine</div>
+            <h2>Where did the 15 go?</h2>
+            <p>
+              When the program stops, the first register reads
+              <strong>zero</strong>. That looks bad for a machine that’s
+              supposed to add five numbers.
+            </p>
+            <p>
+              Go back to cycle 50 of <code>sum.asm</code>. Register A holds 15.
+              One instruction later, <code>ST 15</code> copies it to memory
+              address 15. Then the program borrows A to count down from one to
+              zero. The answer survives in memory as four ones.
+            </p>
+            <p>
+              Try the last few instructions. The highlighted line is the one the
+              computer will read next. The monitor shows the state it will read.
+              Addresses use hexadecimal, so F is 15.
+            </p>
+          </div>
+          <figure class="lab" id="program">
+            <div class="lineup">
+              <span class="labtitle">01 / Program monitor</span>
+              <div class="toggle-group" aria-label="Storage model" role="group">
+                <button id="fresh" aria-pressed="false">
+                  Fresh coordinates
+                </button>
+                <button id="fixed" aria-pressed="true">
+                  Persistent registers
+                </button>
+              </div>
+            </div>
+            <div class="computer">
+              <div class="rom">
+                <div class="barline">
+                  <label for="which">Program</label>
+                  <select class="tool-select" id="which">
+                    <option value="sum">sum.asm</option>
+                    <option value="wrap">wrap.asm</option>
+                    <option value="custom" hidden>custom.asm</option>
+                  </select>
+                </div>
+                <div class="romList" id="listing"></div>
+              </div>
+              <div class="monitor">
+                <div class="barline">
+                  <strong id="next"></strong><output id="pos"></output>
+                </div>
+                <div class="buttons">
+                  <button class="filled run"><span>Play</span></button
+                  ><button class="action back">Back</button
+                  ><button class="action step">Step</button
+                  ><button class="action reset">Reset</button>
+                </div>
+                <input
+                  class="seek"
+                  type="range"
+                  min="0"
+                  max="57"
+                  value="18"
+                  aria-label="CPU cycle"
+                />
+                <div id="registers" class="values"></div>
+                <div class="legend">Memory · select a word to inspect it</div>
+                <div class="memory" id="memory"></div>
+                <div class="barline">
+                  <b id="watched"></b><span id="readBits" class="mono"></span>
+                </div>
+                <div
+                  class="readout"
+                  id="analog"
+                  aria-label="Memory signals, high bit first"
+                ></div>
+                <div class="buttons" id="moments">
+                  <button class="action" data-cycle="50">Jump to 50</button
+                  ><button class="action" data-cycle="51">51</button
+                  ><button class="action" data-cycle="57">57</button>
+                </div>
+              </div>
+            </div>
+            <div class="stats">
+              <div>Per cycle<strong id="cost"></strong></div>
+              <div>Exchanges so far<strong id="spent"></strong></div>
+              <div>Full run<strong id="total"></strong></div>
+              <div>Mixing loss so far<strong id="loss"></strong></div>
+            </div>
+            <details id="edit" class="math-note wide">
+              <summary>Write a program</summary>
+              <div class="split">
+                <div>
+                  <label for="editor" class="legend"
+                    >Assembly · 16 ROM slots</label
+                  >
+                  <textarea
+                    id="editor"
+                    rows="15"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                  ></textarea>
+                  <div class="buttons">
+                    <label
+                      >Cycles
+                      <input
+                        id="cycles"
+                        type="number"
+                        min="1"
+                        max="128"
+                        value="57"
+                    /></label>
+                    <button class="filled" id="load">Load program</button>
+                  </div>
+                  <p id="message" role="status"></p>
+                </div>
+                <div class="instructions">
+                  <p>
+                    Change <code>LDI 5</code> to <code>LDI 6</code> and allow 68
+                    cycles. Six plus five plus four plus three plus two plus one
+                    is 21. What fits in four bits?
+                  </p>
+                  <p>
+                    <strong>Load and store.</strong> <code>LDI n</code> and
+                    <code>LDB n</code> set A and B. <code>LD n</code> reads
+                    memory into A. <code>ST n</code> writes A.
+                    <code>ATB</code> and <code>BTA</code> copy between
+                    registers.
+                  </p>
+                  <p>
+                    <strong>Compute.</strong>
+                    <code>ADD SUB AND XOR</code> operate on A and B, leaving the
+                    low four bits in A. Z marks zero. C marks carry or no borrow
+                    and clears for AND and XOR.
+                  </p>
+                  <p>
+                    <strong>Branch.</strong> <code>JMP n</code> jumps
+                    unconditionally. <code>JZ n</code> and
+                    <code>JC n</code> test the flags. Use an address from 0 to
+                    15 or a label. <code>NOP</code> and
+                    <code>NOP2</code> advance. <code>HLT</code> holds the
+                    logical state. Empty ROM slots also halt.
+                  </p>
+                </div>
+              </div>
+            </details>
+            <figcaption id="modeNote"></figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              The loop has a useful surprise. Every instruction, even a jump,
+              runs through the same list of exchanges. The program counter
+              controls which of sixteen instruction bytes reaches the decoder. A
+              branch changes the numbers on four wires. It never changes the
+              list.
+            </p>
+            <p>
+              So where does the computer decide whether a number is a zero or a
+              one? The display rounds the signals for us.
+              <strong
+                >The next instruction receives the unrounded values.</strong
+              >
+              You can turn off the entire display and the computation proceeds
+              in exactly the same way.
+            </p>
+            <p>
+              Each run has a fixed cycle budget. After <code>HLT</code> the
+              circuit can still spend energy holding the answer. Try
+              <code>wrap.asm</code> for an example where adding 1 to 15 sets the
+              carry flag and redirects the program.
+            </p>
+          </div>
+        </section>
+
+        <section class="chapter" id="rule">
+          <div class="copy">
+            <div class="kicker">02 / Equalization</div>
+            <h2>What can one exchange do?</h2>
+            <p>
+              Take two numbers, <i>u</i> and <i>v</i>. Let each move towards the
+              other. A third number <i>q</i> stays put and controls the speed.
+              Double it and they move four times as fast. Change its sign and
+              nothing happens to the speed.
+            </p>
+            <div class="eq major">u̇ = q²(v − u) &nbsp;&nbsp; v̇ = q²(u − v)</div>
+            <p>
+              The sum stays fixed. The gap shrinks exponentially. Call half the
+              sum of the squares the pair’s energy. It falls at exactly the rate
+              <i>q</i>²(<i>u</i> − <i>v</i>)². These are mathematical units.
+              Preparing the numbers and supplying the clock have their own
+              costs.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Write the whole operation as a matrix</summary>
+            <div class="copy">
+              <p>
+                Put all the wires into a column <i>x</i>. Write <i>e</i
+                ><sub>i</sub> for the column with a single 1 at position
+                <i>i</i>. The vector <i>d</i> = <i>e</i><sub>i</sub> − <i>e</i
+                ><sub>j</sub> picks out the gap between the two targets. With
+                wire <i>k</i> as control, the entire pulse is
+              </p>
+              <div class="eq">ẋ = −x<sub>k</sub>² d d<sup>T</sup> x.</div>
+              <p>
+                The matrix <i>d d</i><sup>T</sup> has rank one. It acts along
+                one direction, leaving the pair’s sum and every other coordinate
+                alone. Change the three indices and you have the next
+                instruction in the pulse schedule.
+              </p>
+            </div>
+          </details>
+          <figure class="lab" id="mixLab">
+            <div class="lineup">
+              <span class="labtitle">02 / One controlled pair</span
+              ><button class="action" id="third">One-third pulse</button>
+            </div>
+            <div class="split">
+              <svg
+                id="mixPlot"
+                viewBox="0 0 400 220"
+                aria-label="Signals starting at 9 and 0 approach their common mean"
+                role="img"
+              ></svg>
+              <div>
+                <label class="barline" for="q"
+                  >Control q <output id="qOut"></output
+                ></label>
+                <input
+                  type="range"
+                  min="-1.5"
+                  max="1.5"
+                  step=".01"
+                  value="1"
+                  id="q"
+                />
+                <label class="barline" for="t"
+                  >Duration in pulse units <output id="tOut"></output
+                ></label>
+                <input
+                  type="range"
+                  min="0"
+                  max="2"
+                  step=".01"
+                  value="1"
+                  id="t"
+                />
+                <div class="stats">
+                  <div>Sum<strong id="sum"></strong></div>
+                  <div>Energy lost<strong id="heat"></strong></div>
+                </div>
+              </div>
+            </div>
+            <figcaption>
+              Both curves start at the left. Try setting <i>q</i> to zero, then
+              compare +1 and −1. The vertical line marks the end of the chosen
+              pulse.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              One pulse lasts <i>T</i> = (log 3)/2. With <i>q</i> = 1, the gap
+              falls to a third of its initial size. Starting from 9 and 0 we get
+              6 and 3. For a duration of <i>tT</i>, the fraction of the initial
+              gap that moves from one wire to the other is
+            </p>
+            <div class="eq">λ<sub>t</sub>(q) = (1 − 3<sup>−tq²</sup>)/2.</div>
+            <p>
+              In <a href="part2.html#nand">Part II</a> we began with −8, 1, 1.
+              The first bit controlled the left pair, the second controlled the
+              right. With both bits on, that gave −5, −2, 1 and then −5, −1, 0.
+              Otherwise the last wire stayed at 1. That’s NAND. A later exchange
+              can use that last wire directly as its control.
+            </p>
+          </div>
+        </section>
+
+        <section class="chapter" id="memoryChapter">
+          <div class="copy">
+            <div class="kicker">03 / Memory</div>
+            <h2>Can I write on the same wire twice?</h2>
+            <p>
+              It’s easy to give each answer its own wire. It’s harder to reuse
+              one. Even if I wait forever, an ordinary exchange with a fresh
+              donor keeps half of the old value. How do I write a 1 on a wire
+              that might hold either bit?
+            </p>
+            <p>
+              Let the old register <i>r</i> control an exchange between −3 and
+              3. The positive donor becomes 3 − 6λ<sub>1</sub>(<i>r</i>). Now
+              mix the register with that donor using a constant control of one.
+            </p>
+            <div class="eq major">r′ = 1 + ⅔ r − 2λ<sub>1</sub>(r)</div>
+            <p>
+              Put in 0. You get 1. Put in 1. You get 1 again.
+              <strong>The old bit prepares the donor that erases it.</strong> If
+              the new data bit is zero, one last exchange with −2 takes the
+              register from 1 to 0.
+            </p>
+          </div>
+          <figure class="lab" id="regLab">
+            <div class="lineup">
+              <span class="labtitle"
+                >03 / Eleven exchanges on one register</span
+              >
+              <div class="buttons">
+                <button class="action" id="write0">Write 0</button
+                ><button class="filled" id="write1">Write 1</button
+                ><button class="action" id="clearReg">Reset</button>
+              </div>
+            </div>
+            <div class="split">
+              <svg
+                id="regPlot"
+                viewBox="0 0 420 234"
+                aria-label="Permanent wire after each of eleven pulses and final output disturbance"
+                role="img"
+              ></svg>
+              <div>
+                <label class="barline" for="fault"
+                  >Disturbance pattern
+                  <select class="tool-select" id="fault">
+                    <option value="0">Clean</option>
+                    <option value="1">Seeded noise</option>
+                    <option value="2">Upper bounds</option>
+                    <option value="-2">Lower bounds</option>
+                  </select>
+                </label>
+                <div class="stats">
+                  <div>Last write<strong id="transition"></strong></div>
+                  <div>Same wire now<strong id="regValue"></strong></div>
+                </div>
+                <div class="barline">
+                  <span id="writeCount"></span><span id="band"></span>
+                </div>
+                <div class="log" id="writeLog"></div>
+              </div>
+            </div>
+            <figcaption>
+              Start at 0.08. Each button writes a clean input bit using the last
+              output as the next initial register. The first four pulses make
+              the two complements. Pulse 5 prepares the donor, 6 levels the
+              register, 7–10 pull low-start errors towards one, and 11 writes
+              the bit. The last point includes the output disturbance.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              Real-valued signals need room for error. I use [−0.10, 0.10] for
+              zero and [0.97, 1.03] for one. Four extra donors correct the
+              larger spread of the low band. Two copies of NAND make the
+              complements that control the correction and the final pull towards
+              zero.
+            </p>
+            <p>
+              One write uses 13 freshly prepared values with quadratic energy
+              79. The register itself stays at its address. This distinction is
+              what makes indefinite reuse possible with a fixed supply per
+              write.
+            </p>
+          </div>
+          <details class="math-note" id="certificate">
+            <summary>Check the four cases, including disturbances</summary>
+            <div class="copy">
+              <p>
+                Allow an independent error of up to ±0.0005 on each of the two
+                targets after every exchange, plus ±0.012 on the register at the
+                end. Assume exact fuel, constant control, timing and isolation.
+                Both input signals can start anywhere in their bands.
+              </p>
+              <table>
+                <caption>
+                  Register bounds rounded outwards
+                </caption>
+                <thead>
+                  <tr>
+                    <th>Old → new</th>
+                    <th>Output interval</th>
+                    <th>Slack at least</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>0 → 0</td>
+                    <td>[−0.018707, 0.017778]</td>
+                    <td>0.081293</td>
+                  </tr>
+                  <tr>
+                    <td>0 → 1</td>
+                    <td>[0.971741, 1.019143]</td>
+                    <td>0.001741</td>
+                  </tr>
+                  <tr>
+                    <td>1 → 0</td>
+                    <td>[−0.017492, 0.018309]</td>
+                    <td>0.081691</td>
+                  </tr>
+                  <tr>
+                    <td>1 → 1</td>
+                    <td>[0.973559, 1.019939]</td>
+                    <td>0.003559</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                Split the old band into 16 subintervals and the data band into
+                two. Bound the square of each control first, using zero as the
+                lower bound if the interval crosses zero. Evaluate the mixing
+                fraction at the endpoints. Each target is a convex blend, so its
+                extrema occur at corners. Widen both results for noise and round
+                outwards on a 10<sup>−22</sup> grid.
+              </p>
+              <p>
+                The calculation uses rational bounds for log 3 from 45 terms of
+                2 atanh(½), and Taylor polynomials of degrees 60 and 61 bounding
+                exp(−<i>z</i>). Each row lies inside its destination band. That
+                lets the same four checks cover any number of successive writes
+                by induction.
+              </p>
+              <p>
+                A separate seeded run made 25,000 consecutive writes on one
+                coordinate. All stayed in band. The table covers even
+                adversarial error signs within the stated bounds.
+              </p>
+              <button id="verify" class="action">
+                Recompute rational bounds
+              </button>
+              <p role="status" id="proofResult"></p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="inside">
+          <div class="copy">
+            <div class="kicker">04 / Architecture</div>
+            <h2>Zoom in on an instruction</h2>
+            <p>
+              Follow the first <code>ADD</code> in the sum. Five cycles have
+              passed. The program counter is 5, A holds 0 and B holds 5. The
+              first exchange of cycle 6 does something that looks completely
+              unrelated to addition. It starts a NAND gate controlled by the
+              lowest bit of the program counter.
+            </p>
+            <p>
+              Fetching the instruction alone takes 960 exchanges. The four-bit
+              arithmetic unit takes 226. The bank of 16 memory words has to
+              decide which, if any, should change. Even a word that stays the
+              same needs a valid output.
+            </p>
+          </div>
+          <figure class="lab" id="micro">
+            <div class="lineup">
+              <span class="labtitle">04 / Exchange inspector</span
+              ><label
+                >Cycle
+                <select class="tool-select" id="whichCycle"></select
+              ></label>
+            </div>
+            <p class="hint" id="inspecting"></p>
+            <div id="stages" class="stageStrip"></div>
+            <div class="lineup microLine">
+              <span id="blockName"></span><span id="gate" class="mono"></span>
+            </div>
+            <div class="microData">
+              <div>
+                <span class="legend" id="controlLabel"></span
+                ><strong id="ctrl"></strong><span id="duration"></span>
+              </div>
+              <div>
+                <span class="legend" id="targetU"></span
+                ><strong id="beforeU"></strong><span id="afterU"></span>
+              </div>
+              <div>
+                <span class="legend" id="targetV"></span
+                ><strong id="beforeV"></strong><span id="afterV"></span>
+              </div>
+            </div>
+            <div class="lineup microLine">
+              <label for="pulse" id="pulsePos"></label
+              ><span class="mono" id="pulseLoss"></span>
+            </div>
+            <div class="stepper">
+              <button class="action" id="minus" aria-label="Previous exchange">
+                −</button
+              ><input
+                id="pulse"
+                type="range"
+                min="1"
+                max="3713"
+                value="1"
+                aria-label="Exchange within cycle"
+              /><button class="action" id="plus" aria-label="Next exchange">
+                +
+              </button>
+            </div>
+            <div class="lineup">
+              <button class="action" id="findMix">Next nonzero transfer</button
+              ><a href="#program">Change program or storage ↑</a>
+            </div>
+            <figcaption>
+              The inspector replays the selected cycle from its saved input
+              state. Wire numbers are local to a cycle. Select a stage to visit
+              its first exchange. A pulse with zero transfer still occupies a
+              slot in the schedule.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              There are 79 state bits in total. A, B and the program counter use
+              four each. Carry, zero and halt use one apiece. Memory takes the
+              remaining 64. This count excludes the 128 read-only program bits
+              and all the working wires.
+            </p>
+            <p>
+              There’s a trap here. Suppose I overwrite A before I finish
+              computing the next memory word. A store could pick up the wrong
+              value. The solution is to prepare all 79 answers first, then write
+              them back.
+            </p>
+            <table>
+              <caption>
+                Two ways to run
+                <code>sum.asm</code>
+                for 57 cycles
+              </caption>
+              <thead>
+                <tr>
+                  <th>Storage</th>
+                  <th>Compute</th>
+                  <th>Write back</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Fresh</td>
+                  <td>2,844</td>
+                  <td>0</td>
+                  <td>162,108</td>
+                </tr>
+                <tr>
+                  <td>Persistent</td>
+                  <td>2,844</td>
+                  <td>869</td>
+                  <td>211,641</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              The middle two columns count exchanges per cycle. Writing 79 bits
+              takes 79 × 11 = 869 extra exchanges per cycle. Fresh mode lets the
+              next cycle use the staged output wires directly. Persistent mode
+              returns each result to the same physical address, spending another
+              1,027 fuel values per cycle.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Check the gate count and energy accounting</summary>
+            <div class="copy">
+              <p>
+                Each cycle uses 1,384 two-pulse NAND cells and 19 four-pulse XOR
+                cells. They need 4,266 prepared workspace values. The XOR design
+                uses two auxiliary exchanges controlled by B, a third controlled
+                by A and a final exchange controlled by the first workspace
+                value. Inspect the exact constants and addresses in the
+                <a
+                  href="https://github.com/sethuiyer/squeezing-space/blob/main/part3.html"
+                  >page source</a
+                >
+                under <code>buildMachine</code>.
+              </p>
+              <p>
+                Each clean exchange loses λ(1 − λ)(<i>u</i> − <i>v</i>)² of
+                quadratic energy. Sum that quantity over the schedule. The
+                default program gives approximately 709,901.78 in fresh mode and
+                749,539.78 with writeback. These totals exclude the cost of
+                supplying or recovering workspace values. Preparation energy and
+                mixing loss answer different questions.
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <section class="chapter" id="waves">
+          <div class="copy">
+            <div class="kicker">05 / Waveforms</div>
+            <h2>What if we turn everything on at once?</h2>
+            <p>
+              Imagine two gates connected in series. The first promises a zero
+              at time one. It could spend the whole interval at zero. Or it
+              could start high and slide down to zero. To a second gate that’s
+              been listening all along, those are different messages.
+            </p>
+            <p>
+              The gap in a pair controlled by a moving signal <i>q</i> shrinks
+              by a factor of exp(−2<i>K</i> ∫ <i>q</i>² dt). The receiving gate
+              remembers an integral. The last sample alone can’t tell you what
+              it heard.
+            </p>
+            <p>
+              We can make a stronger promise. Give all the wires in a layer one
+              common shape <i>G</i>, ending at 1. For a bit <i>b</i>, insist
+              that at <em>every</em> time
+            </p>
+            <div class="eq major">x(t)² = b G(t)².</div>
+            <p>
+              A zero stays silent. A one can travel with either sign. Try
+              swapping the first two inputs of parity below. The first curve
+              flips over. Its square, and the answer, stay exactly the same.
+            </p>
+          </div>
+          <figure class="lab" id="waveLab">
+            <div class="lineup">
+              <span class="labtitle">05 / All couplings active</span>
+              <select
+                class="tool-select"
+                aria-label="Autonomous circuit"
+                id="function"
+              >
+                <option value="parity">Three-bit parity</option>
+                <option value="majority">Majority</option>
+                <option value="mux">Multiplexer</option>
+                <option value="nand">NAND</option>
+                <option value="and">AND</option>
+              </select>
+            </div>
+            <div class="lineup waveformControls">
+              <div class="buttons" id="waveBits"></div>
+              <label
+                ><input id="signed" type="checkbox" checked /> Allow signed
+                intermediate signals</label
+              >
+            </div>
+            <div class="split waveSplit">
+              <svg
+                viewBox="0 0 430 270"
+                id="wavePlot"
+                role="img"
+                aria-label="Selected wire trajectories from zero to one unit of time"
+              ></svg>
+              <div>
+                <div class="legend">New signal in each layer</div>
+                <div id="waveValues"></div>
+                <p class="hint" id="meaning"></p>
+              </div>
+            </div>
+            <label class="barline" for="waveTime"
+              >Observation time <output id="waveAt"></output
+            ></label>
+            <input id="waveTime" type="range" min="0" max="500" value="500" />
+            <div class="stats">
+              <div>Writable wires<strong id="waveSize"></strong></div>
+              <div>Couplings<strong id="waveEdges"></strong></div>
+              <div>Largest rate<strong id="waveRate"></strong></div>
+              <div>Output at t = 1<strong id="waveY"></strong></div>
+            </div>
+            <figcaption>
+              The graph comes from a single coupled differential equation. Each
+              row traces a newly computed signal. Extra wires carry older
+              signals forward. Overlapping curves share the same position.
+              Counts include zero-controlled connections. Readouts are rounded.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <h3>The trick is to do nothing, carefully</h3>
+            <p>
+              To compute three-bit parity, first form <i>p</i> = <i>a</i> ⊕
+              <i>b</i>. We still need <i>c</i> for the next XOR. If we connect
+              <i>c</i> directly, it arrives as a constant while <i>p</i> is
+              still growing. Their shapes disagree.
+            </p>
+            <p>
+              Pass <i>c</i> through XOR with zero in the first layer. Its bit
+              stays the same and its waveform changes to match <i>p</i>. For an
+              AND layer, pass an older bit through AND with a synchronized one.
+              Carry the one forward too.
+            </p>
+            <div class="eq">A ⊕ 0 = A &nbsp;&nbsp;&nbsp; A ∧ 1 = A</div>
+            <p>
+              These identities give a compiler. Use one operation per layer and
+              advance all needed signals with the matching identity. Each layer
+              receives one common shape and produces another. The word “layer”
+              describes the wiring. Every coupling acts from the start.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>
+              Derive the two waveforms and the universality theorem
+            </summary>
+            <div class="copy">
+              <p>
+                Normalize the input activity with <i>K</i> = 1/∫₀¹
+                <i>G</i>(<i>u</i>)² d<i>u</i> and define τ(<i>t</i>) =
+                <i>K</i> ∫₀ᵗ <i>G</i>(<i>u</i>)² d<i>u</i>. The denominator is
+                positive by continuity and <i>G</i>(1) = 1. In this new time
+                coordinate, the two edges have rates A and B. The input shape
+                has disappeared.
+              </p>
+              <p>
+                <strong>AND.</strong> From left to right, start the three wires
+                of a path at (C, 0, 0). A controls the first edge and B the
+                second. The far end stays zero if either edge is off. When both
+                are on, the path Laplacian has eigenvalues 0, 1 and 3. The far
+                end receives C times
+              </p>
+              <div class="eq">
+                P(τ) = (2 − 3e<sup>−τ</sup> + e<sup>−3τ</sup>)/6.
+              </div>
+              <p>Choose C = 1/P(1). The output is AB times P(τ)/P(1).</p>
+              <p>
+                <strong>XOR.</strong> Use the same two edges with the middle
+                initially zero and the ends at C and −C. The middle stays at
+                zero for equal bits by symmetry. With only one edge active it
+                undergoes two-wire relaxation. Choose C = 2/(1 −
+                e<sup>−2</sup>). The middle is now
+              </p>
+              <div class="eq">
+                (A − B) (1 − e<sup>−2τ</sup>)/(1 − e<sup>−2</sup>).
+              </div>
+              <p>
+                Its square carries XOR. For a nonnegative output, let the middle
+                control another pair initialized at (0, C) with the same C.
+                Normalize the rate using the new envelope. Its first wire ends
+                at the literal bit. This last pair is optional for intermediate
+                layers.
+              </p>
+              <p>
+                <strong>Induction.</strong> Inputs and constants start with
+                <i>G</i> = 1. The two constructions preserve the
+                squared-waveform rule, including for every identity transfer.
+                Any Boolean function has a finite AND–XOR expression with
+                constants, since NAND(A, B) = 1 ⊕ (A ∧ B). The final normalized
+                wire therefore equals the desired function at time one. This
+                existence proof assumes exact real preparation, fixed parameters
+                and held inputs.
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <section class="chapter" id="depth">
+          <div class="copy">
+            <div class="kicker">06 / Depth</div>
+            <h2>What does a clock buy you?</h2>
+            <p>
+              In the scheduled computer a gate can be as messy as it likes
+              during a pulse. We isolate the next gate until its inputs reach
+              their bands. The next proof begins with those bands again,
+              regardless of how the previous gate got there.
+            </p>
+            <blockquote class="pull">
+              A clock lets us make a promise about one instant. Without it, this
+              compiler makes a promise about an entire curve.
+            </blockquote>
+            <p>
+              For the scheduled NAND and XOR above, outward-rounded interval
+              checks leave at least 0.000408 and 0.012660 of band margin
+              respectively under the same per-pulse and per-cell errors as the
+              register. That local guarantee composes through any finite depth
+              with fresh workspace and isolated controls. It puts no limit on
+              the number of cells we must supply.
+            </p>
+            <p>
+              Now look at the autonomous version. Each stage integrates a
+              square. If a waveform starts like <i>t</i><sup>m</sup>, its
+              internal time starts like <i>t</i><sup>2m+1</sup>. Signed XOR
+              begins linearly in that time. AND begins quadratically. Each step
+              delays the first nonzero term.
+            </p>
+          </div>
+          <figure class="lab" id="depthLab">
+            <div class="lineup">
+              <span class="labtitle"
+                >06 / How a signal gets squeezed in time</span
+              >
+              <select
+                class="tool-select"
+                id="kind"
+                aria-label="Repeated operation"
+              >
+                <option value="xor">Signed XOR</option>
+                <option value="and">AND</option>
+              </select>
+            </div>
+            <div class="split">
+              <svg
+                viewBox="0 0 410 238"
+                id="depthPlot"
+                role="img"
+                aria-label="Normalized waveform at successive depths"
+              ></svg>
+              <div>
+                <label class="barline" for="depthN"
+                  >Layers <output id="layers"></output
+                ></label>
+                <input type="range" min="1" max="6" id="depthN" value="4" />
+                <div class="eq" id="recurrence"></div>
+                <div class="stats">
+                  <div>Initial power m<strong id="order"></strong></div>
+                  <div>Next rate K<strong id="rate"></strong></div>
+                </div>
+              </div>
+            </div>
+            <figcaption>
+              Faint lines show earlier layers. The bold curve is the selected
+              layer’s actual normalized envelope. The power comes from a Taylor
+              expansion at zero. The rate for the next layer comes from
+              numerical integration over the whole interval.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              The first nonzero power grows exponentially in this construction.
+              That alone says nothing decisive about the integral over the full
+              interval. How small can we keep the rates while preserving a
+              reliable signal through many layers? That question is still open.
+            </p>
+          </div>
+        </section>
+
+        <section class="chapter" id="clock">
+          <div class="copy">
+            <div class="kicker">07 / The clock</div>
+            <h2>Can the machine keep its own time?</h2>
+            <p>
+              Suppose a closed network came back to exactly the same state after
+              one tick. It would also have to recover every bit of energy it had
+              lost. But the rate of change of its quadratic energy is
+            </p>
+            <div class="eq major">
+              Ė = −∑<sub>e</sub> K<sub>e</sub> q<sub>e</sub>² (u<sub>e</sub> −
+              v<sub>e</sub>)².
+            </div>
+            <p>
+              Every term has the same sign. A zero integral over the tick forces
+              each term to vanish throughout it. Every exchange then carries
+              zero flow. The only periodic motions of this closed system are
+              stationary ones.
+            </p>
+            <p>
+              So change the boundary. Hold two supply levels at 1 and 0. Put
+              five moving numbers in a ring. Each is pulled up at unit rate and
+              pulled down at a rate set by the square of its predecessor. For
+              indices taken modulo five,
+            </p>
+            <div class="eq">
+              ẋ<sub>i</sub> = 1 − x<sub>i</sub> − γ x<sub>i−1</sub>²
+              x<sub>i</sub>.
+            </div>
+            <p>
+              A separate constant control at one sets the upward rate. Each
+              interior number stays between the rails if it starts there. The
+              maintained boundaries can supply energy even though their values
+              never change.
+            </p>
+          </div>
+          <figure class="lab" id="ringLab">
+            <div class="lineup">
+              <span class="labtitle"
+                >07 / Five moving wires, two constant levels</span
+              >
+              <div class="buttons">
+                <label
+                  >Coupling γ
+                  <select id="gamma" class="tool-select">
+                    <option>5</option>
+                    <option>10</option>
+                    <option>12</option>
+                    <option>20</option>
+                    <option>100</option>
+                    <option selected>1000</option>
+                  </select></label
+                >
+                <select
+                  class="tool-select"
+                  id="ringWindow"
+                  aria-label="Displayed time window"
+                >
+                  <option value="late">Late behaviour</option>
+                  <option value="early">From the start</option>
+                </select>
+              </div>
+            </div>
+            <div class="split ringPlots">
+              <div>
+                <div class="legend">
+                  <span style="color: var(--blue)">x₀</span> and
+                  <span style="color: var(--red)">x₁</span> over time
+                </div>
+                <svg
+                  viewBox="0 0 405 225"
+                  id="ringTime"
+                  role="img"
+                  aria-label="First two coordinates of the ring over time"
+                ></svg>
+              </div>
+              <div>
+                <div class="legend">Phase portrait · x₁ against x₀</div>
+                <svg
+                  viewBox="0 0 270 225"
+                  id="ringPhase"
+                  role="img"
+                  aria-label="Trajectory of two adjacent coordinates in the plane"
+                ></svg>
+              </div>
+            </div>
+            <div class="stepper">
+              <button class="action" id="ringPlay">Play</button
+              ><input
+                type="range"
+                id="ringSeek"
+                min="0"
+                max="800"
+                value="560"
+                aria-label="Move along ring trajectory"
+              /><output id="ringT"></output>
+            </div>
+            <div class="stats">
+              <div>Equilibrium<strong id="eq"></strong></div>
+              <div>Linear growth<strong id="growth"></strong></div>
+              <div>Peak to peak<strong id="span"></strong></div>
+              <div>Crossing interval<strong id="period"></strong></div>
+            </div>
+            <p class="hint" id="supply"></p>
+            <figcaption>
+              Choose “From the start” and γ = 5 to watch a disturbance die away.
+              Then try γ = 1,000. Late behaviour shows the end of a 40-unit
+              integration. The crossing interval averages up to four late cycles
+              measured at the equilibrium level. Time is in model units.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              At γ = 1,000, the measured period is about
+              <strong>0.7544</strong>. The loss of linear stability is an exact
+              calculation. The repeating trace is numerical evidence. A proof of
+              a stable periodic orbit at this setting would require more work.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Where does the uniform state lose stability?</summary>
+            <div class="copy">
+              <p>
+                At equilibrium every number is <i>s</i>, with <i>s</i> +
+                γ<i>s</i>³ = 1. Write <i>h</i> = γ<i>s</i>². Then <i>s</i> =
+                1/(1 + <i>h</i>) and γ = <i>h</i>(1 + <i>h</i>)². The linearized
+                matrix is −(1 + <i>h</i>)I − 2<i>h</i>S, where S shifts the five
+                coordinates by one place.
+              </p>
+              <p>
+                The eigenvalues of S are the fifth roots of unity. The pair with
+                the smallest real part has real part −cos(π/5). The largest real
+                part of the linearized eigenvalues is therefore
+              </p>
+              <div class="eq">−1 + (2 cos(π/5) − 1) h.</div>
+              <p>
+                It changes sign at <i>h</i> = φ, the golden ratio. Substitution
+                gives γ<sub>c</sub> = φ(1 + φ)² = φ⁵ ≈ 11.09017. This is a
+                statement about the equilibrium. A small decaying oscillation
+                below the threshold can still have measurable crossings.
+              </p>
+              <p>
+                For the moving coordinates, write Ė = P − D. The supply is P =
+                ∑(1 − x<sub>i</sub>), while D = ∑[(1 − x<sub>i</sub>)² + γ
+                x<sub>i−1</sub>² x<sub>i</sub>²]. On a periodic solution the
+                supply and dissipation must have equal averages over a full
+                period.
+              </p>
+            </div>
+          </details>
+          <div class="copy">
+            <p>
+              The ring runs separately from the processor at the top of this
+              page. To connect the two, we would need a way to turn its smooth
+              signal into isolated compute and write intervals, and a way to
+              replenish the working wires.
+            </p>
+            <p>
+              In <a href="index.html">Part I</a>, the red dot remembered the
+              order of a sequence of squeezes. In
+              <a href="part2.html">Part II</a>, one number decided how quickly
+              two others moved. Here, four numbers hold the address of the next
+              instruction.
+            </p>
+            <p>
+              That’s my favourite part of the loop. The decision to go round
+              again is itself made by equalizing numbers.
+            </p>
+          </div>
+        </section>
+        <section class="chapter" id="methods">
+          <div class="copy">
+            <div class="kicker">Notes / Reproduction</div>
+            <h2>Run the checks yourself</h2>
+            <p>
+              The entire experiment lives in
+              <a
+                href="https://github.com/sethuiyer/squeezing-space/blob/main/part3.html"
+                >this HTML file</a
+              >. Save it and open it offline. The program editor runs locally.
+              Search the source for <code>execute</code>,
+              <code>registerBounds</code>, <code>waveform</code> or
+              <code>ring</code> to follow a calculation.
+            </p>
+            <p>
+              The browser implementation follows the Pulse Forge four-bit
+              circuit and signed-waveform compiler. The CPU uses the finite
+              pulse formula. The waveform graphs integrate all coordinates
+              together using fourth-order Runge–Kutta with step 0.0005. Simpson
+              integration normalizes the layer clocks. The ring uses step 0.001
+              and starts at the uniform equilibrium with the first value raised
+              by 15%.
+            </p>
+            <p>
+              The check below compares every state bit of both example programs
+              with a separate integer interpreter after running the exchange
+              schedule. It also checks all input combinations for five
+              autonomous circuits in both sign modes. The reference answers
+              never feed back into the computation.
+            </p>
+            <div class="buttons audit">
+              <button class="filled" id="audit">Run the checks</button
+              ><a href="#certificate">Register proof ↑</a>
+            </div>
+            <p id="auditResult" role="status"></p>
+            <p class="end-credit">
+              For the two-wire derivation and related work on averaging and
+              chemical logic, see
+              <a href="part2.html#sources">the reading notes in Part II</a>. The
+              three essays explore a mathematical model. A hardware
+              implementation would also have to account for its control,
+              preparation and readout.
+            </p>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <div class="frame lineup">
+        <span>Sethu Iyer &nbsp; / &nbsp; Part 03</span>
+        <div class="buttons">
+          <a href="index.html">← Read Part I</a>
+          <a href="part2.html">← Read Part II</a>
+          <a href="part3.html" download="part3.html" id="downloadEssay"
+            >Save for offline reading</a
+          >
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (() => {
+        "use strict";
+        const byId = (id) => document.getElementById(id);
+        const attr = (el, k, v) => el.setAttribute(k, v);
+        const clip = (x) => Math.max(0, Math.min(1, x));
+        if (location.protocol === "file:") byId("downloadEssay").hidden = true;
+        /* A standalone file has no need to send reading or preference data anywhere. */
+        const theme = byId("theme");
+        const root = document.documentElement;
+        function syncTheme() {
+          attr(theme, "aria-pressed", root.dataset.theme === "dark");
+        }
+        syncTheme();
+        theme.addEventListener("click", () => {
+          root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+          syncTheme();
+          try {
+            localStorage.setItem("squeeze-theme", root.dataset.theme);
+          } catch {
+            // The theme still works for this reading session.
+          }
+        });
+        const contents = byId("contents");
+        const menu = byId("menuToggle");
+        function showMenu(open) {
+          contents.hidden = !open;
+          attr(menu, "aria-expanded", open);
+        }
+        menu.addEventListener("click", () => showMenu(contents.hidden));
+        document.addEventListener("click", (event) => {
+          if (!menu.contains(event.target)) showMenu(false);
+        });
+        document.addEventListener("focusin", (event) => {
+          if (!contents.contains(event.target) && event.target !== menu)
+            showMenu(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !contents.hidden) {
+            showMenu(false);
+            menu.focus();
+          }
+        });
+        function scrollProgress() {
+          const length = Math.max(1, root.scrollHeight - window.innerHeight);
+          byId("readBar").style.transform =
+            "scaleX(" + clip(window.scrollY / length) + ")";
+        }
+        window.addEventListener("scroll", scrollProgress, { passive: true });
+        window.addEventListener("resize", scrollProgress);
+        document.addEventListener("toggle", scrollProgress, true);
+        scrollProgress();
+      })();
+    </script>
+    <script>
+      (() => {
+        "use strict";
+        /* The circuit builder only handles addresses. Nothing here reads a wire value. */
+        const ISA =
+          "ADD SUB AND XOR LDI LDB LD ST JMP JZ JC ATB BTA NOP NOP2 HLT".split(
+            " ",
+          );
+        const fuel = [-8, 1, 1, -8, 1, 1, -3, 3, 1, 1, 1, 1, -2];
+        const write = [
+          [0, 3, 4, 1],
+          [0, 4, 5, 1],
+          [1, 6, 7, 1],
+          [1, 7, 8, 1],
+          [0, 9, 10, 1],
+          [2, 0, 10, 1],
+          [5, 0, 11, 2],
+          [5, 0, 12, 2],
+          [5, 0, 13, 2],
+          [5, 0, 14, 2],
+          [8, 0, 15, 1],
+        ];
+        const range = (n, first = 0) =>
+          Array.from({ length: n }, (_, i) => i + first);
+        function buildMachine(persistent) {
+          // The first 79 addresses hold the incoming state. Then 16 read-only bytes.
+          const initial = Array(207).fill(0),
+            pulses = [],
+            blocks = [];
+          let cells = 0;
+          function block(label) {
+            blocks.push({ label, first: pulses.length });
+          }
+          function cell(kind, values, links, out) {
+            const base = initial.length;
+            initial.push(...values);
+            cells++;
+            for (const [k, i, j] of links)
+              pulses.push([k, base + i, base + j, 1, kind, cells]);
+            return base + out;
+          }
+          function nand(a, b) {
+            return cell(
+              "NAND",
+              [-8, 1, 1],
+              [
+                [a, 0, 1],
+                [b, 1, 2],
+              ],
+              2,
+            );
+          }
+          function xor(a, b) {
+            const k = initial.length;
+            return cell(
+              "XOR",
+              [
+                1.1900000000000002, -2.380000000000001, -2.3800000000000003,
+                -5.949999999999999, 1, -1.5349574892377853,
+              ],
+              [
+                [b, 1, 3],
+                [b, 0, 2],
+                [a, 0, 1],
+                [k, 4, 5],
+              ],
+              4,
+            );
+          }
+          const inv = (a) => nand(a, a),
+            and = (a, b) => inv(nand(a, b)),
+            or = (a, b) => nand(inv(a), inv(b));
+          const choose = (s, a, b) => nand(nand(a, inv(s)), nand(b, s));
+          const mux = (s, a, b) => a.map((x, i) => choose(s, x, b[i]));
+          function read(addr, data) {
+            for (const pin of addr)
+              data = range(data.length / 2).map((i) =>
+                mux(pin, data[2 * i], data[2 * i + 1]),
+              );
+            return data[0];
+          }
+          function decode(bits) {
+            let d = [inv(bits[0]), bits[0]];
+            for (const x of bits.slice(1))
+              d = [inv(x), x].flatMap((r) => d.map((v) => and(v, r)));
+            return d;
+          }
+          const a = range(4),
+            b = range(4, 4),
+            pc = range(4, 8),
+            ram = range(16).map((i) => range(4, 15 + i * 4));
+          block("Fetch ROM");
+          const byte = read(
+            pc,
+            range(16).map((i) => range(8, 79 + 8 * i)),
+          );
+          block("Decode");
+          const op = byte.slice(4),
+            arg = byte.slice(0, 4),
+            d = decode(op);
+          const halt = or(14, d[15]),
+            go = inv(halt),
+            arith = and(go, inv(or(op[2], op[3])));
+          const enable = (i) => and(go, d[i]);
+          block("ALU");
+          const [sub, logic] = op;
+          const y = b.map((x) => xor(x, sub));
+          const p = nand(a[0], y[0]),
+            t = xor(a[0], y[0]),
+            q = nand(t, sub),
+            low = xor(t, sub);
+          let gen = [nand(p, q)],
+            prop = [null];
+          for (let i = 1; i < 4; i++) {
+            const term = nand(a[i], y[i]);
+            prop.push(xor(a[i], y[i]));
+            gen.push(inv(term));
+          }
+          const parity = prop.slice();
+          for (const step of [1, 2]) {
+            const g = gen.slice(),
+              h = prop.slice();
+            for (let i = step; i < 4; i++) {
+              g[i] = nand(inv(gen[i]), nand(prop[i], gen[i - step]));
+              if (step === 1 && i >= 2) h[i] = and(prop[i], prop[i - step]);
+            }
+            gen = g;
+            prop = h;
+          }
+          const sums = [
+            low,
+            ...range(3, 1).map((i) => xor(parity[i], gen[i - 1])),
+          ];
+          const bits = a.map((x, i) => choose(sub, and(x, b[i]), xor(x, b[i])));
+          const result = mux(logic, sums, bits),
+            carry = and(gen[3], inv(logic));
+          const zero = inv(
+            or(or(result[0], result[1]), or(result[2], result[3])),
+          );
+          block("Read RAM & registers");
+          let nextA = mux(arith, a, result);
+          const mem = read(arg, ram);
+          for (const [code, value] of [
+            [4, arg],
+            [6, mem],
+            [12, b],
+          ])
+            nextA = mux(enable(code), nextA, value);
+          const nextB = mux(enable(11), mux(enable(5), b, arg), a);
+          const flags = mux(arith, [12, 13], [carry, zero]);
+          block("Branch & advance");
+          const inc = [inv(pc[0])];
+          let cy = pc[0];
+          for (const bit of pc.slice(1)) {
+            inc.push(xor(bit, cy));
+            cy = and(bit, cy);
+          }
+          const jump = or(d[8], or(and(d[9], 13), and(d[10], 12)));
+          const nextPC = mux(halt, mux(jump, inc, arg), pc);
+          block("Stage RAM");
+          const store = enable(7);
+          const memory = decode(arg).flatMap((sel, i) =>
+            mux(and(sel, store), ram[i], a),
+          );
+          // All 79 new values are available before the first write to the old bank.
+          const staged = [
+            ...nextA,
+            ...nextB,
+            ...nextPC,
+            ...flags,
+            halt,
+            ...memory,
+          ];
+          if (persistent) {
+            block("Write back");
+            const clk = initial.push(1) - 1;
+            for (const [r, input] of staged.entries()) {
+              const refs = [r, input, clk, ...range(13, initial.length)];
+              initial.push(...fuel);
+              for (const [k, i, j, duration] of write)
+                pulses.push([refs[k], refs[i], refs[j], duration, "Write", r]);
+            }
+          }
+          blocks.forEach(
+            (b, i) => (b.end = blocks[i + 1]?.first ?? pulses.length),
+          );
+          return {
+            initial: Float64Array.from(initial),
+            pulses,
+            blocks,
+            staged,
+            cells,
+            persistent,
+          };
+        }
+        function assemble(src) {
+          const labels = new Map(),
+            rows = [];
+          src.split(/\r?\n/).forEach((line, i) => {
+            let s = line.split(";")[0].trim().toUpperCase();
+            const m = s.match(/^([A-Z_]\w*):/);
+            if (m) {
+              if (labels.has(m[1]))
+                throw Error("Duplicate label on line " + (i + 1) + ".");
+              labels.set(m[1], rows.length);
+              s = s.slice(m[0].length).trim();
+            }
+            if (s) rows.push({ line: i + 1, words: s.split(/\s+/) });
+          });
+          if (rows.length < 1 || rows.length > 16)
+            throw Error("Use 1 to 16 instructions.");
+          const bytes = rows.map(({ line, words }) => {
+            const [name, arg] = words,
+              op = ISA.indexOf(name),
+              needs = op >= 4 && op <= 10;
+            if (op < 0 || words.length !== (needs ? 2 : 1))
+              throw Error(
+                "Check the instruction and operand on line " + line + ".",
+              );
+            const v = needs
+              ? (labels.get(arg) ??
+                (/^(\d+|0X[0-9A-F]+)$/.test(arg) ? Number(arg) : NaN))
+              : 0;
+            if (!(v >= 0 && v < 16))
+              throw Error(
+                "Expected a label or an integer from 0 to 15 on line " +
+                  line +
+                  ".",
+              );
+            return 16 * op + v;
+          });
+          return bytes.concat(Array(16 - bytes.length).fill(255));
+        }
+        function setup(net, program) {
+          const w = net.initial.slice();
+          program.forEach((byte, i) => {
+            for (let j = 0; j < 8; j++) w[79 + 8 * i + j] = (byte >> j) & 1;
+          });
+          return w;
+        }
+        const mix = (q, t) => -Math.expm1(-Math.log(3) * t * q * q) / 2;
+        function exchange(w, [k, i, j, t]) {
+          const f = mix(w[k], t),
+            gap = w[j] - w[i],
+            delta = f * gap;
+          w[i] += delta;
+          w[j] -= delta;
+          return f * (1 - f) * gap * gap;
+        }
+        function execute(net, program, count) {
+          // No decoding in the run, even on HLT. The budget is fixed before starting.
+          const w = setup(net, program),
+            history = [w.slice(0, 79)],
+            loss = [0];
+          let spent = 0;
+          for (let c = 0; c < count; c++) {
+            w.set(net.initial.subarray(207), 207);
+            for (const edge of net.pulses) spent += exchange(w, edge);
+            // Fresh mode aliases new output wires, represented here by copying their real values.
+            if (!net.persistent)
+              net.staged.forEach((source, i) => (w[i] = w[source]));
+            history.push(w.slice(0, 79));
+            loss.push(spent);
+          }
+          return { history, loss };
+        }
+        function inspect(net, program, initial, index) {
+          const w = setup(net, program);
+          w.set(initial);
+          for (let i = 0; i < index; i++) exchange(w, net.pulses[i]);
+          const edge = net.pulses[index],
+            [k, i, j, t, gate, cell] = edge;
+          const q = w[k],
+            u = w[i],
+            v = w[j],
+            loss = exchange(w, edge);
+          return {
+            k,
+            i,
+            j,
+            t,
+            gate,
+            cell,
+            q,
+            u,
+            v,
+            loss,
+            afterU: w[i],
+            afterV: w[j],
+          };
+        }
+
+        // Integer endpoints in units of 10^-22. No machine floats enter the certificate.
+        function registerBounds() {
+          const G = 10n ** 22n,
+            pe = G / 2000n,
+            oe = (12n * G) / 1000n,
+            cache = new Map();
+          const floor = (a, b) => a / b - (a % b < 0n ? 1n : 0n),
+            ceil = (a, b) => -floor(-a, b);
+          const min = (a, b) => (a < b ? a : b),
+            max = (a, b) => (a > b ? a : b);
+          let n = 0n,
+            d = 1n;
+          for (let k = 0n; k < 45n; k++) {
+            const den = (2n * k + 1n) * 4n ** k;
+            n = n * den + d;
+            d *= den;
+          }
+          const tail = 3n * 91n * 4n ** 45n;
+          const L = floor(n * G, d),
+            H = ceil((n * tail + 4n * d) * G, d * tail);
+          function lambda(z, degree, round) {
+            let a = 1n,
+              b = 1n;
+            for (let k = degree; k > 0n; k--) {
+              b *= k * G;
+              a = b - z * a;
+            }
+            return round((b - a) * G, b * 2n);
+          }
+          function rate(x) {
+            if (!cache.has(x))
+              cache.set(x, [
+                max(0n, lambda(floor(L * x, G * G), 60n, floor)),
+                min(G / 2n, lambda(ceil(H * x, G * G), 61n, ceil)),
+              ]);
+            return cache.get(x);
+          }
+          function mixInterval(u, v, l, h) {
+            const blend = (r, a) => u[a] * (G - r) + v[a] * r;
+            return [
+              floor(min(blend(l, 0), blend(h, 0)), G) - pe,
+              ceil(max(blend(l, 1), blend(h, 1)), G) + pe,
+            ];
+          }
+          const bands = [
+            [-G / 10n, G / 10n],
+            [(97n * G) / 100n, (103n * G) / 100n],
+          ];
+          function split(bit, count) {
+            const [l, h] = bands[bit],
+              step = (h - l) / BigInt(count);
+            return range(count).map((j) => [
+              l + step * BigInt(j),
+              l + step * BigInt(j + 1),
+            ]);
+          }
+          const bounds = [];
+          for (const r of [0, 1])
+            for (const bit of [0, 1]) {
+              let low = 10n * G,
+                high = -low;
+              for (const old of split(r, 16))
+                for (const data of split(bit, 2)) {
+                  const w = [
+                    old,
+                    data,
+                    ...[1, ...fuel].map((v) => [BigInt(v) * G, BigInt(v) * G]),
+                  ];
+                  for (const [k, i, j, t] of write) {
+                    const [a, b] = w[k],
+                      x = max(0n, max(a, -b)),
+                      y = max(b, -a);
+                    const l = rate(BigInt(t) * x * x)[0],
+                      h = rate(BigInt(t) * y * y)[1];
+                    [w[i], w[j]] = [
+                      mixInterval(w[i], w[j], l, h),
+                      mixInterval(w[j], w[i], l, h),
+                    ];
+                  }
+                  low = min(low, w[0][0] - oe);
+                  high = max(high, w[0][1] + oe);
+                }
+              bounds.push([
+                low,
+                high,
+                min(low - bands[bit][0], bands[bit][1] - high),
+              ]);
+            }
+          // Only format after the integer comparisons. Round each display bound out.
+          const show = (v, round) => Number(round(v, 10n ** 16n)) / 1e6;
+          return bounds.map(([l, h, m]) => ({
+            lo: show(l, floor),
+            hi: show(h, ceil),
+            margin: show(m, floor),
+            pass: m > 0n,
+          }));
+        }
+
+        /* Continuous experiments. Each Runge–Kutta stage sees a single shared state. */
+        function integrate(x, dt, steps, rhs, record) {
+          const next = () => new Float64Array(x.length);
+          const a = next(),
+            b = next(),
+            c = next(),
+            d = next(),
+            tmp = next();
+          function shift(k, h) {
+            for (let i = 0; i < x.length; i++) tmp[i] = x[i] + h * k[i];
+          }
+          record(x, 0);
+          for (let step = 1; step <= steps; step++) {
+            rhs(x, a);
+            shift(a, dt / 2);
+            rhs(tmp, b);
+            shift(b, dt / 2);
+            rhs(tmp, c);
+            shift(c, dt);
+            rhs(tmp, d);
+            for (let i = 0; i < x.length; i++)
+              x[i] += (dt / 6) * (a[i] + 2 * b[i] + 2 * c[i] + d[i]);
+            record(x, step);
+          }
+        }
+        const examples = {
+          parity: ["abc", ["p xor a b", "y xor p c"]],
+          majority: [
+            "abc",
+            ["p xor a b", "g and a b", "h and p c", "y xor g h"],
+          ],
+          mux: ["sab", ["p xor a b", "q and p s", "y xor q a"]],
+          nand: ["ab", ["p and a b", "y xor p 1"]],
+          and: ["ab", ["y and a b"]],
+        };
+        // Numerical normalization at compile time. Simpson over pairs of subintervals,
+        // including a quadratic interpolant for the integral at odd mesh indices.
+        function normalize(values) {
+          const n = values.length - 1,
+            t = new Float64Array(n + 1);
+          for (let i = 0; i < n; i += 2) {
+            const a = values[i] ** 2,
+              b = values[i + 1] ** 2,
+              c = values[i + 2] ** 2;
+            t[i + 1] = t[i] + (5 * a + 8 * b - c) / (12 * n);
+            t[i + 2] = t[i] + (a + 4 * b + c) / (3 * n);
+          }
+          const rate = 1 / t[n];
+          return { clock: t.map((x) => Math.max(0, x * rate)), rate };
+        }
+        function shape(G, kind) {
+          const { clock, rate } = normalize(G);
+          const C =
+            kind === "and"
+              ? 6 / (2 - 3 * Math.exp(-1) + Math.exp(-3))
+              : 2 / -Math.expm1(-2);
+          const out = clock.map((u) => {
+            const f = -Math.expm1(-u);
+            return kind === "and"
+              ? (C * f * f * (3 - f)) / 6
+              : (-C * Math.expm1(-2 * u)) / 2;
+          });
+          return { rate, C, out };
+        }
+        function waveform(name, bits, signed) {
+          const [inputs, lines] = examples[name],
+            rows = lines.map((x) => x.split(" "));
+          const x = [0, 1, ...bits.slice(0, inputs.length)],
+            edges = [],
+            tracks = [],
+            rates = [];
+          let pins = { 0: 0, 1: 1 },
+            G = new Float64Array(4097).fill(1);
+          [...inputs].forEach((key, i) => (pins[key] = i + 2));
+          rows.forEach(([dest, op, a, b], j) => {
+            const last = j === rows.length - 1,
+              raw = op === "xor" && (!signed || last);
+            const s = shape(G, op),
+              r = raw ? shape(s.out, "xor") : null;
+            G = raw ? r.out : s.out;
+            rates.push(s.rate);
+            if (raw) rates.push(r.rate);
+            const needed = new Set(
+              rows.slice(j + 1).flatMap((row) => row.slice(2)),
+            );
+            const jobs = [[dest, a, b]],
+              out = { 0: 0 };
+            if (!last)
+              for (const key in pins)
+                if (key !== "0" && (key === "1" || needed.has(key)))
+                  jobs.push([key, key, op === "and" ? "1" : "0"]);
+            for (const [z, left, right] of jobs) {
+              const i = x.length;
+              x.push(0, s.C, op === "and" ? 0 : -s.C);
+              edges.push(
+                [pins[left], i, i + 1, s.rate],
+                [pins[right], i, i + 2, s.rate],
+              );
+              out[z] = op === "and" ? i + 2 : i;
+              if (raw) {
+                out[z] = x.length;
+                x.push(0, r.C);
+                edges.push([i, out[z], out[z] + 1, r.rate]);
+              }
+            }
+            tracks.push({
+              idx: out[dest],
+              name: dest + " = " + a + (op === "xor" ? " ⊕ " : " ∧ ") + b,
+              values: [],
+            });
+            pins = out;
+          });
+          function rhs(v, d) {
+            d.fill(0);
+            for (const [k, i, j, K] of edges) {
+              const flux = K * v[k] * v[k] * (v[j] - v[i]);
+              d[i] += flux;
+              d[j] -= flux;
+            }
+          }
+          integrate(Float64Array.from(x), 1 / 2000, 2000, rhs, (v, n) => {
+            if (n % 4 === 0)
+              for (const track of tracks) track.values.push(v[track.idx]);
+          });
+          return {
+            tracks,
+            rates,
+            edges: edges.length,
+            writable: x.length - inputs.length - 2,
+          };
+        }
+        function ring(gamma, early = false) {
+          // Five moving coordinates. Both fixed levels and the unit control are external.
+          let lo = 0,
+            hi = 1;
+          for (let i = 0; i < 55; i++) {
+            const m = (lo + hi) / 2;
+            if (m + gamma * m ** 3 > 1) hi = m;
+            else lo = m;
+          }
+          const s = (hi + lo) / 2,
+            h = gamma * s * s,
+            growth = (2 * Math.cos(Math.PI / 5) - 1) * h - 1;
+          const x = new Float64Array(5).fill(s);
+          x[0] *= 1.15;
+          const trace = [],
+            crossings = [];
+          let previous = x[0],
+            power = 0,
+            dissipation = 0;
+          function rhs(v, d) {
+            for (let i = 0; i < 5; i++)
+              d[i] = 1 - v[i] - gamma * v[(i + 4) % 5] ** 2 * v[i];
+          }
+          const dt = 0.001,
+            steps = 40000,
+            windowSteps = gamma > 400 ? 3200 : 12000;
+          const firstStep = early ? 0 : steps - windowSteps;
+          const scale =
+            gamma === 5
+              ? [0.35, 0.4, 0.45, 0.5, 0.55]
+              : gamma === 10
+                ? [0.3, 0.35, 0.4, 0.45, 0.5]
+                : gamma === 12
+                  ? [0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+                  : gamma === 1000
+                    ? [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]
+                    : [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6];
+          integrate(x, dt, steps, rhs, (v, n) => {
+            if (n > steps / 2 && previous < s && v[0] >= s)
+              crossings.push((n - 1 + (s - previous) / (v[0] - previous)) * dt);
+            previous = v[0];
+            if (
+              n >= firstStep &&
+              n <= firstStep + windowSteps &&
+              n % (windowSteps / 800) === 0
+            )
+              trace.push([v[0], v[1]]);
+            if (n > firstStep && n <= firstStep + windowSteps)
+              for (let i = 0; i < 5; i++) {
+                power += 1 - v[i];
+                dissipation +=
+                  (1 - v[i]) ** 2 + gamma * v[(i + 4) % 5] ** 2 * v[i] ** 2;
+              }
+          });
+          const span =
+            Math.max(...trace.map((p) => p[0])) -
+            Math.min(...trace.map((p) => p[0]));
+          const late = crossings.slice(-5);
+          const period =
+            late.length >= 3 && Math.max(...x) - Math.min(...x) > 0.0001
+              ? (late.at(-1) - late[0]) / (late.length - 1)
+              : null;
+          return {
+            s,
+            scale,
+            start: firstStep * dt,
+            growth,
+            span,
+            period,
+            trace,
+            duration: windowSteps * dt,
+            power: power / windowSteps,
+            dissipation: dissipation / windowSteps,
+          };
+        }
+
+        const $ = (id) => document.getElementById(id);
+        const put = (id, s) => ($(id).textContent = s);
+        const each = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+        const click = (id, fn) => $(id).addEventListener("click", fn);
+        const count = (x) => x.toLocaleString("en-US");
+        const fmt = (x, p = 3) =>
+          (Math.abs(x) < 0.5 * 10 ** -p ? 0 : x).toFixed(p).replace("-", "−");
+        const hex = (x) => x.toString(16).toUpperCase(),
+          bin = (x) => x.toString(2).padStart(4, "0");
+        const word = (w, start) =>
+          range(4).reduce((v, i) => v + Number(w[start + i] > 0.5) * 2 ** i, 0);
+        const ram = (w, i) => word(w, 15 + 4 * i);
+        const ins = (byte) => {
+          const op = byte >> 4;
+          return ISA[op] + (op >= 4 && op <= 10 ? " " + (byte & 15) : "");
+        };
+        const rootStyle = "var(--blue)",
+          accent = "var(--red)",
+          muted = "var(--muted)",
+          rule = "var(--rule)";
+        const stroke = (d, color, width = 2, extra = "") =>
+          '<path d="' +
+          d +
+          '" fill="none" stroke="' +
+          color +
+          '" stroke-width="' +
+          width +
+          '" stroke-linejoin="round" stroke-linecap="round" ' +
+          extra +
+          "/>";
+        const line = (x, y, X, Y, color = rule, thick = 1, extra = "") =>
+          stroke("M" + x + " " + y + "L" + X + " " + Y, color, thick, extra);
+        const dot = (x, y, c, r = 4) =>
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="' +
+          r +
+          '" fill="' +
+          c +
+          '" stroke="var(--paper)" stroke-width="1.75"/>';
+        const label = (x, y, s, fill = muted, align = "middle", sz = 12) =>
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" fill="' +
+          fill +
+          '" text-anchor="' +
+          align +
+          '" font-size="' +
+          sz +
+          '">' +
+          s +
+          "</text>";
+        const paths = (xs, ys, data) =>
+          data
+            .map(
+              (v, i) =>
+                (i ? "L" : "M") + xs(i).toFixed(2) + " " + ys(v).toFixed(2),
+            )
+            .join("");
+        const sources = {
+          sum: "; RAM[0] is a countdown. RAM[15] accumulates 5+4+3+2+1.\nLDI 5\nST 0\nloop: LD 0\nATB\nLD 15\nADD\nST 15\nLD 0\nLDB 1\nSUB\nST 0\nJZ done\nJMP loop\ndone: HLT\n",
+          wrap: "LDI 15\nLDB 1\nADD\nJC yes\nHLT\nyes: LDI 9\nST 7\nHLT\n",
+        };
+        const netFor = [buildMachine(false), buildMachine(true)];
+        let net = netFor[1],
+          program,
+          run,
+          limit,
+          cycle = 0,
+          watch = 15,
+          timer = null,
+          preview = false,
+          key = "sum";
+        const regNames = ["A", "B", "PC", "C", "Z", "H"];
+        const amounts = [4, 4, 4, 1, 1, 1, ...Array(16).fill(4)];
+        const locations = [
+          0,
+          4,
+          8,
+          12,
+          13,
+          14,
+          ...range(16).map((i) => 15 + i * 4),
+        ];
+        const lights = amounts.map((size, g) => {
+          const group = document.createElement("div");
+          const name = regNames[g] ?? hex(g - 6);
+          group.innerHTML = "<span>" + name + "</span>";
+          $("lights").append(group);
+          return range(size)
+            .reverse()
+            .map((i) => {
+              const bulb = document.createElement("i");
+              group.append(bulb);
+              return [bulb, locations[g] + i];
+            });
+        });
+        function trace(scope, states, idx, addr) {
+          const series = states.map((w) => ram(w, addr)),
+            last = series.length - 1;
+          const X = (i) => 11 + (291 * i) / last,
+            Y = (v) => 100 - 5 * v;
+          let grid = "",
+            curve = "",
+            live = "",
+            marks = "";
+          for (const v of [0, 5, 10, 15])
+            grid += line(11, Y(v), 304, Y(v), "#344467", 0.85);
+          for (let i = 0; i <= last; i++) {
+            let move = (i ? "H" : "M") + X(i) + (i ? "V" : " ") + Y(series[i]);
+            curve += move;
+            if (i <= idx) live += move;
+            if (i && series[i] !== series[i - 1] && last <= 70) {
+              const color = i <= idx ? "#94e6da" : "#899cba";
+              if (last === 57 && key === "sum" && addr === 15)
+                marks += label(
+                  X(i) + 2.5,
+                  Y(series[i]) - 10,
+                  series[i],
+                  color,
+                  "start",
+                  13,
+                );
+            }
+          }
+          scope.innerHTML =
+            grid +
+            stroke(curve, "#7389aa", 1.8, 'stroke-dasharray="3 4"') +
+            stroke(live, "#86ead8", 2.8) +
+            marks +
+            line(
+              X(idx),
+              15,
+              X(idx),
+              106,
+              "#9aaecf",
+              1,
+              'stroke-dasharray="2 3"',
+            ) +
+            '<circle cx="' +
+            X(idx) +
+            '" cy="' +
+            Y(series[idx]) +
+            '" r="5" fill="#ff627a" stroke="#fff" stroke-width="1.6"/>' +
+            label(11, 115, "0", "#a8b8d6", "middle", 11) +
+            label(305, 115, last + " cycles", "#a8b8d6", "end", 11);
+        }
+        function display() {
+          const w = run.history[cycle],
+            pc = word(w, 8),
+            halt = w[14] > 0.5,
+            op = ins(program[pc]);
+          const watchVal = ram(w, watch);
+          put("watch", "RAM[" + watch + "]");
+          put("result", watchVal);
+          put("binary", bin(watchVal));
+          put(
+            "status",
+            timer
+              ? "Playing"
+              : halt
+                ? "Halted"
+                : cycle === limit
+                  ? "Finished"
+                  : cycle === 0
+                    ? "Ready"
+                    : "Paused",
+          );
+          $("status").classList.toggle("running", !!timer);
+          put("fileName", key + ".asm");
+          put("current", "Cycle " + cycle + " / " + limit);
+          put(
+            "executed",
+            cycle
+              ? "Last · " + ins(program[word(run.history[cycle - 1], 8)])
+              : "Next · " + op,
+          );
+          put("pulseCount", count(cycle * net.pulses.length) + " exchanges");
+          trace($("sumTrace"), run.history, cycle, watch);
+          lights.forEach((group, g) => {
+            const active = g === 6 + watch;
+            group[0][0].parentElement.classList.toggle("watch", active);
+            for (const [bulb, i] of group) {
+              bulb.classList.toggle("on", w[i] > 0.5);
+              bulb.title =
+                (regNames[g] ?? "RAM[" + (g - 6) + "]") +
+                " · wire " +
+                i +
+                " = " +
+                fmt(w[i], 7);
+            }
+          });
+          put(
+            "cap",
+            key === "sum" && watch === 15
+              ? "Running total in RAM[15]. Dashes show the rest of the run."
+              : "RAM[" +
+                  watch +
+                  "] by cycle. The 79 lights show the current state.",
+          );
+          each(".run", (btn) => {
+            btn.querySelector("span").textContent = timer
+              ? "Pause"
+              : preview
+                ? "Run from start"
+                : cycle === limit
+                  ? "Replay"
+                  : cycle
+                    ? "Resume"
+                    : "Run program";
+            const path = btn.querySelector("path");
+            if (path)
+              path.setAttribute(
+                "d",
+                timer ? "M1 1H5V15H1ZM9 1H13V15H9Z" : "M1 1L13 8L1 15Z",
+              );
+          });
+          each(".seek", (el) => {
+            el.max = limit;
+            el.value = cycle;
+          });
+          each(".back", (b) => (b.disabled = cycle === 0));
+          each(".step", (b) => (b.disabled = cycle === limit));
+          each(".reset", (b) => (b.disabled = cycle === 0 && !timer));
+          put(
+            "next",
+            halt
+              ? "Halted · PC " + pc
+              : cycle === limit
+                ? "Budget reached"
+                : "Next · " + op,
+          );
+          put("pos", cycle + " / " + limit);
+          Array.from($("listing").children).forEach((r, i) =>
+            r.classList.toggle("selected", pc === i),
+          );
+          const values = [
+            word(w, 0),
+            word(w, 4),
+            pc,
+            ...[12, 13, 14].map((i) => +(w[i] > 0.5)),
+          ];
+          $("registers").innerHTML = values
+            .map(
+              (v, i) =>
+                "<div>" + regNames[i] + "<strong>" + v + "</strong></div>",
+            )
+            .join("");
+          Array.from($("memory").children).forEach((b, i) => {
+            b.lastChild.textContent = ram(w, i);
+            b.setAttribute("aria-pressed", i === watch);
+          });
+          put("watched", "RAM[" + watch + "] = " + watchVal);
+          put("readBits", bin(watchVal));
+          $("analog").innerHTML = range(4)
+            .reverse()
+            .map((i) => "<span>" + fmt(w[15 + 4 * watch + i], 5) + "</span>")
+            .join("");
+          put("cost", count(net.pulses.length));
+          put("spent", count(cycle * net.pulses.length));
+          put("total", count(limit * net.pulses.length));
+          put("loss", count(+run.loss[cycle].toFixed(2)));
+        }
+        function stop() {
+          clearInterval(timer);
+          timer = null;
+        }
+        function go(n) {
+          stop();
+          preview = false;
+          cycle = Math.max(0, Math.min(limit, n));
+          display();
+        }
+        function play() {
+          if (timer) {
+            stop();
+            display();
+            return;
+          }
+          if (cycle === limit || preview) cycle = 0;
+          preview = false;
+          timer = setInterval(
+            () => {
+              cycle++;
+              if (cycle >= limit) stop();
+              display();
+            },
+            320 / Number($("speed").value),
+          );
+          display();
+        }
+        function loadProgram(name, bytes, steps, at = 0) {
+          stop();
+          key = name;
+          cycle = at;
+          program = bytes;
+          limit = steps;
+          run = execute(net, program, limit);
+          $("which").value = name;
+          $("moments").hidden = name !== "sum";
+          $("listing").innerHTML = program
+            .map(
+              (b, i) =>
+                "<div><span>" +
+                hex(i) +
+                "</span><b>" +
+                ins(b) +
+                "</b><span>" +
+                hex(b).padStart(2, "0") +
+                "</span></div>",
+            )
+            .join("");
+          put(
+            "intro",
+            name === "sum"
+              ? "Here’s a four-bit computer adding 5 + 4 + 3 + 2 + 1. The running total lives in the last four bits of memory."
+              : name === "wrap"
+                ? "Add 1 to 15, then use the carry bit to jump. Watch what happens at address 7."
+                : "Your program runs on the same fixed schedule. Follow the selected word in memory.",
+          );
+          $("fixed").setAttribute("aria-pressed", net.persistent);
+          $("fresh").setAttribute("aria-pressed", !net.persistent);
+          put(
+            "modeNote",
+            net.persistent
+              ? "Persistent mode. All 79 answers are prepared before any old state is overwritten. Each cycle ends with 79 eleven-pulse writes. The monitor rounds for display only."
+              : "Fresh mode. The 79 output coordinates become inputs to the next cycle without writeback. The browser reuses storage to represent fresh workspace.",
+          );
+          $("whichCycle").innerHTML = range(limit)
+            .map(
+              (i) =>
+                '<option value="' +
+                i +
+                '">' +
+                (i + 1) +
+                " · " +
+                ins(program[word(run.history[i], 8)]) +
+                "</option>",
+            )
+            .join("");
+          $("whichCycle").value = Math.min(5, limit - 1);
+          $("pulse").max = net.pulses.length;
+          $("pulse").value = 1;
+          $("stages").replaceChildren();
+          for (const b of net.blocks) {
+            const button = document.createElement("button");
+            button.innerHTML =
+              b.label + "<b>" + count(b.end - b.first) + "</b>";
+            button.addEventListener("click", () => showPulse(b.first));
+            $("stages").append(button);
+          }
+          display();
+          showPulse(0);
+        }
+        function loadExample(name, at = 0) {
+          preview = at > 0;
+          watch = name === "sum" ? 15 : 7;
+          $("editor").value = sources[name].trim();
+          $("cycles").value = name === "sum" ? 57 : 7;
+          put("message", "");
+          loadProgram(
+            name,
+            assemble(sources[name]),
+            Number($("cycles").value),
+            at,
+          );
+        }
+        function showPulse(index) {
+          const n = net.pulses.length;
+          index = Math.max(0, Math.min(n - 1, index));
+          const c = Number($("whichCycle").value),
+            w = run.history[c];
+          const stage = net.blocks.findIndex((b) => index < b.end);
+          const edge = inspect(net, program, w, index);
+          Array.from($("stages").children).forEach((b, i) =>
+            b.setAttribute("aria-pressed", stage === i),
+          );
+          put(
+            "inspecting",
+            key +
+              ".asm · " +
+              (net.persistent ? "Persistent" : "Fresh") +
+              " · Before cycle " +
+              (c + 1) +
+              " · A = " +
+              word(w, 0) +
+              " · B = " +
+              word(w, 4) +
+              " · PC = " +
+              word(w, 8),
+          );
+          put("blockName", net.blocks[stage].label);
+          put(
+            "gate",
+            edge.gate === "Write"
+              ? "Register " +
+                  edge.cell +
+                  " · Pulse " +
+                  (((index - 2844) % 11) + 1)
+              : "Cell " + edge.cell + " · " + edge.gate,
+          );
+          put("controlLabel", "Control · " + edge.k);
+          put("ctrl", fmt(edge.q, 6));
+          put("duration", edge.t + "T · fixed");
+          put("targetU", "Wire " + edge.i);
+          put("targetV", "Wire " + edge.j);
+          put("beforeU", fmt(edge.u, 6));
+          put("beforeV", fmt(edge.v, 6));
+          put("afterU", "→ " + fmt(edge.afterU, 6));
+          put("afterV", "→ " + fmt(edge.afterV, 6));
+          put("pulseLoss", "Loss " + fmt(edge.loss, 6));
+          put("pulsePos", "Exchange " + count(index + 1) + " / " + count(n));
+          $("minus").disabled = index === 0;
+          $("plus").disabled = index === n - 1;
+          $("pulse").value = index + 1;
+        }
+        for (let i = 0; i < 16; i++) {
+          const button = document.createElement("button");
+          button.innerHTML = "<span>" + hex(i) + "</span><b>0</b>";
+          button.title = "Select RAM[" + i + "]";
+          button.setAttribute("aria-label", button.title);
+          button.addEventListener("click", () => {
+            watch = i;
+            display();
+          });
+          $("memory").append(button);
+        }
+        each(".run", (button) => button.addEventListener("click", play));
+        each(".reset", (button) =>
+          button.addEventListener("click", () => go(0)),
+        );
+        each(".back", (button) =>
+          button.addEventListener("click", () => go(cycle - 1)),
+        );
+        each(".step", (button) =>
+          button.addEventListener("click", () => go(cycle + 1)),
+        );
+        each(".seek", (slider) =>
+          slider.addEventListener("input", () => go(+slider.value)),
+        );
+        each("[data-cycle]", (btn) =>
+          btn.addEventListener("click", () => go(+btn.dataset.cycle)),
+        );
+        $("speed").onchange = () => {
+          if (timer) {
+            stop();
+            play();
+          }
+        };
+        $("which").onchange = () => loadExample($("which").value);
+        click("load", () => {
+          try {
+            const bytes = assemble($("editor").value),
+              n = Number($("cycles").value);
+            if (!Number.isInteger(n) || n < 1 || n > 128)
+              throw Error("Choose a cycle budget from 1 to 128.");
+            preview = false;
+            loadProgram("custom", bytes, n);
+            put("message", "Loaded. Press Run program or Step above.");
+            $("edit").open = false;
+            $("program").scrollIntoView();
+          } catch (e) {
+            put("message", e.message);
+          }
+        });
+        for (const [i, id] of ["fresh", "fixed"].entries())
+          click(id, () => {
+            if (net === netFor[i]) return;
+            net = netFor[i];
+            loadProgram(key, program, limit, cycle);
+          });
+        $("pulse").oninput = () => showPulse(Number($("pulse").value) - 1);
+        $("whichCycle").onchange = () =>
+          showPulse(Number($("pulse").value) - 1);
+        click("minus", () => showPulse(Number($("pulse").value) - 2));
+        click("plus", () => showPulse(Number($("pulse").value)));
+        click("findMix", () => {
+          const c = Number($("whichCycle").value),
+            w = setup(net, program),
+            start = Number($("pulse").value);
+          w.set(run.history[c]);
+          let first = -1;
+          for (const [i, p] of net.pulses.entries()) {
+            if (exchange(w, p) < 1e-18) continue;
+            if (first < 0) first = i;
+            if (i >= start) {
+              showPulse(i);
+              return;
+            }
+          }
+          showPulse(first);
+        });
+        loadExample("sum", 18);
+
+        function axis(X, Y, xx, yy, number = (v) => v) {
+          const left = X(xx[0]),
+            right = X(xx.at(-1)),
+            base = Y(yy[0]),
+            top = Y(yy.at(-1));
+          return (
+            xx
+              .map(
+                (x) =>
+                  line(X(x), base, X(x), top) +
+                  label(X(x), base + 20, number(x)),
+              )
+              .join("") +
+            yy
+              .map(
+                (y) =>
+                  line(
+                    left,
+                    Y(y),
+                    right,
+                    Y(y),
+                    y === 0 ? "var(--axis)" : rule,
+                  ) + label(left - 8, Y(y) + 4, y, muted, "end"),
+              )
+              .join("")
+          );
+        }
+        function mixLab() {
+          const q = +$("q").value,
+            t = +$("t").value;
+          const first = 9 * (1 - mix(q, t)),
+            second = 9 - first;
+          put("qOut", fmt(q, 2));
+          put("tOut", fmt(t, 2) + " T");
+          put("sum", fmt(first + second));
+          put("heat", fmt(first * second));
+          const X = (i) => 37 + 153 * i,
+            Y = (y) => 185 - y * 18;
+          let svg = axis(
+            X,
+            Y,
+            [0, 0.5, 1, 1.5, 2],
+            [0, 3, 6, 9],
+            (v) => v + "T",
+          );
+          svg +=
+            line(37, Y(4.5), 343, Y(4.5), muted, 1, 'stroke-dasharray="4 4"') +
+            line(X(t), 13, X(t), 185, muted);
+          for (const low of [true, false]) {
+            const value = low ? second : first,
+              color = low ? rootStyle : accent;
+            svg += stroke(
+              paths(
+                (i) => X(i / 100),
+                Y,
+                range(201).map(
+                  (i) => 9 * (low ? mix(q, i / 100) : 1 - mix(q, i / 100)),
+                ),
+              ),
+              color,
+              2.7,
+            );
+            svg +=
+              dot(X(t), Y(value), color, 5) +
+              label(
+                X(t) + 7,
+                Y(value) + (low ? (value < 1 ? -9 : 16) : -9),
+                fmt(value, 2),
+                color,
+                "start",
+                14,
+              );
+          }
+          $("mixPlot").innerHTML = svg;
+        }
+        for (const id of ["q", "t"]) $(id).oninput = mixLab;
+        click("third", () => {
+          $("q").value = 1;
+          $("t").value = 1;
+          mixLab();
+        });
+        mixLab();
+        let stored = 0.08,
+          writes = 0,
+          seed = 2026,
+          previousBits = [];
+        function noise(mode, mag) {
+          seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+          return mode === 1
+            ? mag * ((2 * seed) / 4294967296 - 1)
+            : Math.sign(mode) * mag;
+        }
+        function regWrite(bit) {
+          const before = stored,
+            w = [stored, bit, 1, ...fuel],
+            points = [stored],
+            mode = Number($("fault").value);
+          for (const edge of write) {
+            exchange(w, edge);
+            w[edge[1]] += noise(mode, 0.0005);
+            w[edge[2]] += noise(mode, 0.0005);
+            points.push(w[0]);
+          }
+          stored = w[0] + noise(mode, 0.012);
+          points.push(stored);
+          writes++;
+          previousBits.push(bit);
+          drawReg(points);
+          put("regValue", fmt(stored, 6));
+          put("transition", fmt(before, 4) + " → " + bit);
+          put("writeCount", "Writes · " + count(writes));
+          put("writeLog", "Latest bits  " + previousBits.slice(-16).join(" "));
+          const ok = bit
+            ? stored >= 0.97 && stored <= 1.03
+            : Math.abs(stored) <= 0.1;
+          put("band", ok ? "Inside band " + bit : "Outside band");
+        }
+        function drawReg(points) {
+          const X = (i) => 43 + i * 29.5,
+            Y = (y) => 183 - y * 143;
+          let svg = axis(X, Y, [0, 2, 4, 6, 8, 10, 12], [0, 0.5, 1], (x) =>
+            x === 12 ? "Out" : x,
+          );
+          for (const [a, b] of [
+            [-0.1, 0.1],
+            [0.97, 1.03],
+          ])
+            svg +=
+              '<rect x="43" width="354" y="' +
+              Y(b) +
+              '" height="' +
+              (Y(a) - Y(b)) +
+              '" fill="' +
+              rootStyle +
+              '" opacity=".12"/>';
+          svg +=
+            stroke(paths(X, Y, points), rootStyle, 2.6) +
+            points
+              .map((v, i) =>
+                dot(
+                  X(i),
+                  Y(v),
+                  i === points.length - 1 ? accent : rootStyle,
+                  4.5,
+                ),
+              )
+              .join("");
+          $("regPlot").innerHTML = svg;
+        }
+        function regReset() {
+          stored = 0.08;
+          writes = 0;
+          previousBits = [];
+          seed = 2026;
+          put("regValue", "0.080000");
+          put("transition", "Ready");
+          put("writeCount", "Writes · 0");
+          put("writeLog", "Choose a bit to begin.");
+          put("band", "Inside band 0");
+          drawReg([0.08]);
+        }
+        click("write0", () => regWrite(0));
+        click("write1", () => regWrite(1));
+        click("clearReg", regReset);
+        regWrite(1);
+        click("verify", () => {
+          const rows = registerBounds();
+          const ok = rows.every(({ pass, lo, hi, margin }, i) => {
+            const td = $("certificate").querySelectorAll("tbody tr")[i].cells;
+            return (
+              pass &&
+              td[1].textContent ===
+                "[" + fmt(lo, 6) + ", " + fmt(hi, 6) + "]" &&
+              td[2].textContent === fmt(margin, 6)
+            );
+          });
+          put(
+            "proofResult",
+            ok
+              ? "Verified all four rows over 128 input boxes. The smallest margin, rounded down, is " +
+                  fmt(Math.min(...rows.map((r) => r.margin)), 6) +
+                  "."
+              : "Check failed. A bound differs from the printed table.",
+          );
+        });
+        const palette = [rootStyle, accent, "var(--teal)", "var(--gold)"];
+        let waves,
+          bits = [0, 1, 0];
+        function drawWaves() {
+          const step = Number($("waveTime").value),
+            X = (i) => 45 + i * 0.72,
+            Y = (v) => 134 - 105 * v;
+          put("waveAt", fmt(step / 500, 3));
+          let svg = axis(
+            X,
+            Y,
+            [0, 125, 250, 375, 500],
+            [-1, -0.5, 0, 0.5, 1],
+            (v) => v / 500,
+          );
+          svg += line(X(step), 23, X(step), 239, muted);
+          const values = [];
+          waves.tracks.forEach(({ name, values: data }, i) => {
+            const color = palette[i],
+              v = data[step];
+            svg +=
+              stroke(
+                paths(X, Y, data),
+                color,
+                2.6,
+                i % 2 === 0 ? 'stroke-dasharray="6 4"' : "",
+              ) + dot(X(step), Y(v), color, 5);
+            values.push(
+              '<div class="barline mono" style="color:' +
+                color +
+                '"><span>' +
+                name +
+                "</span><b>" +
+                fmt(v, 5) +
+                "</b></div>",
+            );
+          });
+          $("waveValues").innerHTML = values.join("");
+          $("wavePlot").innerHTML = svg;
+        }
+        function computeWaves(reset = false) {
+          const name = $("function").value,
+            inputs = examples[name][0];
+          if (reset) {
+            bits = {
+              parity: [0, 1, 0],
+              majority: [1, 0, 1],
+              mux: [1, 0, 1],
+              nand: [0, 1, 0],
+              and: [1, 1, 0],
+            }[name];
+            $("waveBits").replaceChildren();
+            [...inputs].forEach((name, i) => {
+              const btn = document.createElement("button");
+              btn.className = "action bit";
+              btn.onclick = () => {
+                bits[i] = 1 - bits[i];
+                computeWaves();
+              };
+              $("waveBits").append(btn);
+            });
+          }
+          Array.from($("waveBits").children).forEach((btn, i) => {
+            btn.textContent = inputs[i] + " = " + bits[i];
+            btn.setAttribute("aria-pressed", Boolean(bits[i]));
+          });
+          $("signed").disabled = ["nand", "and"].includes(name);
+          waves = waveform(name, bits, $("signed").checked);
+          put("waveSize", waves.writable);
+          put("waveEdges", waves.edges);
+          put("waveRate", fmt(Math.max(...waves.rates), 3));
+          put("waveY", fmt(waves.tracks.at(-1).values.at(-1), 5));
+          put(
+            "meaning",
+            {
+              parity: "An odd number of ones gives 1.",
+              majority: "At least two ones give 1.",
+              mux: "s = 0 selects a. s = 1 selects b.",
+              nand: "Only two ones give 0. The last XOR produces a raw bit.",
+              and: "Only two ones give 1. There is no intermediate XOR.",
+            }[name],
+          );
+          drawWaves();
+        }
+        $("function").onchange = () => computeWaves(true);
+        $("signed").onchange = () => computeWaves();
+        $("waveTime").oninput = drawWaves;
+        computeWaves(true);
+        function depthChart() {
+          const n = Number($("depthN").value),
+            op = $("kind").value;
+          const X = (i) => 38 + i * 350,
+            Y = (y) => 202 - 177 * y;
+          let svg = axis(
+            X,
+            Y,
+            [0, 0.25, 0.5, 0.75, 1],
+            [0, 0.25, 0.5, 0.75, 1],
+          );
+          let order = 0,
+            G = new Float64Array(32769).fill(1);
+          for (let j = 1; j <= n; j++) {
+            G = shape(G, op).out;
+            order = op === "and" ? 4 * order + 2 : 2 * order + 1;
+            const curve = range(1025).map((i) => G[i * 32]);
+            svg += stroke(
+              paths((i) => X(i / 1024), Y, curve),
+              rootStyle,
+              j === n ? 3 : 1.6,
+              j === n ? "" : 'opacity=".3"',
+            );
+          }
+          $("depthPlot").innerHTML = svg + dot(X(1), Y(1), accent, 5);
+          put("layers", n);
+          put("order", count(order));
+          put("rate", fmt(normalize(G).rate));
+          put("recurrence", op === "and" ? "m → 4m + 2" : "m → 2m + 1");
+        }
+        $("kind").onchange = depthChart;
+        $("depthN").oninput = depthChart;
+        depthChart();
+        let clockData,
+          ringTimer = null;
+        function drawRing() {
+          const i = +$("ringSeek").value,
+            { trace, start, duration, s, scale } = clockData;
+          const factor = 165 / (scale.at(-1) - scale[0]);
+          const X = (k) => 38 + k * 0.43,
+            Y = (y) => 188 - (y - scale[0]) * factor;
+          let first = axis(
+            X,
+            Y,
+            [0, 200, 400, 600, 800],
+            scale,
+            (k) => +(start + (duration * k) / 800).toFixed(2),
+          );
+          first +=
+            line(X(0), Y(s), X(800), Y(s), muted, 1, 'stroke-dasharray="3 4"') +
+            line(X(i), 20, X(i), 188, muted);
+          for (const j of [0, 1]) {
+            const series = trace.map((v) => v[j]),
+              color = palette[j];
+            first +=
+              stroke(paths(X, Y, series), color, 2.2) +
+              dot(X(i), Y(series[i]), color, 5);
+          }
+          $("ringTime").innerHTML = first;
+          const H = (x) => 49 + (x - scale[0]) * factor;
+          let phase = axis(H, Y, scale, scale);
+          phase +=
+            stroke(
+              paths(
+                (k) => H(trace[k][0]),
+                Y,
+                trace.map((p) => p[1]),
+              ),
+              rootStyle,
+              2.2,
+            ) +
+            dot(H(s), Y(s), muted, 3) +
+            dot(H(trace[i][0]), Y(trace[i][1]), accent, 5);
+          $("ringPhase").innerHTML = phase;
+          put("ringT", "t = " + fmt(start + (duration * i) / 800, 2));
+        }
+        function stopRing() {
+          clearInterval(ringTimer);
+          ringTimer = null;
+          put("ringPlay", "Play");
+        }
+        function updateRing() {
+          stopRing();
+          clockData = ring(
+            Number($("gamma").value),
+            $("ringWindow").value === "early",
+          );
+          const { s, growth, span, period, power, dissipation } = clockData;
+          put("eq", fmt(s, 5));
+          put("growth", fmt(growth, 4));
+          put("span", fmt(span, 6));
+          put("period", period ? fmt(period, 4) : "—");
+          put(
+            "supply",
+            (growth > 0
+              ? "Uniform state is linearly unstable. "
+              : "Small disturbances decay. ") +
+              "Over this window the mean supply is " +
+              fmt(power, 4) +
+              " and mean dissipation is " +
+              fmt(dissipation, 4) +
+              " per unit time.",
+          );
+          drawRing();
+        }
+        $("gamma").onchange = updateRing;
+        $("ringWindow").onchange = updateRing;
+        $("ringSeek").oninput = () => {
+          stopRing();
+          drawRing();
+        };
+        click("ringPlay", () => {
+          if (ringTimer) {
+            stopRing();
+            return;
+          }
+          put("ringPlay", "Pause");
+          if (+$("ringSeek").value >= 800) $("ringSeek").value = 0;
+          ringTimer = setInterval(() => {
+            $("ringSeek").value = Number($("ringSeek").value) + 4;
+            drawRing();
+            if (+$("ringSeek").value >= 800) stopRing();
+          }, 40);
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            stopRing();
+            stop();
+            display();
+          }
+        });
+        updateRing();
+
+        /* Independent reference, used strictly after simulation. */
+        function auditAll() {
+          const check = (ok, description) => {
+            if (!ok) throw Error(description);
+          };
+          let tested = 0,
+            routes = 0;
+          for (const net of netFor)
+            for (const [name, steps] of [
+              ["sum", 57],
+              ["wrap", 7],
+            ]) {
+              const code = assemble(sources[name]),
+                out = execute(net, code, steps);
+              check(
+                net.pulses.length === (net.persistent ? 3713 : 2844),
+                "Schedule length",
+              );
+              let a = 0,
+                b = 0,
+                pc = 0,
+                c = 0,
+                z = 0,
+                h = 0;
+              const memory = Array(16).fill(0);
+              const pack = (v) => range(4).map((i) => (v >> i) & 1);
+              for (const w of out.history.slice(1)) {
+                const op = code[pc] >> 4,
+                  k = code[pc] & 15;
+                if (h || op === 15) h = 1;
+                else {
+                  pc = (pc + 1) % 16;
+                  if (op < 4) {
+                    const raw = [a + b, a - b, a & b, a ^ b][op];
+                    c = +(op === 0 ? raw > 15 : op === 1 && raw >= 0);
+                    a = raw & 15;
+                    z = +(a === 0);
+                  } else if (op === 4) a = k;
+                  else if (op === 5) b = k;
+                  else if (op === 6) a = memory[k];
+                  else if (op === 7) memory[k] = a;
+                  else if (op === 8 || (op === 9 && z) || (op === 10 && c))
+                    pc = k;
+                  else if (op === 11) b = a;
+                  else if (op === 12) a = b;
+                }
+                const truth = [
+                  ...pack(a),
+                  ...pack(b),
+                  ...pack(pc),
+                  c,
+                  z,
+                  h,
+                  ...memory.flatMap(pack),
+                ];
+                check(
+                  truth.length === 79 &&
+                    truth.every((bit, i) =>
+                      bit
+                        ? w[i] >= 0.97 && w[i] <= 1.03
+                        : w[i] >= -0.1 && w[i] <= 0.1,
+                    ),
+                  name + " state",
+                );
+                tested += 79;
+              }
+              check(
+                h && (name === "sum" ? memory[15] === 15 : memory[7] === 9),
+                name + " result",
+              );
+            }
+          for (const [name, [input]] of Object.entries(examples))
+            for (const signed of [false, true])
+              for (let m = 0; m < 2 ** input.length; m++) {
+                const data = range(input.length).map((i) => (m >> i) & 1);
+                const [a, b, c] = data;
+                const ref = {
+                  majority: +(a + b + c >= 2),
+                  parity: a ^ b ^ c,
+                  mux: a ? c : b,
+                  nand: 1 - a * b,
+                  and: a * b,
+                }[name];
+                const actual = waveform(name, data, signed)
+                  .tracks.at(-1)
+                  .values.at(-1);
+                check(Math.abs(actual - ref) < 1e-8, name + " output");
+                routes++;
+              }
+          check(Math.abs(ring(1000).period - 0.75436694) < 1e-6, "Ring period");
+          return (
+            "Passed " +
+            count(tested) +
+            " CPU bit checks and " +
+            routes +
+            " waveform checks. The ring period agrees with 0.754367 to within 0.000001."
+          );
+        }
+        click("audit", () => {
+          $("audit").disabled = true;
+          put("auditResult", "Running both programs and all five circuits…");
+          setTimeout(() => {
+            try {
+              put("auditResult", auditAll());
+            } catch (err) {
+              put("auditResult", "Check failed · " + err.message);
+            } finally {
+              $("audit").disabled = false;
+            }
+          }, 32);
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1905,6 +1905,16 @@
         margin-top: 54px;
       }
     </style>
+    <script>
+      // Keep downloaded copies and local previews offline.
+      if (location.hostname === "sethuiyer.github.io") {
+        const tracker = document.createElement("script");
+        tracker.async = tracker.defer = true;
+        tracker.src = "https://beampipe.io/js/tracker.js";
+        tracker.setAttribute("data-beampipe-domain", "sethuiyer.github.io");
+        document.head.append(tracker);
+      }
+    </script>
   </head>
   <body id="top">
     <a class="skip" href="#story">Skip to the essay</a>
@@ -1935,6 +1945,7 @@
           <a href="#cycle">Loop explorer</a>
           <a href="#sources">Sources</a>
           <a href="part2.html">Part II →</a>
+          <a href="part3.html">Part III →</a>
           <span class="divider" aria-hidden="true"></span>
           <button
             id="menuToggle"
@@ -1993,6 +2004,7 @@
             <a href="#sources"><b>10</b>Sources and context</a>
             <a href="#logic-sources"><b>&nbsp;·</b>From squeezing to logic</a>
             <a href="part2.html"><b>→</b>Part II · Mixing numbers</a>
+            <a href="part3.html"><b>→</b>Part III · Programming dissipation</a>
           </nav>
         </div>
       </div>
@@ -4350,6 +4362,7 @@
         <span>Sethu Iyer &nbsp; / &nbsp; Part 01</span>
         <div class="buttons">
           <a href="part2.html">Read Part II →</a>
+          <a href="part3.html">Read Part III →</a>
           <a href="index.html" download="index.html" id="downloadEssay"
             >Save for offline reading</a
           >
