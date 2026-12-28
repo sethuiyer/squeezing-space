@@ -1,0 +1,5064 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>
+      How to Manufacture the Imaginary Unit by Squeezing Space · Sethu Iyer
+    </title>
+    <meta name="author" content="Sethu Iyer" />
+    <meta
+      name="description"
+      content="An interactive essay about turning a circle through 90 degrees with squeezes alone. Explore the Beltrami disk, trace a loop and calculate how much of the circle survives."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="How to Manufacture the Imaginary Unit by Squeezing Space"
+    />
+    <meta
+      property="og:description"
+      content="How much of a rubber sheet survives a quarter-turn made entirely of squeezes? An interactive mathematical essay by Sethu Iyer."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23f9f7f0'/%3E%3Cg fill='none' stroke='%23006c65' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='16' ry='7' transform='rotate(-40 20 20)'/%3E%3Ccircle cx='20' cy='20' r='16'/%3E%3C/g%3E%3Ccircle cx='20' cy='5' r='4' fill='%23e34932'/%3E%3C/svg%3E"
+    />
+    <script>
+      try {
+        const choice = localStorage.getItem("squeeze-theme");
+        if (
+          choice === "dark" ||
+          (!choice && matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {
+        // Private windows may disallow persistent preferences.
+      }
+    </script>
+    <style>
+      /* Paper, ink and type */
+      :root {
+        color-scheme: light;
+        --paper: #f9f7f0;
+        --ink: #142d32;
+        --muted: #53666a;
+        --teal: #006c65;
+        --pale: #e0f0e9;
+        --red: #c7422d;
+        --hot: #f35337;
+        --gold: #98631a;
+        --card: #fffef9;
+        --rule: #cbd5cf;
+        --axis: #829893;
+        --soft: #edf0ea;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        --gutter: clamp(20px, 5.2vw, 94px);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #0d2026;
+        --ink: #f4f1df;
+        --muted: #afc3c0;
+        --teal: #79dfc5;
+        --pale: #183f3f;
+        --red: #ff8b75;
+        --hot: #ff7357;
+        --gold: #e8bd76;
+        --card: #122a30;
+        --rule: #36545a;
+        --axis: #6b9395;
+        --soft: #1b3539;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 90px;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font: 17px/1.55 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        color: var(--ink);
+        background: var(--pale);
+      }
+      a {
+        color: var(--teal);
+        text-underline-offset: 0.19em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--teal);
+      }
+      button,
+      select {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button,
+      input,
+      select,
+      summary {
+        touch-action: manipulation;
+      }
+      input[type="range"] {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        cursor: pointer;
+        height: 36px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 4px;
+        border-radius: 5px;
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      svg text {
+        user-select: none;
+      }
+      figure,
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote {
+        margin: 0;
+      }
+      output,
+      .tabnums {
+        font-variant-numeric: tabular-nums;
+      }
+      .skip {
+        position: fixed;
+        z-index: 15;
+        top: 6px;
+        left: 10px;
+        transform: translateY(-160%);
+        background: var(--card);
+        padding: 12px 20px;
+      }
+      .skip:focus {
+        transform: none;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .frame {
+        width: min(1300px, 100% - 2 * var(--gutter));
+        margin-inline: auto;
+      }
+      /* The reading bar */
+      header {
+        position: sticky;
+        top: 0;
+        background: var(--paper);
+        z-index: 10;
+        border-bottom: 1px solid var(--rule);
+      }
+      header .frame,
+      .identity,
+      .menu,
+      .menu button {
+        display: flex;
+        align-items: center;
+      }
+      header .frame {
+        justify-content: space-between;
+        height: 72px;
+      }
+      .identity {
+        gap: 11px;
+        color: var(--ink);
+        text-decoration: none;
+        font: 600 23px/1 var(--serif);
+        letter-spacing: -0.04em;
+      }
+      .menu {
+        position: relative;
+        gap: 22px;
+      }
+      .menu button,
+      .menu > a {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        justify-content: center;
+        font: 550 14px/1.3 var(--sans);
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .menu button:hover,
+      .menu a:hover {
+        color: var(--teal);
+      }
+      .menu .divider {
+        height: 20px;
+        width: 1px;
+        background: var(--rule);
+      }
+      #theme {
+        width: 44px;
+        margin-inline: -12px;
+      }
+      [data-theme="dark"] #moon,
+      :root:not([data-theme="dark"]) #sun {
+        display: none;
+      }
+      #contents {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        padding: 10px;
+        width: min(340px, 89vw);
+        max-height: 75svh;
+        overflow: auto;
+        box-shadow: 0 12px 44px #0b312021;
+      }
+      #contents a {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 15px;
+        padding: 12px;
+        border-radius: 9px;
+      }
+      #contents a:hover {
+        background: var(--pale);
+      }
+      #contents b {
+        padding-right: 14px;
+        color: var(--teal);
+        font: 13px var(--mono);
+      }
+      #readBar {
+        position: absolute;
+        top: 100%;
+        height: 2px;
+        background: var(--teal);
+        width: 100%;
+        left: 0;
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      /* Frontispiece */
+      .cover {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 1.5%;
+        padding-block: clamp(48px, 5.1vw, 90px);
+      }
+      .eyebrow,
+      .labtitle,
+      .kicker,
+      .smallprint {
+        font: 600 12px/1.45 var(--mono);
+        letter-spacing: 0.115em;
+        text-transform: uppercase;
+        color: var(--teal);
+      }
+      .eyebrow,
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 35px;
+        height: 2px;
+        background: var(--red);
+      }
+      .cover h1 {
+        font: 400 clamp(44px, 5.05vw, 74px)/1.025 var(--serif);
+        letter-spacing: -0.053em;
+        margin-block: 25px;
+      }
+      .cover h1 span {
+        display: block;
+      }
+      .cover h1 i {
+        color: var(--teal);
+        font-weight: normal;
+      }
+      .standfirst {
+        max-width: 32em;
+        padding-right: 7%;
+        font: 400 clamp(18px, 1.55vw, 23px)/1.5 var(--serif);
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+      .hero-cta {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        margin-top: 34px;
+      }
+      .filled,
+      .plain,
+      .toggle-group button,
+      .action,
+      .tool-select {
+        padding: 10px 16px;
+        min-height: 44px;
+        font: 580 14px/1.35 var(--sans);
+        border-radius: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+      }
+      .filled,
+      .toggle-group [aria-pressed="true"] {
+        color: var(--card);
+        background-color: var(--teal);
+      }
+      .hero-cta .filled {
+        min-height: 54px;
+        padding: 14px 24px;
+        font-size: 16px;
+      }
+      .filled:hover {
+        filter: brightness(1.1);
+      }
+      .plain {
+        text-decoration: none;
+        color: var(--ink);
+        padding: 0;
+        font-size: 15px;
+      }
+      .plain:hover {
+        color: var(--teal);
+      }
+      #frontArt {
+        width: 100%;
+      }
+      .front-controls {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding-inline: 8%;
+        margin-top: 5px;
+      }
+      .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 100%;
+      }
+      .icon-btn:hover {
+        background: var(--pale);
+      }
+      #introPct {
+        font: 13px var(--mono);
+        min-width: 4ch;
+        text-align: right;
+      }
+      #coverFig figcaption {
+        text-align: center;
+        margin: 5px auto 0;
+        font-size: 13px;
+        color: var(--muted);
+        letter-spacing: 0.008em;
+      }
+      #coverFig figcaption b {
+        font: 600 12px var(--mono);
+        color: var(--teal);
+      }
+      /* Reading column */
+      .start-rule {
+        border-top: 1px solid var(--rule);
+      }
+      article {
+        width: min(960px, 100% - var(--gutter) * 2);
+        margin-inline: auto;
+      }
+      .chapter {
+        margin: clamp(65px, 7vw, 112px) auto;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .pull,
+      .source-list,
+      .end-credit {
+        max-width: 704px;
+        margin-inline: auto;
+      }
+      .copy {
+        font: 400 clamp(19px, 1.58vw, 22px)/1.66 var(--serif);
+        text-wrap: pretty;
+      }
+      .kicker {
+        margin-bottom: 18px;
+      }
+      .kicker::after {
+        content: "";
+        background: var(--rule);
+        height: 1px;
+        width: 54px;
+      }
+      h2,
+      h3 {
+        font-family: var(--serif);
+        text-wrap: balance;
+        font-weight: 400;
+      }
+      h2 {
+        font-size: clamp(37px, 3.55vw, 56px);
+        letter-spacing: -0.04em;
+        line-height: 1.09;
+        margin: 0 0 28px;
+      }
+      h3 {
+        font-size: clamp(27px, 2.3vw, 34px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        margin-block: 38px 16px;
+      }
+      .copy p + p,
+      .copy ul + p {
+        margin-top: 1.03em;
+      }
+      .copy strong {
+        font-weight: 600;
+      }
+      .copy .footlink {
+        font: 12px var(--mono);
+        vertical-align: super;
+      }
+      .copy ul {
+        padding-left: 1.15em;
+      }
+      .copy li {
+        margin-block: 0.6em;
+      }
+      .copy li::marker {
+        color: var(--teal);
+      }
+      .copy .aside {
+        font: 15px/1.65 var(--sans);
+        color: var(--muted);
+        margin-top: 1.6em;
+      }
+      .eq {
+        text-align: center;
+        color: var(--teal);
+        line-height: 1.45;
+        font-size: clamp(21px, 2.3vw, 32px);
+        padding: 14px 0;
+        margin: 14px auto;
+        font-family: var(--serif);
+        text-wrap: balance;
+      }
+      .eq sub,
+      .eq sup {
+        font-size: 0.63em;
+      }
+      .eq .term {
+        white-space: nowrap;
+      }
+      .eq.major {
+        background: var(--pale);
+        padding: 26px 12px;
+        margin-block: 32px;
+        border-radius: 10px;
+      }
+      .eq math {
+        margin-inline: auto;
+      }
+      .bar {
+        text-decoration: overline;
+      }
+      .pull {
+        border-left: 3px solid var(--red);
+        padding-left: 24px;
+        margin-block: 38px;
+        font: italic clamp(26px, 2.4vw, 36px)/1.28 var(--serif);
+        color: var(--teal);
+        text-wrap: balance;
+      }
+      .math-note,
+      .check {
+        border-block: 1px solid var(--rule);
+        margin-block: 32px;
+      }
+      .math-note summary,
+      .check summary {
+        list-style: none;
+        padding-block: 20px;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        font: 600 16px/1.5 var(--sans);
+        color: var(--teal);
+        cursor: pointer;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      details > summary::after {
+        content: "+";
+        font: 22px var(--mono);
+        align-self: center;
+      }
+      details[open] > summary::after {
+        content: "−";
+      }
+      details .copy {
+        font-size: 18px;
+        padding-bottom: 28px;
+      }
+      details .eq {
+        font-size: clamp(19px, 1.8vw, 25px);
+      }
+      .check {
+        padding: 23px 0 0;
+      }
+      .check p {
+        font: 20px/1.5 var(--serif);
+        margin-top: 8px;
+      }
+      .check details p {
+        color: var(--muted);
+        padding-bottom: 22px;
+        margin: 0;
+      }
+      .check b {
+        font: 600 12px/1.4 var(--mono);
+        color: var(--red);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Shared apparatus */
+      .lab {
+        margin: clamp(32px, 4vw, 55px) auto;
+        max-width: 960px;
+        padding: clamp(16px, 3vw, 36px);
+        border: 1px solid var(--rule);
+        border-radius: 20px;
+        background: var(--card);
+        font: 15px/1.55 var(--sans);
+      }
+      .labtitle {
+        letter-spacing: 0.085em;
+      }
+      .lab figcaption {
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        padding-top: 18px;
+        margin-top: 22px;
+        font: 15px/1.6 var(--sans);
+      }
+      .hint {
+        font-size: 15px;
+        margin: 14px 0;
+        max-width: 44em;
+        text-wrap: pretty;
+      }
+      .lineup {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .action,
+      .tool-select {
+        border: 1px solid var(--rule);
+        background: var(--card);
+      }
+      .toggle-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        border-radius: 24px;
+        padding: 3px;
+        background: var(--soft);
+      }
+      .toggle-group button:not([aria-pressed="true"]):hover,
+      .action:hover {
+        color: var(--teal);
+        background: var(--pale);
+      }
+      .twin {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6%;
+        text-align: center;
+        margin: 26px 0;
+      }
+      .twin > div {
+        min-width: 0;
+      }
+      .twin strong,
+      .lineup strong {
+        font-weight: 600;
+      }
+      .twin svg {
+        width: min(100%, 332px);
+        margin: 0 auto;
+      }
+      .twin .display {
+        color: var(--teal);
+        font: 600 14px/1.5 var(--mono);
+      }
+      #loopOut {
+        color: var(--red);
+      }
+      .status {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        background: var(--soft);
+        padding: 18px 14px;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .status output {
+        display: block;
+        font: 500 clamp(20px, 2.3vw, 29px)/1.3 var(--serif);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .slider-line {
+        margin-top: 25px;
+      }
+      .slider-line label,
+      .tune label {
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        text-align: left;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .slider-line output,
+      .tune output {
+        color: var(--teal);
+        font: 600 15px var(--mono);
+      }
+      #metricLab .ruler-wrap {
+        display: grid;
+        grid-template-columns: 46% auto;
+        gap: 7%;
+        align-items: center;
+        margin-top: 15px;
+      }
+      #rulerPlot {
+        width: min(100%, 355px);
+        margin-inline: auto;
+      }
+      .tune {
+        min-width: 0;
+      }
+      .tune p {
+        color: var(--muted);
+        margin-block: 8px 16px;
+      }
+      .tune .bigread {
+        font: 400 39px/1.2 var(--serif);
+        color: var(--teal);
+        margin: 4px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .tune .key {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 14px;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #loopPlay {
+        min-width: 94px;
+      }
+      #loopProgress {
+        margin: 2px 0 8px;
+      }
+      #loopTools {
+        margin: 15px 0 18px;
+      }
+      #loopStatus {
+        margin-top: 17px;
+      }
+      #loopLab figcaption {
+        min-height: 4.45em;
+      }
+      #loopLab .sizing {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+      }
+      .sizing input {
+        width: 18px;
+        height: 18px;
+      }
+      #frontier {
+        display: grid;
+        grid-template-columns: 55% 1fr;
+        gap: 5%;
+        align-items: center;
+        margin-block: 32px 20px;
+      }
+      #budgetPlot {
+        width: 100%;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #priceLab .buttons {
+        margin: 16px 0;
+      }
+      #priceLab .preset {
+        min-width: 65px;
+      }
+      #priceLab .tune label:not(:first-child) {
+        margin-top: 14px;
+      }
+      #priceLab .tune .bigread {
+        font-size: 32px;
+      }
+      .ledger {
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+      }
+      .ledger li {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        display: grid;
+        align-items: baseline;
+        grid-template-columns: 80px 1fr;
+        gap: 18px;
+        font: 15px/1.6 var(--sans);
+        color: var(--muted);
+      }
+      .ledger li:first-child {
+        border: 0;
+      }
+      .ledger time {
+        font: 600 16px var(--mono);
+        color: var(--teal);
+      }
+      .ledger a {
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 570;
+      }
+      .ledger p {
+        margin-top: 0.3em;
+      }
+      .end-credit {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 60px;
+        padding: 32px 0 55px;
+        border-top: 1px solid var(--rule);
+        font-size: 14px;
+      }
+      footer .buttons {
+        gap: 24px;
+      }
+      @media (max-width: 980px) {
+        .cover h1 {
+          font-size: 5.25vw;
+        }
+        .hero-cta {
+          gap: 14px;
+        }
+        .hero-cta .filled {
+          padding: 12px 18px;
+          font-size: 14px;
+        }
+        .plain {
+          font-size: 14px;
+        }
+        .standfirst {
+          padding-right: 0;
+        }
+        .front-controls {
+          gap: 10px;
+        }
+        #frontier {
+          grid-template-columns: 53% 1fr;
+          gap: 3%;
+        }
+      }
+      @media (max-width: 760px) {
+        header .frame {
+          height: 60px;
+        }
+        .identity {
+          font-size: 21px;
+          gap: 7px;
+        }
+        .menu {
+          gap: 14px;
+        }
+        .menu > a {
+          display: none;
+        }
+        .cover {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 20px;
+          max-width: 570px;
+          padding-block: 34px;
+        }
+        .cover h1 {
+          font-size: clamp(34px, 9.8vw, 60px);
+          margin: 17px 0;
+        }
+        .cover h1 span {
+          display: inline;
+        }
+        .standfirst {
+          font-size: 18px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle {
+          font-size: 11px;
+        }
+        .hero-cta {
+          margin-top: 20px;
+          gap: 22px;
+        }
+        .hero-cta .filled {
+          min-height: 46px;
+        }
+        #coverFig {
+          width: min(102%, 495px);
+          margin-inline: auto;
+        }
+        .front-controls {
+          margin-top: 0;
+          padding-inline: 2%;
+        }
+        .twin {
+          gap: 2%;
+        }
+        .status {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 20px;
+        }
+        .status output {
+          font-size: 23px;
+        }
+        #metricLab .ruler-wrap,
+        #frontier {
+          display: block;
+        }
+        #rulerPlot {
+          max-width: 280px;
+        }
+        #budgetPlot {
+          margin: 0 auto 12px;
+          max-width: 450px;
+        }
+        .tune {
+          margin-inline: auto;
+          max-width: 440px;
+        }
+        .tune .bigread {
+          font-size: 32px;
+        }
+        #loopTools {
+          gap: 6px;
+          justify-content: start;
+        }
+        #loopLab .twin strong,
+        #loopLab .display {
+          font-size: 13px;
+        }
+        .ledger li {
+          grid-template-columns: 54px 1fr;
+          gap: 10px;
+        }
+        .ledger time {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 520px) {
+        .cover h1 {
+          font-size: 10.2vw;
+        }
+        .cover h1 span {
+          display: block;
+        }
+        .lab {
+          margin-inline: -8px;
+        }
+        .toggle-group button,
+        .action,
+        .tool-select,
+        #loopPlay {
+          font-size: 13px;
+          padding: 10px 12px;
+        }
+        .toggle-group {
+          border-radius: 15px;
+        }
+        .lineup {
+          gap: 8px;
+        }
+        .twin {
+          margin-block: 19px;
+        }
+        #loopLab .twin {
+          margin-inline: -8px;
+        }
+        #loopLab .display {
+          font-size: 11px;
+        }
+        .lab figcaption,
+        .hint {
+          font-size: 14px;
+        }
+        .ledger li {
+          display: block;
+        }
+        .ledger time {
+          display: block;
+          margin-bottom: 10px;
+        }
+        .hero-cta {
+          gap: 16px;
+        }
+        .info-desktop {
+          display: none;
+        }
+      }
+      @media (max-width: 360px) {
+        .hero-cta {
+          gap: 12px;
+        }
+        .hero-cta .filled {
+          font-size: 13px;
+          padding: 10px 14px;
+        }
+        .hero-cta .plain {
+          font-size: 13px;
+        }
+        .menu {
+          gap: 10px;
+        }
+        #loopLab .toggle-group button {
+          padding-inline: 9px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+      @media print {
+        :root,
+        :root[data-theme] {
+          --paper: white;
+          --ink: black;
+          --card: white;
+          --soft: #f3f3f3;
+          --muted: #343434;
+          --teal: #006c65;
+          --red: #b43720;
+          --pale: #e0f0e9;
+        }
+        header {
+          position: static;
+        }
+        .menu,
+        .hero-cta,
+        .front-controls,
+        #loopTools,
+        input,
+        footer,
+        button {
+          display: none !important;
+        }
+        .cover,
+        .chapter {
+          margin: 32px 0;
+        }
+        .copy {
+          max-width: none;
+          font-size: 12pt;
+        }
+        .lab {
+          break-inside: avoid;
+        }
+        h2,
+        h3,
+        .kicker {
+          break-after: avoid;
+        }
+      }
+      /* Sketch a piecewise geodesic loop, the last experiment. */
+      .workbench {
+        display: grid;
+        grid-template-columns: 48% 1fr;
+        align-items: center;
+        gap: 5%;
+        margin-top: 15px;
+      }
+      .canvas .buttons {
+        justify-content: center;
+      }
+      #board {
+        margin: 0 auto 12px;
+        width: min(100%, 370px);
+        cursor: crosshair;
+        touch-action: manipulation;
+      }
+      .compass-row {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        color: var(--muted);
+      }
+      .compass-row svg {
+        width: min(36%, 126px);
+      }
+      #designAngle {
+        display: block;
+        font: 36px var(--serif);
+        font-variant-numeric: tabular-nums;
+        color: var(--red);
+      }
+      .design-result dl > div {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-top: 1px solid var(--rule);
+        gap: 10px;
+        align-items: baseline;
+        color: var(--muted);
+      }
+      .design-result dd {
+        font: 600 15px var(--mono);
+        color: var(--ink);
+        margin: 0;
+      }
+      #coach {
+        min-height: 4.6em;
+        color: var(--teal);
+      }
+      .show-proof {
+        color: var(--teal);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        min-height: 44px;
+      }
+      .tune .bigread output {
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 740px) {
+        .workbench {
+          display: block;
+        }
+        .design-result {
+          margin: 22px auto 0;
+          max-width: 395px;
+        }
+        #board {
+          width: min(100%, 286px);
+        }
+        #coach {
+          min-height: 0;
+        }
+      }
+      @media (max-width: 370px) {
+        .canvas .action {
+          padding-inline: 9px;
+        }
+        .eq math {
+          font-size: 0.84em;
+        }
+      }
+      .eq math {
+        math-style: normal;
+      }
+      @media (max-width: 380px) {
+        .eyebrow {
+          font-size: 10px;
+          gap: 10px;
+          letter-spacing: 0.08em;
+        }
+        .eyebrow::before {
+          width: 24px;
+        }
+      }
+      #pulses .math-note math {
+        font-size: min(1em, 4.6vw);
+      }
+
+      /* Distortion explorer. Keep both pictures in view while dragging on a phone. */
+      #ellipseLab {
+        font-family: var(--sans);
+        font-variant-numeric: tabular-nums;
+      }
+
+      #ellipseLab .el-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      #ellipseLab .labtitle {
+        margin: 0;
+      }
+
+      #ellipseLab #elReset {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 44px;
+        padding: 0 14px;
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        border-radius: 24px;
+        font-size: 0.875rem;
+        font-weight: 550;
+      }
+
+      #ellipseLab #elReset:hover {
+        background: var(--pale);
+        border-color: var(--teal);
+      }
+
+      #ellipseLab .el-instruction {
+        margin: 0.7rem 0 1.5rem;
+        font-size: 1rem;
+        line-height: 1.55;
+        color: var(--ink);
+        max-width: 62ch;
+      }
+
+      #ellipseLab .el-pair,
+      #ellipseLab .el-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(12px, 4vw, 48px);
+      }
+
+      #ellipseLab .el-visual {
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
+        text-align: center;
+        min-width: 0;
+      }
+
+      #ellipseLab .el-name {
+        font-weight: 600;
+        font-size: clamp(0.8rem, 2.25vw, 1rem);
+        line-height: 1.3;
+      }
+
+      #ellipseLab .el-visual svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 320px;
+        margin: 0.4rem auto;
+        align-self: center;
+      }
+
+      #ellipseLab #elDisk {
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      #ellipseLab #elPoint {
+        cursor: grab;
+      }
+
+      #ellipseLab #elDisk:active,
+      #ellipseLab #elDisk:active #elPoint {
+        cursor: grabbing;
+      }
+
+      #ellipseLab .el-readout {
+        font-family: var(--mono);
+        color: var(--teal);
+        font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+        line-height: 1.45;
+        min-height: 1.45em;
+      }
+
+      #ellipseLab .el-axis {
+        font-size: clamp(0.81rem, 2.1vw, 0.95rem);
+        line-height: 1.4;
+        color: var(--muted);
+        margin-top: 0.25rem;
+      }
+
+      #ellipseLab .el-axis span {
+        color: var(--ink);
+        font-weight: 550;
+      }
+
+      #ellipseLab .el-controls {
+        margin-top: 1.3rem;
+        border-top: 1px solid var(--rule);
+        padding: 1.3rem 0 0;
+        row-gap: 0.55rem;
+      }
+
+      #ellipseLab .el-controls label {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0 0.5rem;
+        line-height: 1.4;
+        font-size: 0.94rem;
+        font-weight: 500;
+      }
+
+      #ellipseLab .el-value {
+        font-family: var(--mono);
+        font-size: 0.92rem;
+        color: var(--teal);
+      }
+
+      #ellipseLab input[type="range"] {
+        display: block;
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        width: 100%;
+        min-height: 44px;
+        cursor: pointer;
+        accent-color: var(--teal);
+      }
+
+      #ellipseLab .el-key {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        margin: 0.5rem auto 0.8rem;
+        font-size: 0.84rem;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+
+      #ellipseLab .el-key span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.42rem;
+      }
+
+      #ellipseLab .el-dash {
+        width: 18px;
+        border-top: 2px dashed var(--gold);
+      }
+
+      #ellipseLab .el-marker {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--red);
+      }
+
+      @media (max-width: 600px) {
+        #ellipseLab .el-controls {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 0.15rem;
+        }
+
+        #ellipseLab .el-pair {
+          column-gap: 6px;
+        }
+
+        #ellipseLab .el-axis span {
+          display: block;
+        }
+
+        #ellipseLab .el-name {
+          min-height: 2.6em;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        #ellipseLab .el-readout {
+          font-size: clamp(0.71rem, 3.4vw, 0.9rem);
+        }
+
+        #ellipseLab .el-key {
+          gap: 0.45rem 0.75rem;
+          font-size: 0.79rem;
+        }
+
+        #ellipseLab #elReset {
+          padding: 0 11px;
+        }
+      }
+
+      #pulseLab .pulse-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+        gap: clamp(20px, 4vw, 52px);
+        align-items: center;
+        margin: 24px 0;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      #pulseLab .pulse-view {
+        min-width: 0;
+        text-align: center;
+      }
+
+      #pulseLab svg {
+        display: block;
+        width: min(100%, 362px);
+        height: auto;
+        margin-inline: auto;
+      }
+
+      #pulseLab .pulse-boundary {
+        fill: var(--paper);
+        stroke: var(--muted);
+        stroke-width: 1.25;
+      }
+
+      #pulseLab .pulse-guides {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 0.8;
+        opacity: 0.29;
+      }
+
+      #pulseLab #pulsePath {
+        fill: var(--teal);
+        fill-opacity: 0.13;
+        stroke: var(--teal);
+        stroke-linejoin: round;
+        stroke-width: 3;
+      }
+
+      #pulseLab[data-count="3"] #pulsePath {
+        stroke: var(--red);
+        stroke-dasharray: 6 5;
+        fill: var(--red);
+        fill-opacity: 0.055;
+      }
+
+      #pulseLab #pulseVertices {
+        fill: var(--card);
+        stroke: var(--teal);
+        stroke-width: 2;
+      }
+
+      #pulseLab[data-count="3"] #pulseVertices {
+        stroke: var(--red);
+      }
+
+      #pulseLab #pulseOrigin circle {
+        fill: var(--red);
+        stroke: var(--card);
+        stroke-width: 2;
+      }
+
+      #pulseLab #pulseOrigin text {
+        fill: var(--ink);
+        font: italic 17px var(--serif);
+        paint-order: stroke;
+        stroke: var(--paper);
+        stroke-width: 4px;
+      }
+
+      #pulseLab .pulse-readout {
+        margin: 7px auto 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #pulseLab #pulseHeadline {
+        display: block;
+        font: 500 clamp(1.3rem, 2.4vw, 1.65rem)/1.2 var(--serif);
+      }
+
+      #pulseLab #pulseSelected {
+        display: block;
+        margin: 7px auto 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      #pulseLab .pulse-picker {
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        border: 0;
+      }
+
+      #pulseLab legend {
+        margin: 0 0 12px;
+        padding: 0;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      #pulseLab .pulse-head,
+      #pulseLab .pulse-row {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr 1.12fr;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        padding: 0 12px;
+        border-radius: 9px;
+        text-align: right;
+      }
+
+      #pulseLab .pulse-head {
+        padding-bottom: 7px;
+        color: var(--muted);
+        font-size: 0.8125rem;
+      }
+
+      #pulseLab .pulse-head span:first-child {
+        text-align: left;
+      }
+
+      #pulseLab #pulseOptions {
+        display: grid;
+        gap: 2px;
+      }
+
+      #pulseLab .pulse-row {
+        position: relative;
+        margin: 0;
+        min-height: 44px;
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: clamp(0.8125rem, 1.6vw, 0.90625rem);
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+      }
+
+      #pulseLab .pulse-row:hover {
+        background: var(--paper);
+      }
+
+      #pulseLab .pulse-row.is-picked {
+        background: var(--pale);
+        color: var(--teal);
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px var(--teal);
+      }
+
+      #pulseLab .pulse-row:has(:focus-visible) {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+        z-index: 1;
+      }
+
+      @supports selector(:has(:focus-visible)) {
+        #pulseLab .pulse-row input:focus-visible {
+          outline: none;
+        }
+      }
+
+      @supports not selector(:has(:focus-visible)) {
+        #pulseLab .pulse-row:focus-within {
+          outline: 2px solid var(--ink);
+          outline-offset: 2px;
+        }
+      }
+
+      #pulseLab .pulse-index {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      #pulseLab input[type="radio"] {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--teal);
+        cursor: pointer;
+      }
+
+      #pulseLab .pulse-infinity {
+        font: 1.3rem/1 var(--serif);
+      }
+
+      #pulseLab .pulse-key {
+        margin-top: 11px;
+        color: var(--muted);
+        font-size: 0.8125rem;
+      }
+
+      @media (max-width: 760px) {
+        #pulseLab .pulse-layout {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          margin: 18px 0;
+        }
+
+        #pulseLab .pulse-picker {
+          grid-row: 1;
+        }
+
+        #pulseLab .pulse-head,
+        #pulseLab .pulse-value {
+          display: none;
+        }
+
+        #pulseLab #pulseOptions {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 6px;
+        }
+
+        #pulseLab .pulse-row {
+          display: flex;
+          justify-content: center;
+          padding: 0 2px;
+          font-size: 0.9375rem;
+          box-shadow: inset 0 0 0 1px var(--rule);
+        }
+
+        #pulseLab .pulse-index {
+          gap: 0;
+        }
+
+        #pulseLab input[type="radio"] {
+          position: absolute;
+          opacity: 0;
+        }
+
+        #pulseLab .pulse-row.is-picked {
+          color: var(--card);
+          background: var(--teal);
+        }
+
+        #pulseLab .pulse-key {
+          margin-top: 8px;
+        }
+
+        #pulseLab svg {
+          width: min(100%, 295px);
+        }
+      }
+
+      @media (forced-colors: active) {
+        #pulseLab .pulse-row {
+          border: 1px solid ButtonText;
+        }
+
+        #pulseLab .pulse-row.is-picked {
+          border: 3px solid Highlight;
+          text-decoration: underline;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <a class="skip" href="#story">Skip to the essay</a>
+    <header>
+      <div class="frame">
+        <a
+          class="identity"
+          href="#top"
+          aria-label="Sethu Iyer, back to the top"
+        >
+          <svg
+            width="39"
+            height="39"
+            viewBox="-21 -21 42 42"
+            aria-hidden="true"
+          >
+            <g fill="none" stroke="var(--teal)" stroke-width="1.45">
+              <circle r="17" />
+              <ellipse rx="17" ry="7" transform="rotate(-45)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-22.5)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-67.5)" />
+            </g>
+            <circle cy="-17" r="3.7" fill="var(--hot)" />
+          </svg>
+          Sethu Iyer
+        </a>
+        <div class="menu">
+          <a href="#cycle">Loop explorer</a>
+          <a href="#sources">Sources</a>
+          <span class="divider" aria-hidden="true"></span>
+          <button
+            id="menuToggle"
+            aria-controls="contents"
+            aria-expanded="false"
+          >
+            Contents
+            <svg width="14" height="14" aria-hidden="true" viewBox="0 0 16 16">
+              <path
+                d="m3 6 5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </button>
+          <button
+            id="theme"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                id="moon"
+                d="M21 13.6A9 9 0 0 1 10.4 3 9 9 0 1 0 21 13.6Z"
+              />
+              <g id="sun">
+                <circle cx="12" cy="12" r="4.1" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+                />
+              </g>
+            </svg>
+          </button>
+          <nav id="contents" aria-label="Essay contents" hidden>
+            <a href="#story"><b>01</b>The rubber sheet</a>
+            <a href="#distortion"><b>02</b>What an ellipse remembers</a>
+            <a href="#machine"><b>03</b>The rules of the machine</a>
+            <a href="#geometry"><b>04</b>A different ruler</a>
+            <a href="#cycle"><b>05</b>Where the turn comes from</a>
+            <a href="#price"><b>06</b>The price of a quarter-turn</a>
+            <a href="#ballantine"><b>07</b>Finding Ballantine</a>
+            <a href="#pulses"><b>08</b>How many squeezes?</a>
+            <a href="#computation"><b>09</b>A budget for computation</a>
+            <a href="#sources"><b>10</b>Sources and context</a>
+          </nav>
+        </div>
+      </div>
+      <div id="readBar" aria-hidden="true"></div>
+    </header>
+    <main>
+      <div class="cover frame">
+        <div>
+          <div class="eyebrow">
+            An interactive essay &nbsp;/&nbsp; Part&nbsp;01
+          </div>
+          <h1>
+            <span>How to Manufacture</span>
+            <span>the <i>Imaginary Unit</i></span>
+            <span>by Squeezing Space</span>
+          </h1>
+          <p class="standfirst">
+            A machine can squeeze a rubber sheet in any direction. It can never
+            twist it. How does the red dot make a quarter-turn?
+          </p>
+          <div class="hero-cta">
+            <button class="filled" id="introPlay" aria-controls="frontArt">
+              <svg
+                viewBox="0 0 16 16"
+                width="15"
+                height="15"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path id="introIcon" d="M3 1L15 8L3 15Z" />
+              </svg>
+              <span id="introLabel">Play the squeeze</span>
+            </button>
+            <a class="plain" href="#story"
+              >Read essay
+              <svg
+                width="16"
+                height="18"
+                viewBox="0 0 16 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path d="M8 1V16M2 10L8 16L14 10" />
+              </svg>
+            </a>
+          </div>
+        </div>
+        <figure id="coverFig">
+          <svg
+            viewBox="0 0 600 512"
+            role="img"
+            id="frontArt"
+            aria-labelledby="frontTitle frontDescription"
+          >
+            <title id="frontTitle">The path from 1 to i</title>
+            <desc id="frontDescription">
+              The changing ellipses of a squeeze cycle, with the long radius
+              rescaled to one. The red mark ends at the top.
+            </desc>
+            <defs>
+              <pattern
+                id="paperGrid"
+                width="24"
+                height="24"
+                patternUnits="userSpaceOnUse"
+                x="12"
+                y="16"
+              >
+                <path
+                  d="M24 0H0V24"
+                  fill="none"
+                  stroke="var(--axis)"
+                  stroke-opacity=".35"
+                  stroke-width="1"
+                />
+              </pattern>
+              <radialGradient id="feather">
+                <stop offset=".45" stop-color="white" />
+                <stop offset="1" stop-color="white" stop-opacity="0" />
+              </radialGradient>
+              <mask id="fadeMesh">
+                <rect width="600" height="512" fill="url(#feather)" />
+              </mask>
+              <linearGradient id="sea" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="var(--teal)" stop-opacity=".05" />
+                <stop offset="1" stop-color="var(--teal)" stop-opacity=".21" />
+              </linearGradient>
+              <marker
+                id="redArrow"
+                viewBox="0 0 12 12"
+                refX="9"
+                refY="6"
+                orient="auto"
+                markerWidth="5.3"
+                markerHeight="5.3"
+              >
+                <path d="M1 1L11 6L1 11L4 6Z" fill="var(--red)" />
+              </marker>
+            </defs>
+            <rect
+              width="600"
+              height="512"
+              fill="url(#paperGrid)"
+              mask="url(#fadeMesh)"
+            />
+            <g transform="translate(300 256)">
+              <g fill="none" stroke="var(--axis)" stroke-width="1.2">
+                <path d="M-269 0H269m-7-4 7 4-7 4M0 242V-245l-4 7m4-7 4 7" />
+                <path id="ticks" />
+                <circle r="204" stroke-dasharray="5 6" />
+              </g>
+              <g id="imprints"></g>
+              <g id="liveSheet">
+                <circle
+                  r="204"
+                  fill="url(#sea)"
+                  stroke="var(--teal)"
+                  stroke-width="2.5"
+                  vector-effect="non-scaling-stroke"
+                />
+                <path
+                  id="weave"
+                  fill="none"
+                  stroke="var(--teal)"
+                  stroke-width="1"
+                  opacity=".45"
+                  vector-effect="non-scaling-stroke"
+                />
+              </g>
+              <circle r="4" fill="var(--ink)" />
+              <path
+                id="dotHistory"
+                fill="none"
+                stroke="var(--red)"
+                stroke-width="2.35"
+                stroke-dasharray="4 6"
+                stroke-linecap="round"
+              />
+              <path
+                id="dotDirection"
+                marker-end="url(#redArrow)"
+                fill="none"
+                stroke="var(--red)"
+                stroke-width="3"
+              />
+              <path
+                id="dotTrail"
+                fill="none"
+                stroke="var(--red)"
+                stroke-width="2.4"
+                opacity=".88"
+              />
+              <g font-family="var(--serif)" fill="var(--ink)" font-size="31">
+                <text x="218" y="-12">1</text>
+                <text x="14" y="-216" font-style="italic">i</text>
+              </g>
+              <g stroke="var(--red)" fill="var(--paper)" stroke-width="2.3">
+                <circle cx="204" r="6" />
+                <circle cy="-204" r="6" />
+              </g>
+              <g id="hotDot" transform="translate(0 -204)">
+                <circle r="19" fill="var(--hot)" opacity=".13" />
+                <circle
+                  r="10"
+                  fill="var(--hot)"
+                  stroke="var(--paper)"
+                  stroke-width="3"
+                />
+              </g>
+            </g>
+          </svg>
+          <div class="front-controls">
+            <button
+              class="icon-btn"
+              id="introReset"
+              title="Rewind to the beginning"
+              aria-label="Rewind to the beginning"
+            >
+              <svg
+                width="19"
+                height="19"
+                stroke="currentColor"
+                stroke-width="1.8"
+                fill="none"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M3 11a9 9 0 1 1 1 5M3 4v7h7" />
+              </svg>
+            </button>
+            <input
+              type="range"
+              id="introScrub"
+              min="0"
+              max="1000"
+              value="1000"
+              aria-label="Progress through the quarter-turn"
+            />
+            <output for="introScrub" id="introPct">100%</output>
+          </div>
+          <figcaption>
+            <b>FIG. 01</b> &nbsp; The long radius is rescaled to show the turn.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="frame start-rule"></div>
+      <noscript
+        ><p class="copy">
+          Enable JavaScript for the live figures. The essay and proofs are
+          readable without it.
+        </p></noscript
+      >
+      <article>
+        <section class="chapter" id="story">
+          <div class="copy">
+            <div class="kicker">01 &nbsp; The rubber sheet</div>
+            <h2>A strange kind of rotation</h2>
+            <p>
+              Draw a circle on a sheet of rubber. Put a red dot at three
+              o’clock. Your task is to get it to twelve o’clock, leaving the
+              sheet round again.
+            </p>
+            <p>
+              The obvious move is to turn the sheet a quarter of the way around.
+              So let’s take that move away.
+            </p>
+            <p>
+              You have a press. It can bring opposite sides of the sheet closer
+              together. Between squeezes you can change the direction of the
+              press. You can even change it continuously. At no point may you
+              pull the rubber outward or give it a direct twist.
+            </p>
+            <p>
+              Play the figure above slowly by dragging its slider. The mark dips
+              below its starting line. It seems to be going the wrong way. Then
+              it swings up. By the time the circle is round again, the dot is
+              exactly where we wanted it.
+            </p>
+            <p>There’s a catch. I kept zooming in.</p>
+            <blockquote class="pull">
+              Start with a circle a metre across. Even the best possible
+              quarter-turn leaves you with a circle just under three centimetres
+              across.
+            </blockquote>
+            <p>
+              I wanted to know where the turn came from, and why it cost so
+              much. Following an ellipse through a few lines of complex analysis
+              led me to a result Charles Ballantine published in 1967. I’ll take
+              you along the route I found, then show you how the same answer
+              appears in his paper.
+            </p>
+            <p class="aside">
+              A related thought experiment appears in
+              <a href="#transport">Abdelgalil and Georgiou’s work</a>. They put
+              a mark on playdough. Here we’ll keep track of exactly how much
+              shrinking the turn requires.
+            </p>
+            <h3>Where the imaginary unit comes in</h3>
+            <p>
+              Take an ordinary point with coordinates (<i>x</i>, <i>y</i>).
+              Write it as a single complex number <i>z</i> = <i>x</i> +
+              <i>iy</i>. The number 1 is one step to the right. The number
+              <i>i</i> is one step up.
+            </p>
+            <p>
+              Since <i>i</i>² = −1, multiplying by <i>i</i> sends each point to
+            </p>
+            <div class="eq">
+              <i>i</i>(<i>x</i> + <i>iy</i>) = −<i>y</i> + <i>ix</i>.
+            </div>
+            <p>
+              That’s a quarter-turn counterclockwise. Our press can produce this
+              turn with a positive scale factor in front. The whole puzzle is to
+              make that factor as large as possible.
+            </p>
+          </div>
+          <div class="check">
+            <b>Try it in your head · 01</b>
+            <p>A second dot starts at the top. Where does it finish?</p>
+            <details>
+              <summary>Show the answer</summary>
+              <p>
+                At nine o’clock. Its starting point is <i>i</i>, and multiplying
+                by <i>i</i> again gives −1. The shrinking changes the distance
+                to the centre, while the final direction stays left.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <section class="chapter" id="distortion">
+          <div class="copy">
+            <div class="kicker">02 &nbsp; Complex coordinates</div>
+            <h2>What an ellipse remembers</h2>
+            <p>
+              Multiplying every point by the same nonzero complex number rotates
+              and scales the plane. A circle stays round. To get an ellipse, we
+              need one more ingredient.
+            </p>
+            <p>
+              The conjugate <span class="bar"><i>z</i></span> is the reflection
+              of <i>z</i> across the horizontal axis. It changes <i>x</i> +
+              <i>iy</i> into <i>x</i> − <i>iy</i>. Watch what happens when we
+              mix in a little of that reflection.
+            </p>
+            <div class="eq">
+              <i>f</i>(<i>z</i>) = 1.5<i>z</i> + 0.5<span class="bar"
+                ><i>z</i></span
+              >
+              = 2<i>x</i> + <i>iy</i>
+            </div>
+            <p>
+              The horizontal coordinates add and the vertical ones partly
+              cancel. The circle doubles in width and keeps its height. We’re
+              using a stretch to learn the notation here. We’ll switch the press
+              back on in the next section.
+            </p>
+            <p>
+              Every orientation-preserving real-linear map of the plane can be
+              written as
+            </p>
+            <div class="eq">
+              <i>f</i>(<i>z</i>) = <i>az</i> + <i>b</i
+              ><span class="bar"><i>z</i></span
+              >, &nbsp; |<i>a</i>| &gt; |<i>b</i>|.
+            </div>
+            <p>
+              Factor out <i>a</i>. What’s left inside the parentheses is
+              <i>z</i> + μ<span class="bar"><i>z</i></span
+              >. That little Greek letter μ, pronounced “mu,” is the
+              <strong>Beltrami coefficient</strong>.
+            </p>
+            <div class="eq major">
+              <span class="term">μ = <i>b</i> / <i>a</i></span>
+              &emsp;
+              <span class="term"
+                ><i>K</i> =
+                <math
+                  aria-label="one plus the magnitude of mu divided by one minus the magnitude of mu"
+                  ><mfrac
+                    ><mrow
+                      ><mn>1</mn><mo>+</mo><mo>|</mo><mi>μ</mi><mo>|</mo></mrow
+                    ><mrow
+                      ><mn>1</mn><mo>−</mo><mo>|</mo><mi>μ</mi><mo>|</mo></mrow
+                    ></mfrac
+                  ></math
+                ></span
+              >
+            </div>
+            <p>
+              Here <i>K</i> is the long axis divided by the short one. In our
+              example μ = ⅓ and <i>K</i> = 2. The farther μ travels from the
+              centre of the unit disk, the thinner the ellipse gets.
+            </p>
+          </div>
+          <figure class="lab" id="ellipseLab" aria-labelledby="elTitle">
+            <div class="el-header">
+              <div class="labtitle" id="elTitle">
+                Fig. 02 / A circle becomes an ellipse
+              </div>
+              <button type="button" id="elReset">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 8a7 7 0 1 1 .9 6M3 3v5h5" />
+                </svg>
+                Reset
+              </button>
+            </div>
+            <p class="el-instruction" id="elGuide">
+              Drag the teal point. Move farther from the centre to stretch the
+              ellipse. Circle the centre once and watch the long axis turn
+              halfway.
+            </p>
+            <div class="el-pair">
+              <div class="el-visual">
+                <span class="el-name">Distortion disk</span>
+                <svg
+                  id="elDisk"
+                  viewBox="-126 -126 252 252"
+                  role="img"
+                  aria-labelledby="elDiskTitle elDiskDesc"
+                >
+                  <title id="elDiskTitle">
+                    The complex number μ in the unit disk
+                  </title>
+                  <desc id="elDiskDesc">
+                    Move the teal point using the two distortion sliders below.
+                  </desc>
+                  <circle
+                    r="106"
+                    fill="var(--pale)"
+                    stroke="var(--teal)"
+                    stroke-width="1.3"
+                  />
+                  <g
+                    fill="none"
+                    stroke="var(--teal)"
+                    opacity=".32"
+                    stroke-width=".85"
+                  >
+                    <circle r="79.5" stroke-dasharray="3 4" />
+                    <circle r="53" stroke-dasharray="3 4" />
+                    <circle r="26.5" stroke-dasharray="3 4" />
+                    <path d="M-106 0H106M0 -106V106" />
+                  </g>
+                  <g
+                    fill="var(--muted)"
+                    font-family="var(--serif)"
+                    font-size="16"
+                    aria-hidden="true"
+                    text-anchor="middle"
+                  >
+                    <text x="116" y="5">1</text>
+                    <text x="0" y="-111" font-style="italic">i</text>
+                  </g>
+                  <g id="elInputDirection">
+                    <path
+                      d="M-106 0H106"
+                      stroke="var(--gold)"
+                      stroke-width="1.6"
+                      stroke-dasharray="4 4"
+                    />
+                    <circle cx="-106" r="3.4" fill="var(--gold)" />
+                    <circle cx="106" r="3.4" fill="var(--gold)" />
+                  </g>
+                  <path
+                    id="elRay"
+                    stroke="var(--teal)"
+                    stroke-width="2.4"
+                    fill="none"
+                  />
+                  <circle r="3.2" fill="var(--ink)" />
+                  <g id="elPoint">
+                    <circle r="13" fill="var(--teal)" opacity=".16" />
+                    <circle
+                      r="7.5"
+                      fill="var(--teal)"
+                      stroke="var(--card)"
+                      stroke-width="2"
+                    />
+                  </g>
+                </svg>
+                <div class="el-readout" id="elCoeff">μ = 0.333</div>
+                <span class="el-axis"
+                  >Input axis <span id="elInAngle">0°</span></span
+                >
+              </div>
+              <div class="el-visual">
+                <span class="el-name">Transformed sheet</span>
+                <svg
+                  id="elSheet"
+                  viewBox="-126 -126 252 252"
+                  role="img"
+                  aria-labelledby="elSheetTitle elSheetDesc"
+                >
+                  <title id="elSheetTitle">The deformed circle</title>
+                  <desc id="elSheetDesc">
+                    The red point follows the original right edge. Gold marks
+                    the long axis.
+                  </desc>
+                  <path
+                    d="M-112 0H112M0 -112V112"
+                    stroke="var(--rule)"
+                    stroke-width="1"
+                  />
+                  <circle
+                    r="40"
+                    fill="none"
+                    stroke="var(--muted)"
+                    opacity=".75"
+                    stroke-width="1.1"
+                    stroke-dasharray="3 4"
+                  />
+                  <g id="elMesh" fill="none" stroke="var(--teal)">
+                    <circle
+                      r="40"
+                      fill="var(--pale)"
+                      fill-opacity=".7"
+                      vector-effect="non-scaling-stroke"
+                    />
+                    <path
+                      id="elGrid"
+                      stroke-width=".8"
+                      opacity=".58"
+                      vector-effect="non-scaling-stroke"
+                    />
+                    <circle
+                      r="40"
+                      stroke-width="1.8"
+                      vector-effect="non-scaling-stroke"
+                    />
+                  </g>
+                  <g id="elOutputDirection">
+                    <path
+                      id="elOutLine"
+                      stroke="var(--gold)"
+                      stroke-width="2"
+                      stroke-dasharray="4 4"
+                    />
+                    <circle id="elOutA" r="3.4" fill="var(--gold)" />
+                    <circle id="elOutB" r="3.4" fill="var(--gold)" />
+                  </g>
+                  <circle r="2.7" fill="var(--ink)" />
+                  <circle
+                    id="elRim"
+                    r="6"
+                    fill="var(--red)"
+                    stroke="var(--card)"
+                    stroke-width="1.8"
+                  />
+                </svg>
+                <div class="el-readout" id="elRatio">K = 2.00</div>
+                <span class="el-axis"
+                  >Output axis <span id="elOutAngle">0°</span></span
+                >
+              </div>
+            </div>
+            <div class="el-controls">
+              <label>
+                <span>Distortion |μ|</span>
+                <span
+                  class="el-value"
+                  id="elAmountValue"
+                  aria-hidden="true"
+                ></span>
+                <input
+                  type="range"
+                  id="elAmount"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="100"
+                />
+              </label>
+              <label>
+                <span>Direction of μ</span>
+                <span
+                  class="el-value"
+                  id="elArgValue"
+                  aria-hidden="true"
+                ></span>
+                <input
+                  type="range"
+                  id="elArg"
+                  min="0"
+                  max="360"
+                  step="1"
+                  value="0"
+                />
+              </label>
+              <label>
+                <span>Scale |a|</span>
+                <span
+                  class="el-value"
+                  id="elScaleValue"
+                  aria-hidden="true"
+                ></span>
+                <input
+                  type="range"
+                  id="elScale"
+                  min=".5"
+                  max="1.5"
+                  step=".01"
+                  value="1.5"
+                />
+              </label>
+              <label>
+                <span>Rotation of a</span>
+                <span
+                  class="el-value"
+                  id="elTurnValue"
+                  aria-hidden="true"
+                ></span>
+                <input
+                  type="range"
+                  id="elTurn"
+                  min="-180"
+                  max="180"
+                  step="1"
+                  value="0"
+                />
+              </label>
+            </div>
+            <p class="el-key">
+              <span
+                ><i class="el-dash" aria-hidden="true"></i>Stretch axes</span
+              >
+              <span
+                ><i class="el-marker" aria-hidden="true"></i>Marked point</span
+              >
+            </p>
+            <figcaption>
+              Try changing only the scale and rotation. The red point moves, but
+              μ and the axis ratio K stay fixed. The gold lines show which input
+              diameter becomes the longest output diameter. A circle has no
+              preferred axis.
+            </figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>
+              Rotate or rescale the entire output, and both coefficients
+              <i>a</i> and <i>b</i> pick up the same multiplier. It cancels out
+              of their ratio.
+              <strong
+                >A photograph of μ can’t tell you how far the sheet
+                turned.</strong
+              >
+            </p>
+            <p>
+              That seems like a poor choice of instrument for measuring
+              rotation. Here’s why I kept it. With our press, the
+              <em>history</em> of μ contains exactly the information the
+              photograph loses.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Why does the long axis turn at half the angle?</summary>
+            <div class="copy">
+              <p>
+                On a unit circle write <i>z</i> = e<sup>iα</sup> and μ =
+                <i>r</i>e<sup>iφ</sup>. Inside the parentheses we’re adding two
+                arrows. Their lengths are 1 and <i>r</i>, and their directions
+                are α and φ − α.
+              </p>
+              <p>
+                They line up when 2α = φ modulo 2π. The longest radius is
+                therefore |<i>a</i>|(1 + <i>r</i>). A quarter-turn away the
+                arrows oppose one another, giving |<i>a</i>|(1 − <i>r</i>).
+                Dividing gives <i>K</i>. Multiplication by <i>a</i> then turns
+                the output axis by arg <i>a</i>.
+              </p>
+              <p>
+                For a general quasiconformal map, μ can vary from point to
+                point. <a href="#ahlfors">Ahlfors and Bers</a> studied how to
+                realize such prescribed distortion fields. Here the same map
+                acts everywhere, and only time varies.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="machine">
+          <div class="copy">
+            <div class="kicker">03 &nbsp; Dynamics</div>
+            <h2>The rules of the machine</h2>
+            <p>
+              Think of a single squeeze as two perpendicular pairs of jaws. The
+              jaws close at rates measured as fractions of the current length
+              per second. One pair can stand still. Neither can open outward.
+            </p>
+            <p>
+              Call the average of the two rates <i>h</i>. Write the difference
+              from that average as |<i>c</i>|. We use a complex number
+              <i>c</i> so that its angle can also set the direction of the jaws.
+              Then the rates are <i>h</i> + |<i>c</i>| and <i>h</i> −
+              |<i>c</i>|.
+            </p>
+            <p>
+              A dot over a letter means “how fast it changes.” The velocity of a
+              point is
+            </p>
+            <div class="eq">
+              <span class="term"
+                >ż = −<i>hz</i> − <i>c</i><span class="bar"><i>z</i></span
+                >,</span
+              >
+              <span class="term">&nbsp; <i>h</i> ≥ |<i>c</i>|.</span>
+            </div>
+            <p>
+              The machine has no spin term. Yet the order of squeezes matters.
+              After a slanted squeeze, the next pair of jaws acts on points
+              whose positions have already changed. Swap the order and you
+              generally get a different map.
+            </p>
+            <h3>How to measure the loss</h3>
+            <p>
+              Add up the average contraction rate over time. Call the result
+              <i>D</i>.
+            </p>
+            <div class="eq"><i>D</i> = ∫ <i>h</i>(<i>t</i>) d<i>t</i></div>
+            <p>
+              If both jaws contract at the same rate for one second and
+              <i>D</i> = 1, each radius falls to 1/<i>e</i> of its original
+              length. Even when the rates differ, the area always falls by a
+              factor of e<sup>−2D</sup>. Once the circle is round again its
+              radius is therefore e<sup>−D</sup> times the starting radius.
+            </p>
+            <p>
+              When I say <em>dissipation</em> in this essay, I mean this
+              dimensionless logarithmic loss. Converting it to heat, electrical
+              resistance or energy would require a physical model of the
+              machine.
+            </p>
+            <h3>Two equations to follow</h3>
+            <p>
+              As the press runs, let θ be the angle of <i>a</i>, counted
+              continuously from zero. It may pass a full revolution. The
+              coefficient μ tells us how far the circle has strayed from round.
+              Their rates satisfy
+            </p>
+            <div class="eq">
+              <math
+                aria-label="The magnitude of mu dot divided by one minus the squared magnitude of mu equals the magnitude of c, at most h"
+              >
+                <mfrac
+                  ><mrow
+                    ><mo>|</mo><mover accent="true"><mi>μ</mi><mo>˙</mo></mover
+                    ><mo>|</mo></mrow
+                  ><mrow
+                    ><mn>1</mn><mo>−</mo><mo>|</mo><mi>μ</mi
+                    ><msup><mo>|</mo><mn>2</mn></msup></mrow
+                  ></mfrac
+                >
+                <mo>=</mo><mo>|</mo><mi>c</mi><mo>|</mo><mo>≤</mo><mi>h</mi>
+              </math>
+            </div>
+            <div class="eq">
+              <math
+                aria-label="Theta dot equals the imaginary part of conjugate mu times mu dot, divided by one minus the squared magnitude of mu"
+              >
+                <mover accent="true"><mi>θ</mi><mo>˙</mo></mover
+                ><mo>=</mo>
+                <mfrac>
+                  <mrow
+                    ><mi mathvariant="normal">Im</mi><mo>(</mo
+                    ><mover accent="true"><mi>μ</mi><mo>¯</mo></mover
+                    ><mover accent="true"><mi>μ</mi><mo>˙</mo></mover
+                    ><mo>)</mo></mrow
+                  >
+                  <mrow
+                    ><mn>1</mn><mo>−</mo><mo>|</mo><mi>μ</mi
+                    ><msup><mo>|</mo><mn>2</mn></msup></mrow
+                  >
+                </mfrac>
+              </math>
+            </div>
+            <p>
+              The first says that changing the shape costs something. The second
+              says that motion across the disk can accumulate a turn. Move
+              straight out from the centre and the numerator in the second
+              equation is zero. Go around the centre and it can have either
+              sign.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Derive the two identities from the press</summary>
+            <div class="copy">
+              <p>
+                Write <i>c</i> = <i>u</i> + <i>iv</i>. In real coordinates the
+                generator is −<i>H</i>, where <i>H</i> has first row (<i>h</i> +
+                <i>u</i>, <i>v</i>) and second row (<i>v</i>, <i>h</i> −
+                <i>u</i>). It is symmetric, with eigenvalues <i>h</i> ±
+                |<i>c</i>|. The nonnegative rates make every distance
+                nonincreasing. Its trace 2<i>h</i> gives the logarithmic rate of
+                area loss.
+              </p>
+              <p>
+                Start with <i>a</i> = 1 and <i>b</i> = 0. Substitute the
+                time-dependent map into the velocity law and compare the
+                coefficients of <i>z</i> and <span class="bar"><i>z</i></span
+                >.
+              </p>
+              <div class="eq">
+                <span class="term"
+                  >ȧ = −<i>ha</i> − <i>c</i
+                  ><span class="bar"><i>b</i></span></span
+                >
+                &emsp;
+                <span class="term"
+                  >ḃ = −<i>hb</i> − <i>c</i
+                  ><span class="bar"><i>a</i></span></span
+                >
+              </div>
+              <p>
+                Differentiate the quotient μ = <i>b</i>/<i>a</i>. The two terms
+                containing <i>h</i> cancel.
+              </p>
+              <div class="eq">
+                μ̇ = −<i>c</i> (<span class="bar"><i>a</i></span
+                >/<i>a</i>)(1 − |μ|²)
+              </div>
+              <p>
+                Taking absolute values gives the first identity. For the second,
+                replace <i>c</i> in ȧ/<i>a</i> using that equation. The result
+                is −<i>h</i> + <span class="bar">μ</span>μ̇/(1 − |μ|²). Its
+                imaginary part is θ̇.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="geometry">
+          <div class="copy">
+            <div class="kicker">04 &nbsp; Hyperbolic geometry</div>
+            <h2>A different ruler</h2>
+            <p>
+              Look at the denominator the two equations share. As μ approaches
+              the rim, 1 − |μ|² approaches zero. The last centimetre on this map
+              is a very expensive centimetre.
+            </p>
+            <p>
+              Imagine a ruler that stretches its reading by a factor of 2/(1 −
+              |μ|²). This gives the <strong>Poincaré disk</strong> with
+              curvature −1. A tiny step has hyperbolic length
+            </p>
+            <div class="eq">d<i>s</i> = 2 |dμ| / (1 − |μ|²).</div>
+          </div>
+          <figure class="lab" id="metricLab">
+            <div class="lineup">
+              <div class="labtitle">Fig. 03 / A sliding ruler</div>
+              <button class="action" id="rulerReset">Reset</button>
+            </div>
+            <div class="ruler-wrap">
+              <svg
+                viewBox="-160 -160 320 320"
+                id="rulerPlot"
+                role="img"
+                aria-labelledby="rulerTitle rulerDesc"
+              >
+                <title id="rulerTitle">
+                  A fixed step measured in the Poincaré disk
+                </title>
+                <desc id="rulerDesc">
+                  The red segment slides outward. The equally spaced hyperbolic
+                  rings get closer together in the drawing.
+                </desc>
+                <circle
+                  r="142"
+                  fill="var(--pale)"
+                  stroke="var(--teal)"
+                  stroke-width="1.6"
+                />
+                <g
+                  id="distanceRings"
+                  stroke="var(--teal)"
+                  stroke-width="1"
+                  opacity=".52"
+                  fill="none"
+                ></g>
+                <path
+                  d="M-142 0H142M0 -142V142"
+                  stroke="var(--teal)"
+                  opacity=".42"
+                />
+                <circle r="3" fill="var(--ink)" />
+                <path
+                  id="referenceStep"
+                  stroke="var(--gold)"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  d="M0 0H-28.4"
+                />
+                <path
+                  id="slidingStep"
+                  stroke="var(--red)"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+                <circle
+                  id="rulerStart"
+                  r="4.5"
+                  fill="var(--red)"
+                  stroke="var(--card)"
+                  stroke-width="1.5"
+                />
+                <circle
+                  id="rulerEnd"
+                  r="4.5"
+                  fill="var(--red)"
+                  stroke="var(--card)"
+                  stroke-width="1.5"
+                />
+              </svg>
+              <div class="tune">
+                <p>
+                  Slide the red segment toward the rim. Both coloured segments
+                  are exactly 0.20 disk radii long on the screen.
+                </p>
+                <label for="ruler"
+                  >Start of red step
+                  <output id="rulerValue" for="ruler">0.60</output></label
+                >
+                <input
+                  id="ruler"
+                  type="range"
+                  min="0"
+                  max="0.79"
+                  step=".01"
+                  value=".60"
+                />
+                <div class="key">Hyperbolic length of the red step</div>
+                <div class="bigread">
+                  <output id="stepLength" for="ruler">0.811</output>
+                </div>
+                <p id="rulerCompare"></p>
+              </div>
+            </div>
+            <figcaption>
+              Each ring adds one unit of hyperbolic distance from the centre.
+              The boundary itself lies infinitely far away. The gold step stays
+              at the centre for comparison.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              Measure the whole journey with that ruler. Its length <i>L</i> is
+              twice the integral of |<i>c</i>|. Since <i>h</i> must be at least
+              that large, we have
+            </p>
+            <div class="eq major"><i>D</i> ≥ <i>L</i> / 2.</div>
+            <p>
+              The least expensive way to travel any chosen route is to set
+              <i>h</i> = |<i>c</i>|. One pair of jaws then stays open at a fixed
+              separation while the other closes. Extra uniform squeezing would
+              shrink everything further without changing the path.
+            </p>
+          </div>
+        </section>
+        <section class="chapter" id="cycle">
+          <div class="copy">
+            <div class="kicker">05 &nbsp; Loop explorer</div>
+            <h2>Where the turn comes from</h2>
+            <p>
+              When the sheet is round, μ is zero. Squeeze it into an ellipse and
+              μ leaves the centre. Make it round again and μ returns home.
+              You’ve drawn a loop.
+            </p>
+            <p>
+              Here’s the experiment that convinced me. Take two trips with
+              exactly the same length. On one, go halfway around the loop, stop,
+              and retrace every step. On the other, take the remaining half of
+              the circle home.
+            </p>
+            <p>
+              Both trips shrink the sheet by the same amount. Only one produces
+              a quarter-turn.
+            </p>
+          </div>
+          <figure class="lab" id="loopLab">
+            <div class="labtitle">Fig. 04 / The same cost, three outcomes</div>
+            <div class="lineup" id="loopTools">
+              <div
+                class="toggle-group"
+                role="group"
+                aria-label="Distortion path"
+              >
+                <button data-trip="forward" aria-pressed="true">
+                  Full loop
+                </button>
+                <button data-trip="reverse" aria-pressed="false">
+                  Reverse
+                </button>
+                <button data-trip="retrace" aria-pressed="false">
+                  Retrace
+                </button>
+              </div>
+              <label class="sizing"
+                ><input type="checkbox" id="trueSize" /> Show true size</label
+              >
+            </div>
+            <div class="twin">
+              <div>
+                <strong>Distortion disk</strong>
+                <svg
+                  viewBox="-150 -150 300 300"
+                  role="img"
+                  aria-label="Path of mu on the Poincaré disk"
+                >
+                  <circle
+                    r="136"
+                    fill="var(--soft)"
+                    stroke="var(--teal)"
+                    stroke-width="1.4"
+                  />
+                  <g
+                    fill="none"
+                    stroke="var(--axis)"
+                    opacity=".6"
+                    stroke-width=".85"
+                  >
+                    <circle r="62.85" />
+                    <circle r="103.58" />
+                    <circle r="123.1" />
+                    <path d="M-136 0H136M0 -136V136" />
+                  </g>
+                  <path
+                    id="loopGuide"
+                    fill="none"
+                    stroke="var(--teal)"
+                    stroke-dasharray="4 5"
+                    stroke-width="2.3"
+                  />
+                  <path id="loopFill" fill="var(--teal)" fill-opacity=".23" />
+                  <path
+                    id="loopSoFar"
+                    fill="none"
+                    stroke="var(--teal)"
+                    stroke-width="3.4"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    id="loopBack"
+                    fill="none"
+                    stroke="var(--gold)"
+                    stroke-width="3"
+                    stroke-dasharray="5 4"
+                  />
+                  <circle r="3.5" fill="var(--ink)" />
+                  <circle
+                    id="loopMu"
+                    r="7.5"
+                    fill="var(--teal)"
+                    stroke="var(--card)"
+                    stroke-width="2"
+                  />
+                  <text
+                    x="-12"
+                    y="-9"
+                    fill="var(--muted)"
+                    font-family="var(--serif)"
+                    text-anchor="end"
+                    font-size="16"
+                  >
+                    0
+                  </text>
+                </svg>
+                <div class="display" id="loopIn">|μ| = 0.000</div>
+              </div>
+              <div>
+                <strong>Rubber sheet</strong>
+                <svg
+                  viewBox="-150 -150 300 300"
+                  role="img"
+                  aria-label="The sheet with a red dot marking the image of one"
+                >
+                  <g stroke="var(--axis)" fill="none" opacity=".85">
+                    <circle r="132" stroke-dasharray="4 4" />
+                    <path d="M-143 0H143M0 -143V143" />
+                  </g>
+                  <g id="loopShape">
+                    <circle
+                      r="132"
+                      fill="var(--pale)"
+                      stroke-width="2.2"
+                      stroke="var(--teal)"
+                      vector-effect="non-scaling-stroke"
+                    />
+                    <path
+                      id="loopGrid"
+                      fill="none"
+                      stroke="var(--teal)"
+                      opacity=".58"
+                      stroke-width=".9"
+                      vector-effect="non-scaling-stroke"
+                    />
+                  </g>
+                  <path id="loopRay" stroke="var(--red)" stroke-width="2" />
+                  <circle
+                    id="loopDot"
+                    r="7"
+                    stroke="var(--card)"
+                    fill="var(--red)"
+                    stroke-width="2"
+                  />
+                </svg>
+                <div class="display" id="loopOut">Mark 0.0°</div>
+              </div>
+            </div>
+            <div class="status" id="loopStatus">
+              <div>Phase θ<output id="loopAngle">0°</output></div>
+              <div>Cost D<output id="loopCost">0.000</output></div>
+              <div>Signed area<output id="loopArea">0.000</output></div>
+              <div>Long radius<output id="loopScale">100%</output></div>
+            </div>
+            <div class="slider-line">
+              <label for="loopScrub"
+                >Progress
+                <output for="loopScrub" id="loopPct">100%</output></label
+              >
+              <input
+                id="loopScrub"
+                min="0"
+                max="1000"
+                type="range"
+                value="1000"
+              />
+            </div>
+            <div class="lineup">
+              <div class="buttons">
+                <button class="filled" id="loopPlay">Play</button>
+                <button class="action" id="loopStep">Step +5%</button>
+                <button class="action" id="loopReset">Reset</button>
+              </div>
+              <select
+                class="tool-select"
+                id="loopSpeed"
+                aria-label="Playback speed"
+              >
+                <option value="0.25">0.25× speed</option>
+                <option value="0.5">0.5× speed</option>
+                <option value="1" selected>1× speed</option>
+                <option value="2">2× speed</option>
+              </select>
+            </div>
+            <figcaption>
+              <span id="loopNote"></span>
+              <span id="scaleNote"
+                >The sheet is magnified to keep its long radius fixed.</span
+              >
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              Watch the two angles early in the trip. The red mark follows
+              <i>f</i>(1) = <i>a</i> + <i>b</i>. The phase θ follows
+              <i>a</i> alone. They agree at the end because the sheet is round
+              again and <i>b</i> has vanished.
+            </p>
+            <p>
+              What distinguishes the journeys is the area they enclose. A
+              retraced path sweeps out zero net area. A counterclockwise loop
+              gives a positive signed area <i>A</i>. Traversing it clockwise
+              gives the opposite sign.
+            </p>
+            <div class="eq major">θ = <i>A</i> / 2</div>
+            <p>
+              Measure the area in the same hyperbolic geometry as the length,
+              and the angle in radians. In the explorer a complete loop encloses
+              π units of area, producing π/2 radians, or 90°. While a trip is in
+              progress, the shaded area closes along the straight radius back to
+              the centre. That extra radial motion contributes no phase.
+            </p>
+            <blockquote class="pull">
+              The route’s length tells us the least we must lose. Its signed
+              area tells us how far we turn.
+            </blockquote>
+            <p>
+              There’s a name for what just happened. The shape came home, yet
+              something carried along with it returned changed. Geometers call
+              that effect <em>holonomy</em>.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Where does the factor of one half come from?</summary>
+            <div class="copy">
+              <p>
+                Write μ = <i>x</i> + <i>iy</i>. Integrating the phase equation
+                gives the line integral of a one-form around the loop.
+              </p>
+              <div class="eq">
+                θ = ∮
+                <math
+                  aria-label="x d y minus y d x divided by one minus x squared minus y squared"
+                >
+                  <mfrac
+                    ><mrow
+                      ><mi>x</mi><mi>d</mi><mi>y</mi><mo>−</mo><mi>y</mi
+                      ><mi>d</mi><mi>x</mi></mrow
+                    >
+                    <mrow
+                      ><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup
+                      ><mo>−</mo><msup><mi>y</mi><mn>2</mn></msup></mrow
+                    ></mfrac
+                  >
+                </math>
+              </div>
+              <p>
+                Green’s theorem converts this circulation to an area integral.
+                Differentiating the two coefficients gives 2/(1 − <i>x</i>² −
+                <i>y</i>²)². Meanwhile the hyperbolic ruler scales both
+                directions in a tiny square, so its area density is 4/(1 −
+                <i>x</i>² − <i>y</i>²)².
+              </p>
+              <p>
+                The first density is exactly half the second. This proves the
+                rule for a simple oriented loop. For a path that crosses itself,
+                each region is counted with its signed winding number.
+              </p>
+            </div>
+          </details>
+          <div class="check">
+            <b>Try it in your head · 02</b>
+            <p>
+              Run the full loop and then the reverse loop. Do you get the
+              original sheet back?
+            </p>
+            <details>
+              <summary>Show the answer</summary>
+              <p>
+                The two turns cancel. The losses add. A one-metre diameter
+                becomes about 0.89 millimetres after both trips. Reversing the
+                path in shape space can’t undo contraction.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <section class="chapter" id="price">
+          <div class="copy">
+            <div class="kicker">06 &nbsp; Optimization</div>
+            <h2>The price of a quarter-turn</h2>
+            <p>
+              We know how much area we need. Which loop encloses it with the
+              shortest perimeter?
+            </p>
+            <p>
+              In an ordinary field, a farmer with a fixed length of fencing gets
+              the most land by making a circle. The answer on the hyperbolic
+              disk is also a circle, though the arithmetic changes. For a simple
+              loop the
+              <a href="#osserman">hyperbolic isoperimetric inequality</a> gives
+            </p>
+            <div class="eq"><i>L</i>² ≥ <i>A</i>² + 4π|<i>A</i>|.</div>
+            <p>
+              To make a quarter-turn, set <i>A</i> = π. Then <i>L</i>² must be
+              at least 5π². We pay half the length at best, so the minimum cost
+              is
+            </p>
+            <div class="eq major">
+              <span class="term"><i>D</i><sub>min</sub>(π/2) = π√5 / 2</span>
+              <span class="term">≈ 3.512407.</span>
+            </div>
+            <p>
+              Both inequalities can be tight at once. Take a hyperbolic circle
+              through the origin and always leave one squeeze direction
+              uncompressed. That’s precisely the trip in the opening figure.
+            </p>
+            <p>
+              The largest surviving fraction of the radius is
+              e<sup>−3.512407…</sup>, about <strong>2.9825%</strong>. If you ask
+              the press for the imaginary unit, the best it can deliver under
+              these rules is
+            </p>
+            <div class="eq"><i>f</i>(<i>z</i>) ≈ 0.029825 <i>iz</i>.</div>
+          </div>
+          <details class="math-note">
+            <summary>Build the optimal squeeze from the circle</summary>
+            <div class="copy">
+              <p>
+                Choose 0 ≤ <i>t</i> ≤ 1. For a positive quarter-turn, the circle
+                in Euclidean disk coordinates is
+              </p>
+              <div class="eq">
+                μ(<i>t</i>) = (√5 / 6)(1 − e<sup>2πit</sup>).
+              </div>
+              <p>
+                Its farthest point has magnitude √5/3. The hyperbolic distance
+                across this diameter is 2 artanh(√5/3), so its hyperbolic radius
+                <i>R</i> satisfies cosh <i>R</i> = 3/2. Thus the hyperbolic area
+                2π(cosh <i>R</i> − 1) equals π.
+              </p>
+              <p>
+                Integrate θ̇ along the path starting at θ = 0. Set the mean rate
+                to <i>h</i> = |μ̇|/(1 − |μ|²). To recover the squeeze direction,
+                solve the equation for μ̇.
+              </p>
+              <div class="eq"><i>c</i> = −e<sup>2iθ</sup> μ̇ / (1 − |μ|²)</div>
+              <p>
+                The factor e<sup>2iθ</sup> is <i>a</i>/<span class="bar"
+                  ><i>a</i></span
+                >. This control has |<i>c</i>| = <i>h</i>. The determinant
+                identity |<i>a</i>|² − |<i>b</i>|² = e<sup>−2D</sup> gives the
+                map at every instant.
+              </p>
+              <div class="eq">
+                <span class="term"
+                  ><i>a</i> = e<sup>−D+iθ</sup> / √(1 − |μ|²),</span
+                >
+                &nbsp; <span class="term"><i>b</i> = <i>a</i>μ.</span>
+              </div>
+              <p>
+                The animation varies the speed of the Euclidean circle parameter
+                to spend the budget at a constant rate. It uses these
+                coefficients to transform every line of the grid.
+              </p>
+            </div>
+          </details>
+          <div class="copy">
+            <h3>What can a given budget buy?</h3>
+            <p>
+              Repeat the calculation for any requested continuous angle θ, using
+              <i>A</i> = 2θ. Or solve the very same equation in the opposite
+              direction. A machine with a fixed allowance can ask how much phase
+              it can afford.
+            </p>
+            <div class="eq"><i>D</i><sub>min</sub>(θ) = √(θ² + 2π|θ|)</div>
+            <div class="eq">
+              |θ|<sub>max</sub>(<i>D</i>) = √(π² + <i>D</i>²) − π
+            </div>
+            <p>
+              Here we’re counting the whole turn, including any full
+              revolutions. The proof above optimizes over simple closed loops.
+              The calculator uses radians internally and shows degrees so you
+              can read off familiar turns.
+            </p>
+          </div>
+          <figure class="lab" id="priceLab">
+            <div class="lineup">
+              <div class="labtitle">Fig. 05 / The phase budget</div>
+              <button class="action" id="priceReset">Reset</button>
+            </div>
+            <p class="hint">
+              Drag across the graph or change either slider. The shaded region
+              shows the turns you can afford. The curve gives the largest one.
+            </p>
+            <div id="frontier">
+              <svg
+                viewBox="0 0 444 345"
+                id="budgetPlot"
+                role="img"
+                aria-labelledby="plotTitle plotDesc"
+              >
+                <title id="plotTitle">
+                  Maximum accumulated phase for a given loss budget
+                </title>
+                <desc id="plotDesc">
+                  The curve starts flat and gets steeper. The marked
+                  quarter-turn costs about 3.5124.
+                </desc>
+                <g
+                  id="priceTicks"
+                  font-size="13.5"
+                  font-family="var(--sans)"
+                  fill="var(--muted)"
+                ></g>
+                <path id="feasible" fill="var(--teal)" opacity=".12" />
+                <path
+                  id="best"
+                  fill="none"
+                  stroke="var(--teal)"
+                  stroke-width="3"
+                />
+                <path
+                  id="priceGuide"
+                  fill="none"
+                  stroke="var(--red)"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 4"
+                />
+                <text
+                  x="61"
+                  y="21"
+                  font-family="var(--sans)"
+                  fill="var(--ink)"
+                  font-size="14"
+                >
+                  Accumulated phase (°)
+                </text>
+                <text
+                  x="241"
+                  y="338"
+                  text-anchor="middle"
+                  font-family="var(--sans)"
+                  fill="var(--ink)"
+                  font-size="14"
+                >
+                  Budget D
+                </text>
+                <text
+                  x="342"
+                  y="208"
+                  text-anchor="middle"
+                  font-family="var(--serif)"
+                  fill="var(--teal)"
+                  font-style="italic"
+                  font-size="20"
+                >
+                  Feasible
+                </text>
+                <circle
+                  id="priceDot"
+                  r="7.4"
+                  fill="var(--red)"
+                  stroke-width="2"
+                  stroke="var(--card)"
+                />
+              </svg>
+              <div class="tune">
+                <label for="targetPhase"
+                  >Target turn
+                  <output id="targetRead" for="targetPhase"></output
+                ></label>
+                <input
+                  type="range"
+                  id="targetPhase"
+                  min="0"
+                  max="360"
+                  value="90"
+                  step=".01"
+                />
+                <label for="lossBudget"
+                  >Budget D <output id="lossRead" for="lossBudget"></output
+                ></label>
+                <input
+                  type="range"
+                  id="lossBudget"
+                  min="0"
+                  max="8.885765876316732"
+                  step="any"
+                  value="3.51240736552"
+                />
+                <div class="buttons" id="presets">
+                  <button class="action preset" data-degrees="30">30°</button>
+                  <button class="action preset" data-degrees="90">90°</button>
+                  <button class="action preset" data-degrees="180">180°</button>
+                  <button class="action preset" data-degrees="360">360°</button>
+                </div>
+                <div class="key">Largest surviving radius</div>
+                <div class="bigread"><output id="survival"></output></div>
+                <p id="oneMetre"></p>
+              </div>
+            </div>
+            <figcaption id="budgetCaption"></figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              For small budgets, the largest turn is approximately
+              <i>D</i>²/(2π). Double a tiny allowance and you get nearly four
+              times the phase. For large budgets it approaches <i>D</i> − π
+              radians. By then very little of the original signal survives.
+            </p>
+          </div>
+          <div class="check">
+            <b>Try it in your head · 03</b>
+            <p>
+              The calculator charges for 360°. Couldn’t I get the same final
+              direction for free?
+            </p>
+            <details>
+              <summary>Show the answer</summary>
+              <p>
+                Yes. If only the terminal direction matters, choose the shortest
+                representative modulo 360°. A full recorded turn and no motion
+                finish at the same angle. Only the first has to accumulate 2π
+                radians along the way.
+              </p>
+            </details>
+          </div>
+        </section>
+        <section class="chapter" id="ballantine">
+          <div class="copy">
+            <div class="kicker">07 &nbsp; An independent rediscovery</div>
+            <h2>I found my disk in a 1967 paper</h2>
+            <p>
+              While preparing this essay I opened Charles S. Ballantine’s
+              <a href="https://msp.org/pjm/1967/23-3/pjm-v23-n3-p02-s.pdf"
+                ><i>Products of Positive Definite Matrices. I</i></a
+              >. He was asking which real two-by-two matrices could be built by
+              multiplying a fixed number of symmetric positive definite
+              matrices.
+            </p>
+            <p>
+              I recognized the question first. A press held at a fixed setting
+              for a finite time produces exactly such a matrix, with the extra
+              condition that its largest eigenvalue is at most one.
+            </p>
+            <p>Then I recognized the coordinates.</p>
+            <p>
+              Take a matrix with rows (<i>p</i>, <i>q</i>) and (<i>r</i>,
+              <i>s</i>). On the very first page of the article, equation (4)
+              gives Ballantine’s disk coordinate. In our letters it reads
+            </p>
+            <div class="eq">
+              <math
+                aria-label="Ballantine’s disk coordinate equals b over a, which is mu"
+              >
+                <msub><mi>z</mi><mi>B</mi></msub
+                ><mo>=</mo>
+                <mfrac>
+                  <mrow
+                    ><mi>p</mi><mo>−</mo><mi>s</mi><mo>+</mo><mi>i</mi><mo>(</mo
+                    ><mi>r</mi><mo>+</mo><mi>q</mi><mo>)</mo></mrow
+                  >
+                  <mrow
+                    ><mi>p</mi><mo>+</mo><mi>s</mi><mo>+</mo><mi>i</mi><mo>(</mo
+                    ><mi>r</mi><mo>−</mo><mi>q</mi><mo>)</mo></mrow
+                  >
+                </mfrac>
+                <mo>=</mo><mfrac><mi>b</mi><mi>a</mi></mfrac
+                ><mo>=</mo><mi>μ</mi><mo>.</mo>
+              </math>
+            </div>
+            <p>
+              Page 430 relates the polygon’s algebraic area to twice the
+              rotation angle. Page 433 gives the continuous limit of the
+              perimeter formula. There was the square root I had arrived at,
+              with the same constant under it.
+            </p>
+            <p>
+              Ballantine already had a sharp quantitative inequality. My route
+              through the Beltrami coefficient helped me see how to read its
+              exponent as a budget for a machine. That interpretation is the
+              part I want to explore. I make no claim of priority for the bound
+              or for the broader idea of synthesizing operations with squeezes.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Translate Ballantine’s inequality into the budget</summary>
+            <div class="copy">
+              <p>
+                Let λ<sub>j</sub> be the largest eigenvalue of the <i>j</i>th
+                positive definite factor. For the target <i>S</i> = e<sup
+                  >−D</sup
+                ><i>R</i><sub>β</sub>, the disk endpoint is zero. Theorem 1,
+                with the endpoint parameter ρ = 0, gives
+              </p>
+              <div class="eq">
+                1 ≥ ∏ λ<sub>j</sub>² ≥ e<sup>−2D</sup> exp(<i>F</i
+                ><sub>n</sub>(2β, 0)).
+              </div>
+              <p>
+                The first inequality uses our contraction rule. The second uses
+                det <i>S</i> = e<sup>−2D</sup>. Taking logarithms yields
+                <i>D</i> ≥ <i>F</i><sub>n</sub>(2β, 0)/2. To attain equality in
+                the feasible case, divide each factor of a sharp factorization
+                of the rotation by its own largest eigenvalue. This preserves
+                the normalized rotation and makes each factor a contraction.
+              </p>
+              <p>
+                In the circular limit, <i>F</i>(<i>A</i>, 0) = √(<i>A</i>² +
+                4π|<i>A</i>|). Ballantine works with a principal terminal angle
+                β, |β| ≤ π. For an unwrapped angle, our simple-loop argument
+                keeps track of the entire journey. The explicit continuous
+                control above proves attainment for the circle.
+              </p>
+            </div>
+          </details>
+          <details class="math-note">
+            <summary>Another route through sub-Riemannian distance</summary>
+            <div class="copy">
+              <p>
+                Suppose the real matrix of the motion satisfies Ṁ = −<i>HM</i>.
+                Split <i>H</i> = <i>hI</i> + <i>C</i>, with <i>C</i> symmetric
+                and traceless. Remove the common loss by writing <i>G</i> =
+                e<sup>D</sup><i>M</i>. Then det <i>G</i> = 1 and Ġ = −<i>CG</i>.
+              </p>
+              <p>
+                On SL(2, ℝ) allow only those traceless symmetric velocities,
+                translated on the right. Choose the horizontal norm ‖<i>C</i>‖ =
+                √(2 tr(<i>C</i>²)) = 2|<i>c</i>|. This fixes a convention that
+                can vary between papers.
+              </p>
+              <p>
+                The constraint <i>h</i> ≥ |<i>c</i>| then says that loss is at
+                least half the path length. Every horizontal path can be lifted
+                to an admissible path with <i>h</i> = |<i>c</i>|. Consequently
+                the minimum loss for a prescribed normalized endpoint
+                <i>G</i> is half the sub-Riemannian distance from the identity
+                to <i>G</i> with this norm. The
+                <a href="#control">control references below</a> develop the
+                related geometry.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="pulses">
+          <div class="copy">
+            <div class="kicker">08 &nbsp; Discrete control</div>
+            <h2>How many squeezes?</h2>
+            <p>
+              Imagine a cheaper press. You choose a direction and a pair of
+              rates, lock them in place, then run the press for a while. To
+              change anything you have to stop and start a new pulse.
+            </p>
+            <p>
+              Each pulse draws one hyperbolically straight side in the disk. In
+              the picture, that can look curved. A finite series of pulses that
+              makes the sheet round again draws a polygon. For a given area and
+              number of sides, the shortest one is regular.
+            </p>
+            <p>
+              A hyperbolic triangle has area π minus the sum of its interior
+              angles. An ordinary triangle inside the disk falls strictly short
+              of π, the very area our quarter-turn requires.
+              <strong
+                >Three finite squeezes can get close. Four can do it
+                exactly.</strong
+              >
+            </p>
+          </div>
+          <figure class="lab" id="pulseLab" aria-labelledby="pulseTitle">
+            <div class="labtitle" id="pulseTitle">
+              Fig. 06 / A quarter-turn in pulses
+            </div>
+            <div class="pulse-layout">
+              <div class="pulse-view">
+                <svg
+                  viewBox="-168 -168 336 336"
+                  role="img"
+                  aria-labelledby="pulseSvgName pulseSvgDesc"
+                >
+                  <title id="pulseSvgName">
+                    Four squeezes in the Beltrami disk
+                  </title>
+                  <desc id="pulseSvgDesc">
+                    A loop with four geodesic sides starts and ends at the
+                    origin.
+                  </desc>
+                  <circle class="pulse-boundary" r="154" />
+                  <g class="pulse-guides">
+                    <circle r="71.17" />
+                    <circle r="117.29" />
+                    <circle r="139.39" />
+                    <path d="M-154 0H154 M0 -154V154" />
+                    <path
+                      d="M-108.895 -108.895L108.895 108.895 M-108.895 108.895L108.895 -108.895"
+                    />
+                  </g>
+                  <g id="pulsePath"></g>
+                  <g id="pulseVertices"></g>
+                  <g id="pulseOrigin">
+                    <circle r="6" />
+                    <text x="-15" y="-8" text-anchor="end">μ = 0</text>
+                  </g>
+                </svg>
+                <div
+                  class="pulse-readout"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <span id="pulseHeadline">Four pulses</span>
+                  <span id="pulseSelected"
+                    >D = 4.896905 · 0.7470% of the radius survives</span
+                  >
+                </div>
+              </div>
+              <fieldset class="pulse-picker">
+                <legend>Choose a pulse count</legend>
+                <div class="pulse-head" aria-hidden="true">
+                  <span>Pulses</span>
+                  <span>Cost <i>D</i></span>
+                  <span>Radius left</span>
+                </div>
+                <div id="pulseOptions"></div>
+                <div class="pulse-key">
+                  ∞ means the squeeze direction changes continuously.
+                </div>
+              </fieldset>
+            </div>
+            <figcaption id="pulseNote">
+              A pulse holds the squeeze direction and rates fixed. Each side is
+              a shortest path in the disk. Four pulses leave about a quarter of
+              the radius that survives with continuous control.
+            </figcaption>
+            <noscript>
+              At least four pulses are needed. Eight pulses preserve 2.3810% of
+              the starting radius. A continuous squeeze preserves up to 2.9825%.
+            </noscript>
+          </figure>
+
+          <details class="math-note">
+            <summary>Compute the exact price of n pulses</summary>
+            <div class="copy">
+              <p>
+                For a nonzero principal angle β and at least three sides, a
+                finite polygon requires 2|β| &lt; (<i>n</i> − 2)π. The limiting
+                case would put corners on the infinitely distant boundary.
+              </p>
+              <p>
+                Substitute twice the desired angle as the area in Ballantine’s
+                regular-polygon formula and divide the perimeter by two. With
+                angles in radians, this gives
+              </p>
+              <div class="eq">
+                <math
+                  aria-label="n times the inverse hyperbolic cosine of cosine pi over n divided by cosine of pi plus absolute beta over n"
+                >
+                  <msub><mi>D</mi><mi>n</mi></msub
+                  ><mo>=</mo><mi>n</mi><mi mathvariant="normal">arcosh</mi
+                  ><mo>(</mo>
+                  <mfrac>
+                    <mrow
+                      ><mi>cos</mi><mo>(</mo><mi>π</mi><mo>/</mo><mi>n</mi
+                      ><mo>)</mo></mrow
+                    >
+                    <mrow
+                      ><mi>cos</mi><mo>(</mo><mo>(</mo><mi>π</mi><mo>+</mo
+                      ><mo>|</mo><mi>β</mi><mo>|</mo><mo>)</mo><mo>/</mo
+                      ><mi>n</mi><mo>)</mo></mrow
+                    >
+                  </mfrac>
+                  <mo>)</mo>
+                </math>
+              </div>
+              <p>
+                The function arcosh reverses the hyperbolic cosine. As
+                <i>n</i> grows, the polygon approaches the circle and the price
+                approaches √(β² + 2π|β|).
+              </p>
+            </div>
+          </details>
+          <figure class="lab" id="drawLab">
+            <div class="lineup">
+              <div class="labtitle">Fig. 07 / Design your own turn</div>
+              <button class="action" id="drawExample">Load example</button>
+            </div>
+            <p class="hint">
+              Can you turn the sheet by 30°? Tap the disk to place corners. Each
+              new point adds a squeeze. You can place points up to 94% of the
+              way to the rim. The dashed edge always takes you home.
+            </p>
+            <div class="workbench">
+              <div class="canvas">
+                <svg
+                  id="board"
+                  viewBox="-164 -164 328 328"
+                  tabindex="0"
+                  role="application"
+                  aria-label="Design a loop. Use the arrow keys to move the cross, Enter to add a point and Backspace to undo."
+                >
+                  <title>
+                    Build a hyperbolic polygon from the centre outward
+                  </title>
+                  <circle
+                    r="151"
+                    stroke="var(--teal)"
+                    stroke-width="1.5"
+                    fill="var(--soft)"
+                  />
+                  <g
+                    stroke="var(--axis)"
+                    stroke-width=".9"
+                    fill="none"
+                    opacity=".68"
+                  >
+                    <circle r="69.78" />
+                    <circle r="115" />
+                    <circle r="136.68" />
+                    <path
+                      d="M-151 0H151M0 -151V151M-106.8 -106.8L106.8 106.8M-106.8 106.8L106.8 -106.8"
+                    />
+                  </g>
+                  <path id="designArea" fill="var(--teal)" opacity=".19" />
+                  <path
+                    id="designEdges"
+                    stroke="var(--teal)"
+                    stroke-linejoin="round"
+                    stroke-width="2.7"
+                    fill="none"
+                  />
+                  <path
+                    id="designReturn"
+                    stroke="var(--gold)"
+                    stroke-width="2.8"
+                    fill="none"
+                    stroke-dasharray="5 4"
+                  />
+                  <circle
+                    r="5"
+                    fill="var(--ink)"
+                    stroke="var(--card)"
+                    stroke-width="1.5"
+                  />
+                  <g id="designCorners"></g>
+                  <g
+                    id="crosshair"
+                    visibility="hidden"
+                    pointer-events="none"
+                    stroke="var(--ink)"
+                    stroke-width="1.8"
+                    fill="none"
+                  >
+                    <circle r="7" />
+                    <path d="M-11 0H11M0 -11V11" />
+                  </g>
+                </svg>
+                <div class="buttons">
+                  <button class="action" id="undoPoint">Undo</button>
+                  <button class="action" id="flipDesign">Reverse</button>
+                  <button class="action" id="clearDesign">Clear</button>
+                </div>
+              </div>
+              <div class="design-result">
+                <div class="compass-row">
+                  <svg
+                    viewBox="-66 -66 132 132"
+                    aria-label="Final direction on a magnified circle"
+                    role="img"
+                  >
+                    <circle
+                      r="52"
+                      fill="var(--pale)"
+                      stroke="var(--teal)"
+                      stroke-width="1.6"
+                    />
+                    <path
+                      d="M-59 0H59M0 -59V59"
+                      stroke="var(--axis)"
+                      stroke-dasharray="3 4"
+                    />
+                    <path
+                      id="designRay"
+                      stroke="var(--red)"
+                      stroke-width="2.3"
+                    />
+                    <circle
+                      r="6"
+                      id="designEnd"
+                      fill="var(--red)"
+                      stroke="var(--card)"
+                      stroke-width="2"
+                    />
+                  </svg>
+                  <div>
+                    <span>Accumulated turn</span>
+                    <output id="designAngle">0°</output>
+                  </div>
+                </div>
+                <dl>
+                  <div>
+                    <dt>Signed area</dt>
+                    <dd id="designSigned"></dd>
+                  </div>
+                  <div>
+                    <dt>Log loss</dt>
+                    <dd id="designCost"></dd>
+                  </div>
+                  <div>
+                    <dt>Radius left</dt>
+                    <dd id="designLeft"></dd>
+                  </div>
+                </dl>
+                <p id="coach" aria-live="polite"></p>
+              </div>
+            </div>
+            <figcaption>
+              The small compass magnifies the final circle. Numbered dots give
+              the order of your corners. Try reversing the loop. With a
+              keyboard, focus the disk, move the cross with the arrow keys and
+              press Enter to add a point. Backspace undoes the last point.
+            </figcaption>
+          </figure>
+          <div class="check">
+            <b>Try it on the disk · 04</b>
+            <p>How can two corners and the starting point make exactly 30°?</p>
+            <details>
+              <summary>Show one construction</summary>
+              <p>
+                Place one point directly right of centre and another directly
+                above it, each about 76% of the way to the rim. The exact
+                fraction is √(tan 30°). For equal distances <i>r</i> along
+                perpendicular radii the triangle gives a phase of
+                arctan(<i>r</i>²).
+                <button class="show-proof" id="designSolution">
+                  Draw this triangle
+                </button>
+              </p>
+            </details>
+          </div>
+        </section>
+        <section class="chapter" id="computation">
+          <div class="copy">
+            <div class="kicker">09 &nbsp; Dissipative computation</div>
+            <h2>What the machine remembers</h2>
+            <p>
+              Suppose two real signals carry the coordinates of a point. You
+              want the machine to exchange them and negate the second input on
+              its way to the first output. In symbols, (<i>x</i>, <i>y</i>)
+              becomes (−<i>y</i>, <i>x</i>), up to a common positive factor.
+            </p>
+            <p>
+              Now the path of μ is a set of instructions. Its area specifies the
+              turn. Its perimeter prices the smallest possible loss along that
+              path. The distinction matters if the next device has a minimum
+              input amplitude.
+            </p>
+            <p>
+              Say the next device needs at least 2% of a unit input. Four
+              optimal pulses leave only 0.747%, and five leave 1.481%. Eight
+              leave 2.381%. A machine with eight pulses can meet that
+              requirement. A device needing 4% would defeat even the continuous
+              optimum under the same rules.
+            </p>
+            <p>
+              That’s the computational question I want to carry forward. Given a
+              task, what can a machine preserve while it performs the task using
+              only the operations we allow?
+            </p>
+            <p>
+              The plane gives us an unusually clean answer. In three dimensions,
+              changing the order of rotations can change the result. One signed
+              area can no longer tell the whole story. I’ll save that problem
+              for Part 2.
+            </p>
+            <blockquote class="pull">
+              The circle has forgotten every ellipse it passed through. The red
+              dot remembers.
+            </blockquote>
+            <p>
+              We started with a press that could only squeeze. We finished with
+              the phase of <i>i</i>, a much smaller circle, and a precise answer
+              to the question of how much had to disappear.
+            </p>
+          </div>
+        </section>
+        <section class="chapter" id="sources">
+          <div class="copy">
+            <div class="kicker">10 &nbsp; Reading notes</div>
+            <h2>Sources and context</h2>
+            <p>
+              Start with Ballantine’s 1967 paper for the closest match. The
+              other works show how similar geometry arises under different
+              physical and mathematical constraints.
+            </p>
+          </div>
+          <div class="source-list">
+            <ol class="ledger">
+              <li id="ahlfors">
+                <time>1960</time>
+                <div>
+                  <a href="https://doi.org/10.2307/1970141"
+                    >L. Ahlfors &amp; L. Bers, Riemann’s Mapping Theorem for
+                    Variable Metrics</a
+                  >
+                  <p>
+                    Annals of Mathematics 72, 385–404. The broader
+                    quasiconformal setting. For a book-length introduction, see
+                    Ahlfors’s <i>Lectures on Quasiconformal Mappings</i> (Van
+                    Nostrand, 1966).
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>1964</time>
+                <div>
+                  <a href="https://doi.org/10.1007/BF02807436"
+                    >C. S. Ballantine, A semigroup generated by definite
+                    matrices</a
+                  >
+                  <p>
+                    Journal d’Analyse Mathématique 12, 257–275. Ballantine’s
+                    later paper credits this earlier work for the polygon
+                    correspondence.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>1967</time>
+                <div>
+                  <a href="https://msp.org/pjm/1967/23-3/pjm-v23-n3-p02-s.pdf"
+                    >C. S. Ballantine, Products of Positive Definite Matrices.
+                    I</a
+                  >
+                  <p>
+                    Pacific Journal of Mathematics 23, 427–433. See equation
+                    (4), Theorem 1, the area argument on page 430 and the
+                    perimeter formulas on pages 432–433.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>1968</time>
+                <div>
+                  <a href="https://msp.org/pjm/1968/24-1/pjm-v24-n1-p02-p.pdf"
+                    >C. S. Ballantine, Products of Positive Definite Matrices.
+                    II</a
+                  >
+                  <p>
+                    Pacific Journal of Mathematics 24, 7–17. The complex
+                    two-by-two case and factorization bounds in higher
+                    dimensions.
+                  </p>
+                </div>
+              </li>
+              <li id="osserman">
+                <time>1978</time>
+                <div>
+                  <a href="https://doi.org/10.1090/S0002-9904-1978-14553-4"
+                    >R. Osserman, The Isoperimetric Inequality</a
+                  >
+                  <p>
+                    Bulletin of the American Mathematical Society 84, 1182–1238.
+                    A survey of the inequality, including surfaces of constant
+                    curvature.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>1997</time>
+                <div>
+                  <a href="https://doi.org/10.1209/epl/i1997-00360-9"
+                    >C. Benedek &amp; M. G. Benedict, On an optical realization
+                    of the SU(1,1) geometric phase, and the Bolyai-Lobachevsky
+                    plane</a
+                  >
+                  <p>
+                    Europhysics Letters 39, 347–352. A half-area phase in an
+                    optical setting.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2004</time>
+                <div>
+                  <a href="https://doi.org/10.1103/PhysRevLett.92.040201"
+                    >J. E. Avron, O. Gat, O. Kenneth &amp; U. Sivan, Optimal
+                    Rotations of Deformable Bodies and Orbits in Magnetic
+                    Fields</a
+                  >
+                  <p>
+                    Physical Review Letters 92, 040201. Optimal deformation
+                    cycles with a different cost and a zero angular momentum
+                    constraint.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2004</time>
+                <div>
+                  <a href="https://doi.org/10.1119/1.1652040"
+                    >J. A. Rhodes &amp; M. D. Semon, Relativistic velocity
+                    space, Wigner rotation, and Thomas precession</a
+                  >
+                  <p>
+                    American Journal of Physics 72, 943–960. Hyperbolic geometry
+                    in relativistic velocity space, with a different relation
+                    between area and angle.
+                  </p>
+                </div>
+              </li>
+              <li id="control">
+                <time>2008</time>
+                <div>
+                  <a href="https://doi.org/10.1137/070703727"
+                    >U. Boscain &amp; F. Rossi, Invariant Carnot–Carathéodory
+                    Metrics on S³, SO(3), SL(2), and Lens Spaces</a
+                  >
+                  <p>
+                    SIAM Journal on Control and Optimization 47, 1851–1878.
+                    Constrained geodesics and cut loci on Lie groups.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2016</time>
+                <div>
+                  <a href="https://doi.org/10.1070/SM8598"
+                    >V. N. Berestovskii &amp; I. A. Zubareva, Locally isometric
+                    coverings of the Lie group SO₀(2,1) with special
+                    sub-Riemannian metric</a
+                  >
+                  <p>
+                    Sbornik Mathematics 207, 1215–1235. Shortest paths, their
+                    projections and the role of covering groups.
+                  </p>
+                </div>
+              </li>
+              <li id="transport">
+                <time>2025</time>
+                <div>
+                  <a href="https://arxiv.org/abs/2507.12560"
+                    >M. Abdelgalil &amp; T. T. Georgiou, The factorization of
+                    matrices into products of positive definite factors</a
+                  >
+                  <p>
+                    Preprint, revised in 2026. A constructive optimal transport
+                    approach to rotations, factor count and conditioning. See
+                    <a href="https://arxiv.org/pdf/2507.12560#page=8"
+                      >Remark 1</a
+                    >
+                    for the playdough example.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="end-credit">
+            <p>
+              Written by Sethu Iyer. My thanks to the readers who pointed me
+              toward Ballantine. The examples use ideal linear contractions. All
+              displayed values are calculated from the equations and rounded for
+              reading.
+            </p>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <div class="frame lineup">
+        <span>Sethu Iyer &nbsp; / &nbsp; Part 01</span>
+        <div class="buttons">
+          <a href="index.html" download="index.html" id="downloadEssay"
+            >Save for offline reading</a
+          >
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      /* The navigation and the two synchronized views of the same control law. */
+      (() => {
+        "use strict";
+        const byId = (id) => document.getElementById(id);
+        const PI = Math.PI;
+        const quarter = PI / 2;
+        const deg = (radians) => (radians * 180) / PI;
+        const rad = (degrees) => (degrees * PI) / 180;
+        const clip = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
+        const round = (n) => +n.toFixed(4);
+        const put = (id, text) => {
+          byId(id).textContent = text;
+        };
+        const attr = (element, key, val) => element.setAttribute(key, val);
+        const path = (id, d) => attr(byId(id), "d", d);
+        const angleLabel = (angle) =>
+          round(deg(angle)).toFixed(1).replace("-", "−") + "°";
+        const point = (x, y) => round(x) + " " + round(y);
+        const setXY = (id, x, y) => {
+          attr(byId(id), "cx", x);
+          attr(byId(id), "cy", y);
+        };
+        function curve(at, steps = 160, end = 1, start = 0) {
+          let d = "";
+          for (let i = 0; i <= steps; i++) {
+            const u = start + ((end - start) * i) / steps;
+            d += (i === 0 ? "M" : "L") + point(...at(u));
+          }
+          return d;
+        }
+
+        /* A standalone file has no need to send reading or preference data anywhere. */
+        const theme = byId("theme");
+        const root = document.documentElement;
+        function syncTheme() {
+          attr(theme, "aria-pressed", root.dataset.theme === "dark");
+        }
+        syncTheme();
+        theme.addEventListener("click", () => {
+          root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+          syncTheme();
+          try {
+            localStorage.setItem("squeeze-theme", root.dataset.theme);
+          } catch {
+            // The theme still works for this reading session.
+          }
+        });
+        const contents = byId("contents");
+        const menu = byId("menuToggle");
+        function showMenu(open) {
+          contents.hidden = !open;
+          attr(menu, "aria-expanded", open);
+        }
+        menu.addEventListener("click", () => showMenu(contents.hidden));
+        document.addEventListener("click", (event) => {
+          if (!menu.contains(event.target)) showMenu(false);
+        });
+        document.addEventListener("focusin", (event) => {
+          if (!contents.contains(event.target) && event.target !== menu)
+            showMenu(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !contents.hidden) {
+            showMenu(false);
+            menu.focus();
+          }
+        });
+        function scrollProgress() {
+          const length = Math.max(1, root.scrollHeight - window.innerHeight);
+          byId("readBar").style.transform =
+            "scaleX(" + clip(window.scrollY / length) + ")";
+        }
+        window.addEventListener("scroll", scrollProgress, { passive: true });
+        window.addEventListener("resize", scrollProgress);
+        document.addEventListener("toggle", scrollProgress, true);
+        scrollProgress();
+
+        /* All angles are in radians until they reach a label.
+     The disk has curvature −1. D is half the length when h = |c|. */
+        function cost(theta) {
+          return Math.sqrt(theta * theta + 2 * PI * Math.abs(theta));
+        }
+        function capacity(d) {
+          // Rationalize the difference to preserve precision near zero.
+          return (d * d) / (Math.hypot(PI, d) + PI);
+        }
+        function circularState(u, target = quarter, retrace = false) {
+          // v parameterizes the Euclidean circle. u measures fraction of hyperbolic length.
+          // On a retrace we reverse the first half exactly, while the cost keeps rising.
+          const t = retrace && u > 0.5 ? 1 - u : u;
+          const sign = Math.sign(target);
+          const k = 1 + Math.abs(target) / PI;
+          const r = Math.sqrt(1 - 1 / (k * k)) / 2;
+          const v = Math.atan2(Math.sin(PI * t), k * Math.cos(PI * t));
+          const x = r * (1 - Math.cos(2 * v));
+          const y = -sign * r * Math.sin(2 * v);
+          const theta = sign * (k * PI * t - v);
+          const D = u * cost(target);
+          const m = Math.hypot(x, y);
+          const absA = Math.exp(-D) / Math.sqrt(1 - m * m);
+          return { x, y, m, theta, D, absA };
+        }
+        function sheetMatrix(s, trueSize = false) {
+          // Apply a(z + μ conjugate(z)) to the two basis vectors.
+          // SVG's vertical coordinate points down, so switch the off-diagonal signs.
+          const f = trueSize ? s.absA : 1 / (1 + s.m);
+          const p = f * Math.cos(s.theta);
+          const q = f * Math.sin(s.theta);
+          return [
+            p * (1 + s.x) - q * s.y,
+            -q * (1 + s.x) - p * s.y,
+            -p * s.y + q * (1 - s.x),
+            p * (1 - s.x) + q * s.y,
+          ];
+        }
+        function svgMatrix(m) {
+          return "matrix(" + m.join(" ") + " 0 0)";
+        }
+        function sheetGrid(R, n) {
+          let d = "";
+          for (let j = 1 - n; j < n; j++) {
+            const z = (R * j) / n;
+            const w = Math.sqrt(R * R - z * z);
+            d += "M" + point(z, -w) + "V" + round(w);
+            d += "M" + point(-w, z) + "H" + round(w);
+          }
+          return d;
+        }
+
+        /* Play only on request. Scrubbing or leaving the page pauses playback. */
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+        function player(prefix, draw, label, duration, speed = () => 1) {
+          const slider = byId(prefix + "Scrub");
+          const play = byId(prefix + "Play");
+          let u = Number(slider.value) / Number(slider.max);
+          let running = false;
+          let frame = 0;
+          let before = 0;
+          let lastDraw = 0;
+          function seek(value) {
+            u = clip(value);
+            slider.value = Math.round(u * Number(slider.max));
+            const progress = Math.round(100 * u) + "%";
+            put(prefix + "Pct", progress);
+            attr(slider, "aria-valuetext", progress + " of the cycle");
+            draw(u);
+          }
+          function pause() {
+            running = false;
+            cancelAnimationFrame(frame);
+            label(false, u);
+          }
+          function tick(now) {
+            if (!running) return;
+            // Reduced motion keeps manual animation available at discrete intervals.
+            if (!reduced.matches || now - lastDraw >= 350) {
+              const elapsed = Math.max(0, Math.min(now - before, 500));
+              seek(u + (elapsed * speed()) / duration);
+              before = lastDraw = now;
+            }
+            if (u >= 1) pause();
+            else frame = requestAnimationFrame(tick);
+          }
+          function jump(value) {
+            seek(value);
+            pause();
+          }
+          play.addEventListener("click", () => {
+            if (running) return pause();
+            if (u >= 1) seek(0);
+            running = true;
+            label(true, u);
+            before = lastDraw = performance.now();
+            frame = requestAnimationFrame(tick);
+          });
+          slider.addEventListener("input", () =>
+            jump(+slider.value / +slider.max),
+          );
+          byId(prefix + "Reset").addEventListener("click", () => jump(0));
+          document.addEventListener("visibilitychange", () => {
+            if (document.hidden && running) pause();
+          });
+          seek(u);
+          return { jump, pause, redraw: () => draw(u), value: () => u };
+        }
+
+        /* Figure 1. Each contour is a snapshot of the actual map, normalized by
+     the longest semi-axis. The red trace uses the image of the point 1. */
+        const R = 204;
+        function heroPoint(u) {
+          const m = sheetMatrix(circularState(u));
+          return [m[0] * R, m[1] * R];
+        }
+        let marks = "";
+        for (let j = -9; j <= 9; j++) {
+          if (j === 0) continue;
+          const w = j * 24;
+          marks += "M" + w + " -3v6M-3 " + w + "h6";
+        }
+        path("ticks", marks);
+        path("weave", sheetGrid(R, 9));
+        path("dotHistory", curve(heroPoint, 240));
+        path("dotDirection", curve(heroPoint, 8, 0.735, 0.71));
+        const contours = [];
+        for (let j = 1; j < 30; j++) {
+          const u = j / 30;
+          const ring = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "circle",
+          );
+          attr(ring, "r", R);
+          attr(ring, "transform", svgMatrix(sheetMatrix(circularState(u))));
+          attr(ring, "fill", "var(--teal)");
+          attr(ring, "fill-opacity", 0.014);
+          attr(ring, "stroke", "var(--teal)");
+          attr(ring, "stroke-width", 1.05);
+          attr(ring, "stroke-opacity", 0.56);
+          attr(ring, "vector-effect", "non-scaling-stroke");
+          byId("imprints").append(ring);
+          contours.push({ u, ring });
+        }
+        function drawFront(u) {
+          const s = circularState(u);
+          const m = sheetMatrix(s);
+          attr(byId("liveSheet"), "transform", svgMatrix(m));
+          attr(
+            byId("hotDot"),
+            "transform",
+            "translate(" + point(...heroPoint(u)) + ")",
+          );
+          for (const { u: progress, ring } of contours) {
+            attr(ring, "opacity", progress <= u ? 1 : 0.1);
+          }
+          path("dotTrail", curve(heroPoint, 160, u));
+          put(
+            "frontDescription",
+            "The marked point is at " +
+              angleLabel(Math.atan2(-m[1], m[0])) +
+              ". The long radius has been rescaled to one.",
+          );
+        }
+        function coverLabel(playing) {
+          put("introLabel", playing ? "Pause squeeze" : "Play the squeeze");
+          attr(
+            byId("introIcon"),
+            "d",
+            playing ? "M2 1H6V15H2ZM10 1H14V15H10Z" : "M3 1L15 8L3 15Z",
+          );
+        }
+        const coverPlayer = player("intro", drawFront, coverLabel, 7200);
+        /* Figure 3. Integrate the radial line element exactly on [x, x + 0.2]. */
+        const ruler = byId("ruler");
+        const distance = (x) => 2 * Math.atanh(x);
+        for (let n = 1; n <= 5; n++) {
+          const ring = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "circle",
+          );
+          attr(ring, "r", 142 * Math.tanh(n / 2));
+          byId("distanceRings").append(ring);
+        }
+        function measureStep() {
+          const x = +ruler.value;
+          const y = x + 0.2;
+          const length = distance(y) - distance(x);
+          const ratio = length / distance(0.2);
+          setXY("rulerStart", 142 * x, 0);
+          setXY("rulerEnd", 142 * y, 0);
+          path("slidingStep", "M" + point(142 * x, 0) + "H" + round(142 * y));
+          put("rulerValue", x.toFixed(2));
+          put("stepLength", length.toFixed(3));
+          put(
+            "rulerCompare",
+            x === 0
+              ? "Equal lengths. Both steps start at the centre."
+              : "That’s " +
+                  ratio.toFixed(2) +
+                  " times the gold step’s length of " +
+                  distance(0.2).toFixed(3) +
+                  ".",
+          );
+          put(
+            "rulerDesc",
+            "The step from " +
+              x.toFixed(2) +
+              " to " +
+              y.toFixed(2) +
+              " has hyperbolic length " +
+              length.toFixed(3) +
+              ".",
+          );
+        }
+        ruler.addEventListener("input", measureStep);
+        byId("rulerReset").addEventListener("click", () => {
+          ruler.value = ruler.defaultValue;
+          measureStep();
+        });
+        measureStep();
+
+        /* Figure 4. The return along an old path cancels signed area, not length. */
+        const realSize = byId("trueSize");
+        const speed = byId("loopSpeed");
+        let trip = "forward";
+        const loopRadius = 136;
+        const sheetRadius = 132;
+        function pathState(u) {
+          return circularState(
+            u,
+            trip === "reverse" ? -quarter : quarter,
+            trip === "retrace",
+          );
+        }
+        function onDisk(u) {
+          const s = pathState(u);
+          return [s.x * loopRadius, -s.y * loopRadius];
+        }
+        function loopComment(u) {
+          if (u === 0)
+            return "The sheet begins as a circle, and μ starts at zero. The mark points to the right.";
+          if (u >= 1) {
+            if (trip === "retrace")
+              return "The two passes cancel exactly. The final circle is small, with the mark still on the right.";
+            if (trip === "reverse")
+              return "Clockwise travel gives area −π. The mark finishes at the bottom, one quarter-turn clockwise.";
+            return "The path encloses area π. The dot ends at the top. Choose Reverse or Retrace to compare the endings.";
+          }
+          if (trip === "retrace" && u > 0.5)
+            return "The gold return path is erasing the signed area. The loss keeps growing.";
+          if (Math.abs(u - 0.5) < 0.001)
+            return "Halfway through the trip, the ellipse is at its thinnest. The two angles agree here.";
+          if (u < 0.23)
+            return "The mark and the phase initially move in opposite directions. Watch how they come back together.";
+          return "The shaded region closes along a radius to zero. Its signed area is twice the current phase in radians.";
+        }
+        path("loopGrid", sheetGrid(sheetRadius, 7));
+        function drawCycle(u) {
+          const s = pathState(u);
+          const m = sheetMatrix(s, realSize.checked);
+          const x = m[0] * sheetRadius;
+          const y = m[1] * sheetRadius;
+          const backward = trip === "retrace" && u > 0.5;
+          const last = backward ? 0.5 : u;
+          const remaining = backward ? 1 - u : u;
+          const outline = curve(onDisk, 120, last);
+          path("loopGuide", curve(onDisk, 160, trip === "retrace" ? 0.5 : 1));
+          path("loopSoFar", outline);
+          path(
+            "loopFill",
+            (backward ? curve(onDisk, 100, remaining) : outline) + "Z",
+          );
+          path("loopBack", backward ? curve(onDisk, 90, u, 0.5) : "");
+          setXY("loopMu", ...onDisk(u));
+          attr(byId("loopShape"), "transform", svgMatrix(m));
+          const size = 132 * s.absA * (1 + s.m);
+          attr(
+            byId("loopGrid"),
+            "visibility",
+            realSize.checked && size < 25 ? "hidden" : "visible",
+          );
+          const thin = realSize.checked && size < 18;
+          attr(
+            byId("loopShape").firstElementChild,
+            "stroke-width",
+            thin ? 1 : 2.2,
+          );
+          attr(byId("loopRay"), "stroke-width", thin ? 1 : 2);
+          path("loopRay", "M0 0L" + point(x, y));
+          setXY("loopDot", x, y);
+          attr(
+            byId("loopDot"),
+            "r",
+            realSize.checked ? Math.min(7, Math.max(1.8, size * 0.21)) : 7,
+          );
+          attr(byId("loopDot"), "stroke-width", thin ? 0.4 : 2);
+          put("loopIn", "|μ| = " + s.m.toFixed(3));
+          put("loopOut", "Mark " + angleLabel(Math.atan2(-y, x)));
+          put("loopAngle", angleLabel(s.theta));
+          put("loopCost", s.D.toFixed(4));
+          put(
+            "loopArea",
+            round(2 * s.theta)
+              .toFixed(4)
+              .replace("-", "−"),
+          );
+          put("loopScale", (s.absA * (1 + s.m) * 100).toFixed(2) + "%");
+          put("loopNote", loopComment(u) + " ");
+          put(
+            "scaleNote",
+            realSize.checked
+              ? "The dashed circle shows the original size."
+              : "The long radius is rescaled in the picture. The percentage shows its true length.",
+          );
+          byId("loopStep").disabled = u >= 1;
+        }
+        function cycleLabel(running, u) {
+          put("loopPlay", running ? "Pause" : u >= 1 ? "Replay" : "Play");
+        }
+        const loop = player(
+          "loop",
+          drawCycle,
+          cycleLabel,
+          8000,
+          () => +speed.value,
+        );
+        loop.pause();
+        byId("loopStep").addEventListener("click", () =>
+          loop.jump(round(loop.value() + 0.05)),
+        );
+        realSize.addEventListener("input", loop.redraw);
+        const modes = document.querySelectorAll("button[data-trip]");
+        modes.forEach((button) => {
+          button.addEventListener("click", () => {
+            trip = button.dataset.trip;
+            for (const option of modes)
+              attr(option, "aria-pressed", option === button);
+            loop.jump(loop.value());
+          });
+        });
+
+        /* Figure 5. The exact isoperimetric frontier. A full accumulated turn is
+     deliberately different from an endpoint angle taken modulo a turn. */
+        const chart = byId("budgetPlot");
+        const turns = byId("targetPhase");
+        const budget = byId("lossBudget");
+        const maxCost = cost(2 * PI);
+        budget.max = maxCost;
+        const left = 60;
+        const bottom = 285;
+        const right = 421;
+        const top = 38;
+        function chartPoint(d) {
+          return [
+            left + ((right - left) * d) / maxCost,
+            bottom - ((bottom - top) * capacity(d)) / (2 * PI),
+          ];
+        }
+        const boundary = curve((f) => chartPoint(f * maxCost), 220);
+        path("best", boundary);
+        path("feasible", boundary + "L" + point(right, bottom) + "Z");
+        function plotElement(tag, values, label) {
+          const node = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            tag,
+          );
+          for (const [name, value] of Object.entries(values))
+            attr(node, name, value);
+          if (label !== undefined) node.textContent = label;
+          byId("priceTicks").append(node);
+        }
+        for (let degrees = 0; degrees <= 360; degrees += 90) {
+          const y = bottom - ((bottom - top) * degrees) / 360;
+          plotElement("line", {
+            x1: left,
+            y1: y,
+            x2: right,
+            y2: y,
+            stroke: "var(--rule)",
+          });
+          plotElement(
+            "text",
+            { x: left - 10, y: y + 5, "text-anchor": "end" },
+            degrees + "°",
+          );
+        }
+        for (let d = 0; d <= 8; d += 2) {
+          const x = chartPoint(d)[0];
+          plotElement("line", {
+            x1: x,
+            y1: bottom,
+            x2: x,
+            y2: top,
+            stroke: "var(--rule)",
+          });
+          plotElement(
+            "text",
+            { x, y: bottom + 21, "text-anchor": "middle" },
+            d,
+          );
+        }
+        function showBudget(d) {
+          const phase = capacity(d);
+          const degrees = deg(phase);
+          const fraction = Math.exp(-d);
+          const [x, y] = chartPoint(d);
+          budget.value = d;
+          turns.value = degrees;
+          put("targetRead", degrees.toFixed(2) + "°");
+          put("lossRead", d.toFixed(4));
+          attr(budget, "aria-valuetext", d.toFixed(4) + " units of log loss");
+          attr(turns, "aria-valuetext", degrees.toFixed(2) + " degrees");
+          put("survival", (fraction * 100).toFixed(4) + "%");
+          const distance =
+            fraction >= 0.01
+              ? (100 * fraction).toFixed(2) + " cm"
+              : (1000 * fraction).toFixed(3) + " mm";
+          put("oneMetre", "A one-metre diameter becomes " + distance + ".");
+          setXY("priceDot", x, y);
+          path(
+            "priceGuide",
+            "M" + point(left, y) + "H" + round(x) + "V" + bottom,
+          );
+          put(
+            "plotDesc",
+            "For a cost of " +
+              d.toFixed(4) +
+              ", at most " +
+              degrees.toFixed(2) +
+              " degrees of accumulated phase are possible.",
+          );
+          let note;
+          if (phase < 1e-8)
+            note =
+              "With zero loss, the press must stand still. The circle keeps its full size.";
+          else if (phase < 0.2)
+            note =
+              "For small budgets, phase grows roughly with the square of the budget. Try doubling a small value of D.";
+          else if (Math.abs(degrees - 90) < 0.01)
+            note =
+              "A quarter-turn costs π√5 / 2. Just under three percent of the starting radius survives.";
+          else if (degrees > 180.001)
+            note =
+              "This graph counts the whole turn. If you need only the final direction, a reverse turn of " +
+              (360 - degrees).toFixed(2) +
+              "° costs " +
+              cost(2 * PI - phase).toFixed(4) +
+              ".";
+          else
+            note =
+              "Reversing the turn costs exactly the same amount. The graph shows the magnitude of the phase.";
+          put("budgetCaption", note);
+        }
+        turns.addEventListener("input", () =>
+          showBudget(cost(rad(+turns.value))),
+        );
+        budget.addEventListener("input", () => showBudget(+budget.value));
+        byId("priceReset").addEventListener("click", () =>
+          showBudget(cost(quarter)),
+        );
+        for (const button of document.querySelectorAll(
+          "button[data-degrees]",
+        )) {
+          button.addEventListener("click", () =>
+            showBudget(cost(rad(+button.dataset.degrees))),
+          );
+        }
+        function readGraph(event) {
+          const pos = chart.createSVGPoint();
+          pos.x = event.clientX;
+          pos.y = event.clientY;
+          const local = pos.matrixTransform(chart.getScreenCTM().inverse());
+          showBudget(maxCost * clip((local.x - left) / (right - left)));
+        }
+        chart.addEventListener("pointerdown", (event) => {
+          if (event.button !== 0 || !event.isPrimary) return;
+          chart.setPointerCapture(event.pointerId);
+          readGraph(event);
+        });
+        chart.addEventListener("pointermove", (event) => {
+          if (chart.hasPointerCapture(event.pointerId)) readGraph(event);
+        });
+        showBudget(cost(quarter));
+
+        /* Figure 7. Store disk coordinates with the imaginary axis pointing up.
+     For each oriented edge p → q, send p to 0 by a disk automorphism.
+     In the transformed coordinates the geodesic is a radius. */
+        const board = byId("board");
+        const radius = 151;
+        const maxCorners = 16;
+        const origin = [0, 0];
+        let cursor = [0.3, 0.3];
+        let corners = [];
+        const undoHistory = [];
+        function diskDivide(x, y, u, v) {
+          const denominator = u * u + v * v;
+          return [(x * u + y * v) / denominator, (y * u - x * v) / denominator];
+        }
+        function localDisk([x, y], [u, v]) {
+          return diskDivide(x - u, y - v, 1 - u * x - v * y, v * x - u * y);
+        }
+        function geoEdge(p, q) {
+          const [a, b] = localDisk(q, p);
+          const negative = [-p[0], -p[1]];
+          return curve((t) => {
+            const [x, y] = localDisk([a * t, b * t], negative);
+            return [radius * x, -radius * y];
+          }, 70).replace(/^M/, "L");
+        }
+        function edgeScore([x, y], [u, v]) {
+          // The triangle 0,p,q contributes −arg(1−conj(p)q) to the phase.
+          // Hyperbolic distance is twice the inverse tanh of the transformed radius.
+          const [a, b] = localDisk([u, v], [x, y]);
+          return {
+            turn: Math.atan2(x * v - y * u, 1 - x * u - y * v),
+            loss: Math.atanh(Math.hypot(a, b)),
+          };
+        }
+        function addDisc(tag, attributes, label) {
+          const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          for (const [key, value] of Object.entries(attributes))
+            attr(e, key, value);
+          if (label !== undefined) e.textContent = label;
+          byId("designCorners").append(e);
+        }
+        function cornerDot([x, y], index) {
+          const cx = x * radius;
+          const cy = -y * radius;
+          addDisc("circle", {
+            cx,
+            cy,
+            r: 9.2,
+            fill: "var(--red)",
+            stroke: "var(--card)",
+            "stroke-width": 1.5,
+          });
+          addDisc(
+            "text",
+            {
+              x: cx,
+              y: cy + 0.2,
+              fill: "var(--card)",
+              "text-anchor": "middle",
+              "dominant-baseline": "central",
+              "font-size": index < 10 ? 11.3 : 9,
+              "font-family": "var(--sans)",
+              "font-weight": 700,
+            },
+            index,
+          );
+        }
+        function describeDesign(theta) {
+          const degrees = deg(theta);
+          if (corners.length === 0)
+            return "Choose a first point, then another off the same line. The loop closes automatically.";
+          if (corners.length === 1)
+            return "So far you’ve gone out and back along one radius. Add a corner off that line to enclose area.";
+          if (corners.length >= maxCorners)
+            return "All 16 corners are in use. Undo a move or clear the disk to start again.";
+          if (Math.abs(degrees - 30) < 0.05)
+            return "You made a 30° turn to the nearest tenth of a degree. Reverse it to see the mark move below the line.";
+          if (Math.abs(degrees) < 0.05)
+            return "The signed areas cancel to within the displayed precision. Try a wider triangle.";
+          if (degrees < 0)
+            return "A negative angle means clockwise. Reverse the sequence to change the sign at the same cost.";
+          if (degrees < 30)
+            return (
+              "You need " +
+              (30 - degrees).toFixed(1) +
+              "° more. Try adding a corner farther round the disk counterclockwise."
+            );
+          return (
+            "You’ve passed 30° by " +
+            (degrees - 30).toFixed(1) +
+            "°. Try undoing a point and moving it closer to the centre."
+          );
+        }
+        function drawDesign() {
+          const stops = [origin, ...corners, origin];
+          let theta = 0;
+          let loss = 0;
+          let d = "M0 0";
+          byId("designCorners").replaceChildren();
+          for (let j = 1; j < stops.length; j++) {
+            const p = stops[j - 1];
+            const q = stops[j];
+            const edge = edgeScore(p, q);
+            theta += edge.turn;
+            loss += edge.loss;
+            if (j < stops.length - 1) {
+              d += geoEdge(p, q);
+              cornerDot(q, j);
+            }
+          }
+          const last = stops[stops.length - 2];
+          path("designArea", d + "Z");
+          path("designEdges", d);
+          path(
+            "designReturn",
+            "M" + point(radius * last[0], -radius * last[1]) + "L0 0",
+          );
+          const x = 52 * Math.cos(theta);
+          const y = -52 * Math.sin(theta);
+          setXY("designEnd", x, y);
+          path("designRay", "M0 0L" + point(x, y));
+          put("designAngle", angleLabel(theta));
+          put(
+            "designSigned",
+            round(theta * 2)
+              .toFixed(4)
+              .replace("-", "−"),
+          );
+          put("designCost", loss.toFixed(4));
+          const fraction = 100 * Math.exp(-loss);
+          put(
+            "designLeft",
+            fraction < 0.00005 ? "< 0.0001%" : fraction.toFixed(4) + "%",
+          );
+          put("coach", describeDesign(theta));
+          byId("undoPoint").disabled = undoHistory.length === 0;
+          byId("clearDesign").disabled = corners.length === 0;
+          byId("flipDesign").disabled = corners.length < 2;
+        }
+        function changeCorners(next) {
+          undoHistory.push(corners);
+          if (undoHistory.length > 100) undoHistory.shift();
+          corners = next;
+          drawDesign();
+        }
+        function addPoint(point) {
+          if (corners.length >= maxCorners) return;
+          const last = corners.length ? corners[corners.length - 1] : origin;
+          if (Math.hypot(last[0] - point[0], last[1] - point[1]) < 0.00001)
+            return;
+          changeCorners([...corners, point]);
+        }
+        function undo() {
+          if (undoHistory.length) {
+            corners = undoHistory.pop();
+            drawDesign();
+          }
+        }
+        function constrain(x, y) {
+          const scale = Math.max(1, Math.hypot(x, y) / 0.94);
+          return [x / scale, y / scale];
+        }
+        function showCursor(visible) {
+          const cross = byId("crosshair");
+          attr(cross, "visibility", visible ? "visible" : "hidden");
+          attr(
+            cross,
+            "transform",
+            "translate(" + point(radius * cursor[0], -radius * cursor[1]) + ")",
+          );
+        }
+        board.addEventListener("click", (event) => {
+          const pos = board.createSVGPoint();
+          pos.x = event.clientX;
+          pos.y = event.clientY;
+          const coord = pos.matrixTransform(board.getScreenCTM().inverse());
+          if (Math.hypot(coord.x, coord.y) > radius) return;
+          cursor = constrain(coord.x / radius, -coord.y / radius);
+          showCursor(false);
+          addPoint(cursor);
+        });
+        board.addEventListener("focus", () => showCursor(true));
+        board.addEventListener("blur", () => showCursor(false));
+        board.addEventListener("keydown", (event) => {
+          const keys = {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, 1],
+            ArrowDown: [0, -1],
+          };
+          if (Object.hasOwn(keys, event.key)) {
+            const delta = keys[event.key];
+            const step = event.shiftKey ? 0.01 : 0.05;
+            cursor = constrain(
+              cursor[0] + step * delta[0],
+              cursor[1] + step * delta[1],
+            );
+            showCursor(true);
+          } else if (event.key === "Enter" || event.key === " ") {
+            addPoint(cursor);
+          } else if (event.key === "Backspace") {
+            undo();
+          } else {
+            return;
+          }
+          event.preventDefault();
+        });
+        function example() {
+          return [
+            [0.52, -0.32],
+            [0.67, 0.16],
+            [0.25, 0.41],
+          ];
+        }
+        byId("undoPoint").addEventListener("click", undo);
+        byId("flipDesign").addEventListener("click", () =>
+          changeCorners([...corners].reverse()),
+        );
+        byId("clearDesign").addEventListener("click", () => changeCorners([]));
+        byId("drawExample").addEventListener("click", () =>
+          changeCorners(example()),
+        );
+        byId("designSolution").addEventListener("click", () => {
+          const a = Math.sqrt(Math.tan(PI / 6));
+          changeCorners([
+            [a, 0],
+            [0, a],
+          ]);
+          byId("drawLab").scrollIntoView({ block: "start" });
+          board.focus({ preventScroll: true });
+          showCursor(false);
+        });
+        corners = example();
+        drawDesign();
+        if (location.protocol === "file:") byId("downloadEssay").hidden = true;
+      })();
+      // Figure 2. μ controls anisotropy. Multiplication by a acts on the whole output.
+      (() => {
+        "use strict";
+
+        const root = document.getElementById("ellipseLab");
+        const find = (suffix) => root.querySelector("#el" + suffix);
+        const disk = find("Disk");
+        const mesh = find("Mesh");
+        const amount = find("Amount");
+        const direction = find("Arg");
+        const scale = find("Scale");
+        const rotation = find("Turn");
+
+        const radians = Math.PI / 180;
+        const diskRadius = 106;
+        const unit = 40;
+
+        // 100 steps represent exactly 1/3. The range ends at |μ| = 255/300.
+        const stepsPerUnit = 300;
+        const maxRadius = +amount.max / stepsPerUnit;
+
+        // The mesh is a family of chords clipped to the original circle. The same
+        // linear map is applied to its boundary, its interior and its marked point.
+        const lines = [];
+        for (let i = -5; i <= 5; i++) {
+          const offset = (i * unit) / 6;
+          const end = Math.sqrt(unit * unit - offset * offset);
+          lines.push(
+            "M" + offset + " " + -end + "V" + end,
+            "M" + -end + " " + offset + "H" + end,
+          );
+        }
+        find("Grid").setAttribute("d", lines.join(" "));
+
+        function movePoint(point, x, y) {
+          point.setAttribute("cx", x);
+          point.setAttribute("cy", y);
+        }
+
+        function paintDisk(muX, muY, inputAngle, hasAxis) {
+          // Convert the positive imaginary direction to upward screen motion.
+          const dx = diskRadius * muX;
+          const dy = -diskRadius * muY;
+          find("Ray").setAttribute("d", "M0 0L" + dx + " " + dy);
+          find("Point").setAttribute(
+            "transform",
+            "translate(" + dx + " " + dy + ")",
+          );
+          const axis = find("InputDirection");
+          axis.setAttribute("visibility", hasAxis ? "visible" : "hidden");
+          axis.setAttribute("transform", "rotate(" + -inputAngle + ")");
+        }
+
+        function paintSheet(
+          muX,
+          muY,
+          zoom,
+          turn,
+          outputAngle,
+          majorRadius,
+          hasAxis,
+        ) {
+          // z ↦ a(z + μ z̄). SVG stores the two matrix columns in order.
+          // The off-diagonal signs reflect the downward y-axis of the display.
+          const aX = zoom * Math.cos(turn * radians);
+          const aY = zoom * Math.sin(turn * radians);
+          const xx = aX * (1 + muX) - aY * muY;
+          const yx = -aY * (1 + muX) - aX * muY;
+          const xy = -aX * muY + aY * (1 - muX);
+          const yy = aY * muY + aX * (1 - muX);
+          const matrix = [xx, yx, xy, yy, 0, 0].join(" ");
+          mesh.setAttribute("transform", "matrix(" + matrix + ")");
+          movePoint(find("Rim"), unit * xx, unit * yx);
+
+          const axis = find("OutputDirection");
+          axis.setAttribute("visibility", hasAxis ? "visible" : "hidden");
+          axis.setAttribute("transform", "rotate(" + -outputAngle + ")");
+          const extent = unit * majorRadius;
+          find("OutLine").setAttribute("d", "M" + -extent + " 0H" + extent);
+          movePoint(find("OutA"), -extent, 0);
+          movePoint(find("OutB"), extent, 0);
+        }
+
+        function axisLabel(angle, hasAxis) {
+          // A diameter has no preferred start, so its angles repeat every 180°.
+          if (!hasAxis) return "any";
+          const folded = ((angle % 180) + 180) % 180;
+          return folded + "°";
+        }
+
+        function coefficientLabel(x, y) {
+          const real =
+            Math.abs(x) < 1e-10 ? "" : x.toFixed(3).replace("-", "−");
+          const sign = y < 0 ? "−" : real ? "+" : "";
+          const imag =
+            Math.abs(y) < 1e-10 ? "" : sign + Math.abs(y).toFixed(3) + "i";
+          if (!real && !imag) return "μ = 0";
+          return "μ = " + real + imag;
+        }
+
+        function labelControl(control, suffix, label, spoken) {
+          find(suffix + "Value").textContent = label;
+          control.setAttribute("aria-valuetext", spoken || label);
+        }
+
+        function render() {
+          const radius = +amount.value / stepsPerUnit;
+          const phi = +direction.value;
+          const zoom = +scale.value;
+          const turn = +rotation.value;
+          const hasAxis = radius > 0;
+          const inputAngle = phi / 2;
+          const outputAngle = inputAngle + turn;
+          const muX = radius * Math.cos(phi * radians);
+          const muY = radius * Math.sin(phi * radians);
+          const major = zoom * (1 + radius);
+          // Compute the ratio directly to keep rounding independent of zoom.
+          const ratio = (
+            (stepsPerUnit + Number(amount.value)) /
+            (stepsPerUnit - Number(amount.value))
+          ).toFixed(2);
+
+          paintDisk(muX, muY, inputAngle, hasAxis);
+          paintSheet(muX, muY, zoom, turn, outputAngle, major, hasAxis);
+
+          const coeff = coefficientLabel(muX, muY);
+          const inLabel = axisLabel(inputAngle, hasAxis);
+          const outLabel = axisLabel(outputAngle, hasAxis);
+
+          find("Coeff").textContent = coeff;
+          find("Ratio").textContent = "K = " + ratio;
+          find("InAngle").textContent = inLabel;
+          find("OutAngle").textContent = outLabel;
+          find("DiskDesc").textContent =
+            coeff +
+            ". Input axis " +
+            inLabel +
+            ". Use the distortion and direction sliders to move the point.";
+          find("SheetDesc").textContent =
+            "The axis ratio is " +
+            ratio +
+            ". Output axis " +
+            outLabel +
+            ". The red point marks the image of 1.";
+
+          labelControl(
+            amount,
+            "Amount",
+            radius.toFixed(3),
+            radius.toFixed(3) + ", axis ratio " + ratio,
+          );
+          labelControl(
+            direction,
+            "Arg",
+            phi + "°",
+            phi + " degrees, input axis " + inLabel,
+          );
+          labelControl(
+            scale,
+            "Scale",
+            zoom.toFixed(2) + "×",
+            zoom.toFixed(2) + " times",
+          );
+          labelControl(
+            rotation,
+            "Turn",
+            turn + "°",
+            turn + " degrees, output axis " + outLabel,
+          );
+        }
+
+        function placeMu(event) {
+          const point = disk.createSVGPoint();
+          point.x = event.clientX;
+          point.y = event.clientY;
+          const pos = point.matrixTransform(disk.getScreenCTM().inverse());
+          const distance = Math.hypot(pos.x, pos.y);
+
+          // Snap the center to a perfect circle on touchscreens. The range controls
+          // still allow subpixel changes and are also the keyboard alternative.
+          const radius =
+            distance < 5 ? 0 : Math.min(distance / diskRadius, maxRadius);
+          amount.value = Math.round(radius * stepsPerUnit);
+          if (radius > 0) {
+            const degrees = Math.atan2(-pos.y, pos.x) / radians;
+            direction.value = Math.round((degrees + 360) % 360);
+          }
+          render();
+        }
+
+        let active = null;
+        disk.addEventListener("pointerdown", (event) => {
+          if (active !== null || event.button !== 0) return;
+          active = event.pointerId;
+          disk.setPointerCapture(active);
+          placeMu(event);
+        });
+        disk.addEventListener("pointermove", (event) => {
+          if (event.pointerId === active) placeMu(event);
+        });
+
+        function releasePointer(event) {
+          if (event.pointerId === active) active = null;
+        }
+
+        disk.addEventListener("pointerup", releasePointer);
+        disk.addEventListener("pointercancel", releasePointer);
+        disk.addEventListener("lostpointercapture", releasePointer);
+
+        const controls = [amount, direction, scale, rotation];
+        for (const control of controls) {
+          control.addEventListener("input", render);
+        }
+        find("Reset").addEventListener("click", () => {
+          for (const control of controls) control.value = control.defaultValue;
+          render();
+        });
+
+        render();
+      })();
+      // A quarter-turn produced by a finite sequence of constant squeezes.
+      (() => {
+        "use strict";
+
+        const figure = document.getElementById("pulseLab");
+        const find = (id) => figure.querySelector("#" + id);
+        const options = find("pulseOptions");
+        const disk = find("pulsePath");
+        const marks = find("pulseVertices");
+        const diskRadius = 154;
+        const ns = "http://www.w3.org/2000/svg";
+        const pi = Math.PI;
+        const targetAngle = pi / 2;
+        const continuousCost = (pi * Math.sqrt(5)) / 2;
+        const counts = [3, 4, 5, 8, 16, 32, 400, Infinity];
+
+        const explanations = new Map([
+          [
+            3,
+            "A triangle can enclose the required area π only if all three corners reach the rim. A finite squeeze stays inside the disk.",
+          ],
+          [
+            4,
+            "Each side is one constant squeeze. Four pulses leave about a quarter of the radius that survives with continuous control.",
+          ],
+          [
+            5,
+            "Adding one more squeeze nearly doubles the surviving radius. The enclosed hyperbolic area is still π.",
+          ],
+          [
+            8,
+            "At eight pulses, the loop is starting to look round. You keep about 80% of the radius available with continuous control.",
+          ],
+          [
+            16,
+            "Sixteen pulses preserve nearly 95% of the best possible final radius. Shorter sides let the loop follow the optimal circle more closely.",
+          ],
+          [
+            32,
+            "The edges have equal hyperbolic length. They look shorter near the rim because the disk packs more distance into each pixel there.",
+          ],
+          [
+            400,
+            "The 400 sides are hard to see at this scale. Compare the last digits of the cost with the continuous case. A small gap remains.",
+          ],
+          [
+            Infinity,
+            "The direction of squeezing changes smoothly. This circle has the least perimeter for area π and leaves the largest possible radius.",
+          ],
+        ]);
+
+        function costFor(n) {
+          if (n === Infinity) return continuousCost;
+          // Guard strict feasibility before evaluating cos(π/2) in floating point.
+          if (2 * targetAngle >= (n - 2) * pi) return null;
+          const halfSide = Math.acosh(
+            Math.cos(pi / n) / Math.cos((pi + targetAngle) / n),
+          );
+          return n * halfSide;
+        }
+
+        function makeElement(tag, className, content) {
+          const item = document.createElement(tag);
+          if (className) item.className = className;
+          if (content !== undefined) item.textContent = content;
+          return item;
+        }
+
+        function svgElement(tag, attributes) {
+          const item = document.createElementNS(ns, tag);
+          for (const [name, value] of Object.entries(attributes)) {
+            item.setAttribute(name, String(value));
+          }
+          return item;
+        }
+
+        function buildRow(n) {
+          const cost = costFor(n);
+          const left =
+            cost === null ? "—" : (100 * Math.exp(-cost)).toFixed(4) + "%";
+          const price = cost === null ? "Impossible" : cost.toFixed(6);
+          const countName =
+            n === Infinity ? "Continuous control" : n + " pulses";
+
+          const row = makeElement("label", "pulse-row");
+          const index = makeElement("span", "pulse-index");
+          const radio = makeElement("input");
+          radio.type = "radio";
+          radio.name = "pulseCount";
+          radio.value = String(n);
+          radio.checked = n === 4;
+          radio.setAttribute(
+            "aria-label",
+            cost === null
+              ? countName + ", impossible for a quarter-turn"
+              : countName + ", cost " + price + ", radius left " + left,
+          );
+          index.append(
+            radio,
+            n === Infinity
+              ? makeElement("span", "pulse-infinity", "∞")
+              : makeElement("span", "", n),
+          );
+          row.append(
+            index,
+            makeElement("span", "pulse-value", price),
+            makeElement("span", "pulse-value", left),
+          );
+          return row;
+        }
+
+        // Work in SVG coordinates, with y increasing down. The disk is still unit
+        // radius until the final conversion to viewBox coordinates.
+        function vertex(j, n, rho) {
+          const angle = pi + (2 * pi * j) / n;
+          if (n === 3) {
+            // The limiting ideal triangle is shown only as an illustration.
+            return [Math.cos(angle), -Math.sin(angle)];
+          }
+          if (j === 0) return [0, 0];
+
+          // Move the first corner to zero by the disk isometry (z+ρ)/(1+ρz).
+          const x = rho * Math.cos(angle);
+          const y = -rho * Math.sin(angle);
+          const u = 1 + rho * x;
+          const v = rho * y;
+          const denominator = u * u + v * v;
+          return [
+            ((x + rho) * u + y * v) / denominator,
+            (y * u - (x + rho) * v) / denominator,
+          ];
+        }
+
+        function pixel(x) {
+          return (diskRadius * x).toFixed(8);
+        }
+
+        // An orthogonal circle with center c has radius² = |c|² − 1.
+        // Each endpoint p gives 2 c·p = 1 + |p|². Solve for c and draw
+        // the smaller arc. A geodesic through the origin lies on a diameter.
+        function geodesic([x, y], [u, v]) {
+          const end = pixel(u) + " " + pixel(v);
+          const determinant = x * v - y * u;
+          if (Math.abs(determinant) < 1e-14) return " L" + end;
+          const a = (1 + x * x + y * y) / 2;
+          const b = (1 + u * u + v * v) / 2;
+          const cx = (a * v - b * y) / determinant;
+          const cy = (b * x - a * u) / determinant;
+          const radius = pixel(Math.sqrt(cx * cx + cy * cy - 1));
+          const cross = (x - cx) * (v - cy) - (y - cy) * (u - cx);
+          const sweep = cross > 0 ? "1" : "0";
+          return " A" + radius + " " + radius + " 0 0 " + sweep + " " + end;
+        }
+
+        function drawPolygon(n, cost) {
+          // The hyperbolic circumradius R solves sinh(D/n) = sinh(R) sin(π/n).
+          const R =
+            cost === null
+              ? Infinity
+              : Math.asinh(Math.sinh(cost / n) / Math.sin(pi / n));
+          const rho = Math.tanh(R / 2);
+          const points = Array.from({ length: n }, (_, j) => vertex(j, n, rho));
+          const [x, y] = points[0];
+          let path = "M" + pixel(x) + " " + pixel(y);
+          for (let j = 0; j < n; j++) {
+            const p = points[j];
+            const q = points[(j + 1) % n];
+            path += geodesic(p, q);
+            if (n <= 32 && (j !== 0 || n === 3)) {
+              marks.append(
+                svgElement("circle", {
+                  cx: pixel(p[0]),
+                  cy: pixel(p[1]),
+                  r: n > 16 ? 1.8 : n > 8 ? 3 : 4.5,
+                }),
+              );
+            }
+          }
+          disk.append(svgElement("path", { d: path + " Z" }));
+        }
+
+        function drawLoop(n, cost) {
+          disk.replaceChildren();
+          marks.replaceChildren();
+          find("pulseOrigin").style.display = cost === null ? "none" : "";
+          if (n === Infinity) {
+            const r = (diskRadius * Math.sqrt(5)) / 6;
+            disk.append(svgElement("circle", { cx: r, cy: 0, r }));
+          } else {
+            drawPolygon(n, cost);
+          }
+        }
+
+        function selectCount(n) {
+          const cost = costFor(n);
+          const continuous = n === Infinity;
+          const heading = continuous
+            ? "Continuous control"
+            : cost === null
+              ? "Unreachable triangle"
+              : n + " pulses";
+          const description = continuous
+            ? "A circle through the origin encloses hyperbolic area π."
+            : cost === null
+              ? "The dashed triangle has all three vertices on the unreachable boundary."
+              : "A loop with " +
+                n +
+                " geodesic sides starts and ends at the origin and encloses hyperbolic area π.";
+
+          figure.dataset.count = String(n);
+          options.querySelectorAll("input").forEach((radio) => {
+            radio.closest("label").classList.toggle("is-picked", radio.checked);
+          });
+          find("pulseSvgName").textContent = heading + " in the Beltrami disk";
+          find("pulseSvgDesc").textContent = description;
+          find("pulseHeadline").textContent = heading;
+          find("pulseSelected").textContent =
+            cost === null
+              ? "No finite three-pulse solution"
+              : "D = " +
+                cost.toFixed(6) +
+                " · " +
+                (100 * Math.exp(-cost)).toFixed(4) +
+                "% of the radius survives";
+          find("pulseNote").textContent = explanations.get(n);
+          drawLoop(n, cost);
+        }
+
+        options.append(...counts.map(buildRow));
+        options.addEventListener("change", (event) => {
+          selectCount(Number(event.target.value));
+        });
+        selectCount(Number(options.querySelector(":checked").value));
+      })();
+    </script>
+  </body>
+</html>
