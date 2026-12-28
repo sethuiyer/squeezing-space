@@ -1886,6 +1886,24 @@
           margin-inline: 0;
         }
       }
+      .aside-inline {
+        color: var(--muted);
+        font: 14px/1.6 var(--sans);
+        margin: 22px 0;
+      }
+      .literature {
+        margin-block: 0;
+        border-bottom: 0;
+      }
+      .literature .ledger li {
+        padding: 18px 0;
+      }
+      .literature a {
+        overflow-wrap: anywhere;
+      }
+      #logic-sources {
+        margin-top: 54px;
+      }
     </style>
   </head>
   <body id="top">
@@ -1972,6 +1990,7 @@
             <a href="#pulses"><b>08</b>How many squeezes?</a>
             <a href="#computation"><b>09</b>A budget for computation</a>
             <a href="#sources"><b>10</b>Sources and context</a>
+            <a href="#logic-sources"><b>&nbsp;·</b>From squeezing to logic</a>
           </nav>
         </div>
       </div>
@@ -3893,9 +3912,11 @@
             <div class="kicker">10 &nbsp; Reading notes</div>
             <h2>Sources and context</h2>
             <p>
-              Start with Ballantine’s 1967 paper for the closest match. The
-              other works show how similar geometry arises under different
-              physical and mathematical constraints.
+              For the disk, the area law and the sharp inequality, start with
+              <a href="https://msp.org/pjm/1967/23-3/pjm-v23-n3-p02-s.pdf"
+                >Ballantine’s 1967 paper</a
+              >. For the question of how one gate can drive another, jump to
+              <a href="#logic-sources">From squeezing to logic</a> below.
             </p>
           </div>
           <div class="source-list">
@@ -4053,18 +4074,265 @@
                     <a href="https://arxiv.org/pdf/2507.12560#page=8"
                       >Remark 1</a
                     >
-                    for the playdough example.
+                    for the playdough example. See also the authors’
+                    <a href="https://doi.org/10.1109/LCSYS.2026.3715083"
+                      >2026 paper on controlling the state transition matrix</a
+                    >.
                   </p>
                 </div>
               </li>
             </ol>
           </div>
+          <div class="copy" id="logic-sources">
+            <h3>From squeezing to logic</h3>
+            <p>
+              Suppose the red dot could set the pressure on the next sheet. What
+              would change?
+            </p>
+            <p>
+              In the rotation experiment, we choose the whole squeezing schedule
+              in advance. Every input goes through the same linear map. Now
+              imagine that a stored signal controls how quickly two other
+              signals move toward their average. The order of interactions can
+              still be fixed in advance, even though the dynamics have become
+              nonlinear.
+            </p>
+            <p>
+              Can the output of one such interaction control the next without
+              anyone stopping to measure it? Two papers give useful starting
+              points. Fredkin and Toffoli show how a control bit can exchange
+              two signals. Ellis, Klinge and Lathrop show how chemical NAND
+              gates can feed one another. A NAND gate returns zero only when
+              both inputs are one.
+            </p>
+            <p>
+              The narrower question I’m exploring for Part 2 is whether two
+              timed partial exchanges can produce an exact NAND output that can
+              immediately drive the next gate. I haven’t found this particular
+              construction in the papers below. I make no claim of historical
+              priority.
+            </p>
+          </div>
+          <div class="copy">
+            <p class="aside-inline">
+              Dates for preprints refer to the first arXiv submission.
+            </p>
+          </div>
+          <details class="math-note literature">
+            <summary>Controlled exchange and stateful logic (3)</summary>
+            <ol class="ledger">
+              <li>
+                <time>1982</time>
+                <div>
+                  <a href="https://doi.org/10.1007/BF01857727"
+                    >E. Fredkin &amp; T. Toffoli, Conservative logic</a
+                  >
+                  <p>
+                    A control bit can exchange two signals. Auxiliary constants
+                    turn this reversible operation into useful Boolean gates.
+                    The proposed gate explores what happens when the exchange is
+                    only partial.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2002</time>
+                <div>
+                  <a href="https://arxiv.org/abs/quant-ph/0205139"
+                    >G. Cattaneo, A. Leporati &amp; R. Leporini, Fredkin Gates
+                    for Finite-valued Reversible and Conservative Logics</a
+                  >
+                  <p>
+                    Extends conservative logic to finite sets of truth values,
+                    especially three-valued systems.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2010</time>
+                <div>
+                  <a href="https://doi.org/10.1038/nature08940"
+                    >J. Borghetti et al., ‘Memristive’ switches enable
+                    ‘stateful’ logic operations via material implication</a
+                  >
+                  <p>
+                    An experimental example in which a device’s resistance state
+                    participates in computation. The paper uses material
+                    implication as its logical operation.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </details>
+          <details class="math-note literature">
+            <summary>Averaging, relaxation and physical resources (4)</summary>
+            <ol class="ledger">
+              <li>
+                <time>2006</time>
+                <div>
+                  <a href="https://web.stanford.edu/~boyd/papers/pdf/gossip.pdf"
+                    >S. Boyd et al., Randomized Gossip Algorithms</a
+                  >
+                  <p>
+                    Pairwise exchange can bring a network to consensus. A timed
+                    gate can instead use the difference left after a finite
+                    mixing time.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2016</time>
+                <div>
+                  <a href="https://arxiv.org/abs/1607.00394"
+                    >M. Lostaglio, Á. M. Alhambra &amp; C. Perry, Elementary
+                    Thermal Operations</a
+                  >
+                  <p>
+                    Partial thermalisation on two levels gives a useful
+                    comparison with pairwise mixing when equilibrium weights are
+                    equal.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2017</time>
+                <div>
+                  <a href="https://arxiv.org/abs/1708.08494"
+                    >D. H. Wolpert, A. Kolchinsky &amp; J. A. Owen, A space-time
+                    tradeoff for implementing a function with master equation
+                    dynamics</a
+                  >
+                  <p>
+                    Studies hidden states and successive stages for stochastic
+                    dynamics. Their state is a probability distribution, whereas
+                    the workspace here contains signed amplitudes.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2020</time>
+                <div>
+                  <a href="https://arxiv.org/abs/2004.02831"
+                    >J. Maas &amp; A. Mielke, Modeling of chemical reaction
+                    systems with detailed balance using gradient structures</a
+                  >
+                  <p>
+                    Connects mass-action kinetics, detailed balance and gradient
+                    flows. It gives background for interpreting dissipation in a
+                    chemical model.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </details>
+          <details class="math-note literature">
+            <summary>Chemical NAND gates and circuit composition (7)</summary>
+            <ol class="ledger">
+              <li>
+                <time>2018</time>
+                <div>
+                  <a href="https://arxiv.org/abs/1808.06969"
+                    >S. J. Ellis, T. H. Klinge &amp; J. I. Lathrop, Robust
+                    Chemical Circuits</a
+                  >
+                  <p>
+                    Section 3 constructs a chemical NAND gate. Theorem 8
+                    establishes robust combinational circuits. Inputs act
+                    catalytically, so one output can feed several gates. Their
+                    robustness theorem applies to their reaction network.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2018</time>
+                <div>
+                  <a href="https://doi.org/10.1007/s11047-017-9665-7"
+                    >L. Cardelli, M. Kwiatkowska &amp; M. Whitby, Chemical
+                    reaction network designs for asynchronous logic circuits</a
+                  >
+                  <p>
+                    Explores coordination in chemical circuits without a shared
+                    clock. Our example relies on an explicit schedule.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2018</time>
+                <div>
+                  <a href="https://doi.org/10.1098/rsif.2018.0169"
+                    >M. Egbert, J.-S. Gagnon &amp; J. Pérez-Mercader, Dynamic
+                    modulation of external conditions can transform chemistry
+                    into logic gates</a
+                  >
+                  <p>
+                    Shows how a sequence of external conditions can make a
+                    chemical system perform operations including NAND.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2019</time>
+                <div>
+                  <a href="https://arxiv.org/abs/1908.11510"
+                    >M. Egbert, J.-S. Gagnon &amp; J. Pérez-Mercader, From
+                    chemical soup to computing circuit</a
+                  >
+                  <p>
+                    Uses a spatially extended reaction–diffusion model to
+                    connect gates into a simulated full adder.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2024</time>
+                <div>
+                  <a href="https://arxiv.org/abs/2402.08220"
+                    >R. Anderson et al., Computing Threshold Circuits with Void
+                    Reactions in Step Chemical Reaction Networks</a
+                  >
+                  <p>
+                    Studies threshold circuits built from restricted reaction
+                    rules, with reactants supplied in stages.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2025</time>
+                <div>
+                  <a href="https://doi.org/10.1016/j.tcs.2024.114983"
+                    >D. F. Anderson &amp; B. Joshi, Chemical mass-action systems
+                    as analog computers</a
+                  >
+                  <p>
+                    Studies arithmetic modules with specified convergence
+                    speeds. Their outputs are limiting values. The question here
+                    concerns values reached at prescribed finite times.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2025</time>
+                <div>
+                  <a href="https://doi.org/10.4230/LIPIcs.DISC.2025.19"
+                    >K. Calabrese, D. Doty &amp; M. Latifi, Robust Predicate and
+                    Function Computation in Continuous Chemical Reaction
+                    Networks</a
+                  >
+                  <p>
+                    Asks what remains computable when rate constants are
+                    unknown. This matters because our exact mixing fraction
+                    depends on the rate and duration.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </details>
           <div class="end-credit">
             <p>
               Written by Sethu Iyer. My thanks to the readers who pointed me
-              toward Ballantine. The examples use ideal linear contractions. All
-              displayed values are calculated from the equations and rounded for
-              reading.
+              toward Ballantine. The rotation experiments use ideal linear
+              contractions. All displayed values are calculated from the
+              equations and rounded for reading.
             </p>
           </div>
         </section>
