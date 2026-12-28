@@ -23,7 +23,7 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23f9f7f0'/%3E%3Cg fill='none' stroke='%23006c65' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='16' ry='7' transform='rotate(-40 20 20)'/%3E%3Ccircle cx='20' cy='20' r='16'/%3E%3C/g%3E%3Ccircle cx='20' cy='5' r='4' fill='%23e34932'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ffffff'/%3E%3Cg fill='none' stroke='%232457e8' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='16' ry='7' transform='rotate(-40 20 20)'/%3E%3Ccircle cx='20' cy='20' r='16'/%3E%3C/g%3E%3Ccircle cx='20' cy='5' r='4' fill='%23f03649'/%3E%3C/svg%3E"
     />
     <script>
       try {
@@ -42,37 +42,38 @@
       /* Paper, ink and type */
       :root {
         color-scheme: light;
-        --paper: #f9f7f0;
-        --ink: #142d32;
-        --muted: #53666a;
-        --teal: #006c65;
-        --pale: #e0f0e9;
-        --red: #c7422d;
-        --hot: #f35337;
-        --gold: #98631a;
-        --card: #fffef9;
-        --rule: #cbd5cf;
-        --axis: #829893;
-        --soft: #edf0ea;
+        --paper: #ffffff;
+        --ink: #151a24;
+        --muted: #515c70;
+        --blue: #2457e8;
+        --pale: #eef4ff;
+        --red: #cd3044;
+        --hot: #f03649;
+        --gold: #996010;
+        --card: #ffffff;
+        --rule: #dce2eb;
+        --axis: #8797b0;
+        --soft: #f5f7fb;
         --serif: Georgia, "Times New Roman", serif;
-        --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+        --sans:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
         --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
         --gutter: clamp(20px, 5.2vw, 94px);
       }
       :root[data-theme="dark"] {
         color-scheme: dark;
-        --paper: #0d2026;
-        --ink: #f4f1df;
-        --muted: #afc3c0;
-        --teal: #79dfc5;
-        --pale: #183f3f;
-        --red: #ff8b75;
-        --hot: #ff7357;
-        --gold: #e8bd76;
-        --card: #122a30;
-        --rule: #36545a;
-        --axis: #6b9395;
-        --soft: #1b3539;
+        --paper: #10141e;
+        --ink: #f3f6fc;
+        --muted: #b2bfd4;
+        --blue: #8dafff;
+        --pale: #1b2b4d;
+        --red: #ff8394;
+        --hot: #ff5066;
+        --gold: #f1bf69;
+        --card: #151c2b;
+        --rule: #344259;
+        --axis: #7386ab;
+        --soft: #1c2638;
       }
       * {
         box-sizing: border-box;
@@ -92,7 +93,7 @@
         background: var(--pale);
       }
       a {
-        color: var(--teal);
+        color: var(--blue);
         text-underline-offset: 0.19em;
       }
       a:hover {
@@ -103,7 +104,7 @@
       input {
         font: inherit;
         color: inherit;
-        accent-color: var(--teal);
+        accent-color: var(--blue);
       }
       button,
       select {
@@ -221,7 +222,7 @@
       }
       .menu button:hover,
       .menu a:hover {
-        color: var(--teal);
+        color: var(--blue);
       }
       .menu .divider {
         height: 20px;
@@ -262,14 +263,14 @@
       }
       #contents b {
         padding-right: 14px;
-        color: var(--teal);
+        color: var(--blue);
         font: 13px var(--mono);
       }
       #readBar {
         position: absolute;
         top: 100%;
         height: 2px;
-        background: var(--teal);
+        background: var(--blue);
         width: 100%;
         left: 0;
         transform-origin: left;
@@ -290,7 +291,7 @@
         font: 600 12px/1.45 var(--mono);
         letter-spacing: 0.115em;
         text-transform: uppercase;
-        color: var(--teal);
+        color: var(--blue);
       }
       .eyebrow,
       .kicker {
@@ -313,7 +314,7 @@
         display: block;
       }
       .cover h1 i {
-        color: var(--teal);
+        color: var(--blue);
         font-weight: normal;
       }
       .standfirst {
@@ -346,7 +347,7 @@
       .filled,
       .toggle-group [aria-pressed="true"] {
         color: var(--card);
-        background-color: var(--teal);
+        background-color: var(--blue);
       }
       .hero-cta .filled {
         min-height: 54px;
@@ -363,7 +364,7 @@
         font-size: 15px;
       }
       .plain:hover {
-        color: var(--teal);
+        color: var(--blue);
       }
       #frontArt {
         width: 100%;
@@ -399,7 +400,7 @@
       }
       #coverFig figcaption b {
         font: 600 12px var(--mono);
-        color: var(--teal);
+        color: var(--blue);
       }
       /* Reading column */
       .start-rule {
@@ -470,7 +471,7 @@
         margin-block: 0.6em;
       }
       .copy li::marker {
-        color: var(--teal);
+        color: var(--blue);
       }
       .copy .aside {
         font: 15px/1.65 var(--sans);
@@ -479,7 +480,7 @@
       }
       .eq {
         text-align: center;
-        color: var(--teal);
+        color: var(--blue);
         line-height: 1.45;
         font-size: clamp(21px, 2.3vw, 32px);
         padding: 14px 0;
@@ -511,7 +512,7 @@
         padding-left: 24px;
         margin-block: 38px;
         font: italic clamp(26px, 2.4vw, 36px)/1.28 var(--serif);
-        color: var(--teal);
+        color: var(--blue);
         text-wrap: balance;
       }
       .math-note,
@@ -528,7 +529,7 @@
         justify-content: space-between;
         align-items: center;
         font: 600 16px/1.5 var(--sans);
-        color: var(--teal);
+        color: var(--blue);
         cursor: pointer;
       }
       summary::-webkit-details-marker {
@@ -616,7 +617,7 @@
       }
       .toggle-group button:not([aria-pressed="true"]):hover,
       .action:hover {
-        color: var(--teal);
+        color: var(--blue);
         background: var(--pale);
       }
       .twin {
@@ -638,7 +639,7 @@
         margin: 0 auto;
       }
       .twin .display {
-        color: var(--teal);
+        color: var(--blue);
         font: 600 14px/1.5 var(--mono);
       }
       #loopOut {
@@ -677,7 +678,7 @@
       }
       .slider-line output,
       .tune output {
-        color: var(--teal);
+        color: var(--blue);
         font: 600 15px var(--mono);
       }
       #metricLab .ruler-wrap {
@@ -700,7 +701,7 @@
       }
       .tune .bigread {
         font: 400 39px/1.2 var(--serif);
-        color: var(--teal);
+        color: var(--blue);
         margin: 4px 0;
         font-variant-numeric: tabular-nums;
       }
@@ -784,7 +785,7 @@
       }
       .ledger time {
         font: 600 16px var(--mono);
-        color: var(--teal);
+        color: var(--blue);
       }
       .ledger a {
         color: var(--ink);
@@ -1014,9 +1015,9 @@
           --card: white;
           --soft: #f3f3f3;
           --muted: #343434;
-          --teal: #006c65;
+          --blue: #2457e8;
           --red: #b43720;
-          --pale: #e0f0e9;
+          --pale: #eef4ff;
         }
         header {
           position: static;
@@ -1095,10 +1096,10 @@
       }
       #coach {
         min-height: 4.6em;
-        color: var(--teal);
+        color: var(--blue);
       }
       .show-proof {
-        color: var(--teal);
+        color: var(--blue);
         text-decoration: underline;
         text-underline-offset: 3px;
         min-height: 44px;
@@ -1182,7 +1183,7 @@
 
       #ellipseLab #elReset:hover {
         background: var(--pale);
-        border-color: var(--teal);
+        border-color: var(--blue);
       }
 
       #ellipseLab .el-instruction {
@@ -1240,7 +1241,7 @@
 
       #ellipseLab .el-readout {
         font-family: var(--mono);
-        color: var(--teal);
+        color: var(--blue);
         font-size: clamp(0.8rem, 2.5vw, 1.1rem);
         line-height: 1.45;
         min-height: 1.45em;
@@ -1278,7 +1279,7 @@
       #ellipseLab .el-value {
         font-family: var(--mono);
         font-size: 0.92rem;
-        color: var(--teal);
+        color: var(--blue);
       }
 
       #ellipseLab input[type="range"] {
@@ -1290,7 +1291,7 @@
         width: 100%;
         min-height: 44px;
         cursor: pointer;
-        accent-color: var(--teal);
+        accent-color: var(--blue);
       }
 
       #ellipseLab .el-key {
@@ -1396,9 +1397,9 @@
       }
 
       #pulseLab #pulsePath {
-        fill: var(--teal);
+        fill: var(--blue);
         fill-opacity: 0.13;
-        stroke: var(--teal);
+        stroke: var(--blue);
         stroke-linejoin: round;
         stroke-width: 3;
       }
@@ -1412,7 +1413,7 @@
 
       #pulseLab #pulseVertices {
         fill: var(--card);
-        stroke: var(--teal);
+        stroke: var(--blue);
         stroke-width: 2;
       }
 
@@ -1510,9 +1511,9 @@
 
       #pulseLab .pulse-row.is-picked {
         background: var(--pale);
-        color: var(--teal);
+        color: var(--blue);
         font-weight: 600;
-        box-shadow: inset 0 0 0 1px var(--teal);
+        box-shadow: inset 0 0 0 1px var(--blue);
       }
 
       #pulseLab .pulse-row:has(:focus-visible) {
@@ -1545,7 +1546,7 @@
         width: 16px;
         height: 16px;
         margin: 0;
-        accent-color: var(--teal);
+        accent-color: var(--blue);
         cursor: pointer;
       }
 
@@ -1599,7 +1600,7 @@
 
         #pulseLab .pulse-row.is-picked {
           color: var(--card);
-          background: var(--teal);
+          background: var(--blue);
         }
 
         #pulseLab .pulse-key {
@@ -1621,6 +1622,270 @@
           text-decoration: underline;
         }
       }
+      /* Journal typography and wide figures */
+      .frame {
+        max-width: 1180px;
+      }
+      header .frame {
+        height: 62px;
+      }
+      .identity {
+        font: 650 19px var(--sans);
+        letter-spacing: -0.035em;
+      }
+      .identity svg {
+        width: 33px;
+        height: 33px;
+      }
+      .menu button,
+      .menu > a {
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .cover {
+        padding-block: clamp(28px, 3vw, 52px);
+        grid-template-columns: 52% 46.5%;
+      }
+      .eyebrow,
+      .kicker,
+      .labtitle,
+      .check b {
+        font: 650 12px/1.5 var(--sans);
+        letter-spacing: 0.09em;
+      }
+      .eyebrow::before {
+        background: var(--blue);
+        width: 25px;
+      }
+      .cover h1 {
+        font: 700 min(4.52vw, 59px)/1.075 var(--sans);
+        letter-spacing: -0.055em;
+        margin: 22px 0;
+      }
+      .cover h1 i {
+        font-style: normal;
+        font-weight: inherit;
+      }
+      .standfirst {
+        font: 400 clamp(18px, 1.55vw, 21px)/1.5 var(--sans);
+        max-width: 28em;
+        padding: 0;
+      }
+      .hero-cta .filled {
+        min-height: 48px;
+        padding: 12px 21px;
+        font-size: 15px;
+      }
+      .filled,
+      .toggle-group button,
+      .plain,
+      .action,
+      .tool-select,
+      .toggle-group,
+      #ellipseLab button,
+      .eq.major,
+      .status,
+      #pulseLab .pulse-row {
+        border-radius: 5px;
+      }
+      #coverFig figcaption {
+        font-size: 13px;
+      }
+      .front-controls {
+        padding-inline: 11%;
+      }
+      .start-rule {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        padding: 24px 4%;
+        border-bottom: 1px solid var(--rule);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .start-rule span {
+        display: block;
+        color: var(--muted);
+        font: 600 11px/1.5 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        margin-bottom: 4px;
+      }
+      .start-rule a {
+        text-decoration: none;
+      }
+      .start-rule a:hover {
+        text-decoration: underline;
+      }
+      .copy,
+      .check p {
+        font: 400 clamp(17px, 1.38vw, 19px)/1.7 var(--sans);
+        letter-spacing: -0.008em;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .source-list,
+      .end-credit {
+        max-width: 680px;
+      }
+      .chapter {
+        margin-block: 76px;
+      }
+      h2,
+      h3 {
+        font-family: var(--sans);
+        font-weight: 650;
+      }
+      h2 {
+        font-size: clamp(31px, 3vw, 42px);
+        letter-spacing: -0.045em;
+        margin-bottom: 22px;
+      }
+      h3 {
+        font-size: clamp(23px, 2vw, 28px);
+      }
+      .pull {
+        font: 500 clamp(22px, 2vw, 27px)/1.42 var(--sans);
+        letter-spacing: -0.025em;
+        border-color: var(--blue);
+        color: var(--ink);
+      }
+      .eq {
+        color: var(--ink);
+        font-size: clamp(21px, 2.2vw, 29px);
+      }
+      .eq.major {
+        color: var(--blue);
+        background: var(--pale);
+        padding-block: 20px;
+      }
+      .lab {
+        border: 0;
+        border-block: 1px solid var(--rule);
+        border-radius: 0;
+        padding-inline: clamp(4px, 2vw, 28px);
+        background: var(--paper);
+      }
+      .lab figcaption {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .status output,
+      .tune .bigread,
+      #designAngle,
+      #pulseLab .pulse-readout span:first-child {
+        font-family: var(--sans);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+      }
+      .check b {
+        color: var(--blue);
+      }
+      .kicker::after {
+        display: none;
+      }
+      @media (min-width: 1180px) {
+        .chapter {
+          position: relative;
+        }
+        .kicker {
+          position: absolute;
+          right: calc(50% + 382px);
+          top: 5px;
+          width: clamp(125px, calc(49vw - 410px), 180px);
+          display: block;
+          border-top: 2px solid var(--blue);
+          padding-top: 11px;
+          line-height: 1.6;
+          font-size: 11px;
+        }
+        .copy:has(> .aside) {
+          position: relative;
+        }
+        .copy .aside {
+          position: absolute;
+          left: calc(100% + 40px);
+          width: min(190px, calc(49vw - 410px));
+          margin: 0;
+          border-top: 1px solid var(--rule);
+          padding-top: 12px;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 900px) {
+        .start-rule {
+          padding-inline: 0;
+          font-size: 14px;
+        }
+        .hero-cta .filled {
+          font-size: 14px;
+          padding-inline: 15px;
+        }
+      }
+      @media (max-width: 760px) {
+        .cover {
+          padding-block: 32px;
+          gap: 22px;
+        }
+        .cover h1 {
+          font-size: min(9.2vw, 55px);
+          margin: 16px 0;
+        }
+        .cover h1 span {
+          display: block;
+        }
+        .start-rule {
+          display: grid;
+          grid-template-columns: 1fr 1.45fr;
+          gap: 16px 10px;
+          font-size: 14px;
+        }
+        .start-rule > div:nth-child(3) {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        .chapter {
+          margin-block: 55px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle,
+        .check b {
+          font-size: 11px;
+        }
+        .lab {
+          margin-inline: 0;
+          padding: 23px 0;
+        }
+        .standfirst {
+          font-size: 17px;
+        }
+        .hero-cta {
+          margin-top: 19px;
+        }
+      }
+      @media (max-width: 400px) {
+        .start-rule {
+          grid-template-columns: 27% 1fr;
+          font-size: 13px;
+        }
+        .eyebrow {
+          font-size: 10px;
+        }
+        .hero-cta .filled {
+          padding-inline: 12px;
+          font-size: 13px;
+        }
+        .cover h1 {
+          font-size: 9vw;
+        }
+      }
+      @media (max-width: 520px) {
+        #loopLab .twin {
+          margin-inline: 0;
+        }
+      }
     </style>
   </head>
   <body id="top">
@@ -1638,7 +1903,7 @@
             viewBox="-21 -21 42 42"
             aria-hidden="true"
           >
-            <g fill="none" stroke="var(--teal)" stroke-width="1.45">
+            <g fill="none" stroke="var(--blue)" stroke-width="1.45">
               <circle r="17" />
               <ellipse rx="17" ry="7" transform="rotate(-45)" />
               <ellipse rx="17" ry="11.5" transform="rotate(-22.5)" />
@@ -1716,7 +1981,7 @@
       <div class="cover frame">
         <div>
           <div class="eyebrow">
-            An interactive essay &nbsp;/&nbsp; Part&nbsp;01
+            Interactive mathematics &nbsp; / &nbsp; Part 01
           </div>
           <h1>
             <span>How to Manufacture</span>
@@ -1793,8 +2058,8 @@
                 <rect width="600" height="512" fill="url(#feather)" />
               </mask>
               <linearGradient id="sea" x1="0" x2="1" y1="0" y2="1">
-                <stop stop-color="var(--teal)" stop-opacity=".05" />
-                <stop offset="1" stop-color="var(--teal)" stop-opacity=".21" />
+                <stop stop-color="var(--blue)" stop-opacity=".05" />
+                <stop offset="1" stop-color="var(--blue)" stop-opacity=".21" />
               </linearGradient>
               <marker
                 id="redArrow"
@@ -1825,14 +2090,14 @@
                 <circle
                   r="204"
                   fill="url(#sea)"
-                  stroke="var(--teal)"
+                  stroke="var(--blue)"
                   stroke-width="2.5"
                   vector-effect="non-scaling-stroke"
                 />
                 <path
                   id="weave"
                   fill="none"
-                  stroke="var(--teal)"
+                  stroke="var(--blue)"
                   stroke-width="1"
                   opacity=".45"
                   vector-effect="non-scaling-stroke"
@@ -1914,7 +2179,18 @@
           </figcaption>
         </figure>
       </div>
-      <div class="frame start-rule"></div>
+      <div class="frame start-rule">
+        <div><span>Author</span>Sethu Iyer</div>
+        <div><span>Subject</span>Complex analysis &amp; geometry</div>
+        <div>
+          <span>Explore</span><a href="#loopLab">Loop explorer</a> ·
+          <a href="#priceLab">Phase budget</a>
+        </div>
+        <div>
+          <span>Source</span
+          ><a href="https://github.com/sethuiyer/squeezing-space">GitHub</a>
+        </div>
+      </div>
       <noscript
         ><p class="copy">
           Enable JavaScript for the live figures. The essay and proofs are
@@ -2087,7 +2363,7 @@
               </button>
             </div>
             <p class="el-instruction" id="elGuide">
-              Drag the teal point. Move farther from the centre to stretch the
+              Drag the blue point. Move farther from the centre to stretch the
               ellipse. Circle the centre once and watch the long axis turn
               halfway.
             </p>
@@ -2104,17 +2380,17 @@
                     The complex number μ in the unit disk
                   </title>
                   <desc id="elDiskDesc">
-                    Move the teal point using the two distortion sliders below.
+                    Move the blue point using the two distortion sliders below.
                   </desc>
                   <circle
                     r="106"
                     fill="var(--pale)"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     stroke-width="1.3"
                   />
                   <g
                     fill="none"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     opacity=".32"
                     stroke-width=".85"
                   >
@@ -2145,16 +2421,16 @@
                   </g>
                   <path
                     id="elRay"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     stroke-width="2.4"
                     fill="none"
                   />
                   <circle r="3.2" fill="var(--ink)" />
                   <g id="elPoint">
-                    <circle r="13" fill="var(--teal)" opacity=".16" />
+                    <circle r="13" fill="var(--blue)" opacity=".16" />
                     <circle
                       r="7.5"
-                      fill="var(--teal)"
+                      fill="var(--blue)"
                       stroke="var(--card)"
                       stroke-width="2"
                     />
@@ -2191,7 +2467,7 @@
                     stroke-width="1.1"
                     stroke-dasharray="3 4"
                   />
-                  <g id="elMesh" fill="none" stroke="var(--teal)">
+                  <g id="elMesh" fill="none" stroke="var(--blue)">
                     <circle
                       r="40"
                       fill="var(--pale)"
@@ -2546,19 +2822,19 @@
                 <circle
                   r="142"
                   fill="var(--pale)"
-                  stroke="var(--teal)"
+                  stroke="var(--blue)"
                   stroke-width="1.6"
                 />
                 <g
                   id="distanceRings"
-                  stroke="var(--teal)"
+                  stroke="var(--blue)"
                   stroke-width="1"
                   opacity=".52"
                   fill="none"
                 ></g>
                 <path
                   d="M-142 0H142M0 -142V142"
-                  stroke="var(--teal)"
+                  stroke="var(--blue)"
                   opacity=".42"
                 />
                 <circle r="3" fill="var(--ink)" />
@@ -2688,7 +2964,7 @@
                   <circle
                     r="136"
                     fill="var(--soft)"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     stroke-width="1.4"
                   />
                   <g
@@ -2705,15 +2981,15 @@
                   <path
                     id="loopGuide"
                     fill="none"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     stroke-dasharray="4 5"
                     stroke-width="2.3"
                   />
-                  <path id="loopFill" fill="var(--teal)" fill-opacity=".23" />
+                  <path id="loopFill" fill="var(--blue)" fill-opacity=".23" />
                   <path
                     id="loopSoFar"
                     fill="none"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     stroke-width="3.4"
                     stroke-linecap="round"
                   />
@@ -2728,7 +3004,7 @@
                   <circle
                     id="loopMu"
                     r="7.5"
-                    fill="var(--teal)"
+                    fill="var(--blue)"
                     stroke="var(--card)"
                     stroke-width="2"
                   />
@@ -2761,13 +3037,13 @@
                       r="132"
                       fill="var(--pale)"
                       stroke-width="2.2"
-                      stroke="var(--teal)"
+                      stroke="var(--blue)"
                       vector-effect="non-scaling-stroke"
                     />
                     <path
                       id="loopGrid"
                       fill="none"
-                      stroke="var(--teal)"
+                      stroke="var(--blue)"
                       opacity=".58"
                       stroke-width=".9"
                       vector-effect="non-scaling-stroke"
@@ -3042,11 +3318,11 @@
                   font-family="var(--sans)"
                   fill="var(--muted)"
                 ></g>
-                <path id="feasible" fill="var(--teal)" opacity=".12" />
+                <path id="feasible" fill="var(--blue)" opacity=".12" />
                 <path
                   id="best"
                   fill="none"
-                  stroke="var(--teal)"
+                  stroke="var(--blue)"
                   stroke-width="3"
                 />
                 <path
@@ -3080,7 +3356,7 @@
                   y="208"
                   text-anchor="middle"
                   font-family="var(--serif)"
-                  fill="var(--teal)"
+                  fill="var(--blue)"
                   font-style="italic"
                   font-size="20"
                 >
@@ -3432,7 +3708,7 @@
                   </title>
                   <circle
                     r="151"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     stroke-width="1.5"
                     fill="var(--soft)"
                   />
@@ -3449,10 +3725,10 @@
                       d="M-151 0H151M0 -151V151M-106.8 -106.8L106.8 106.8M-106.8 106.8L106.8 -106.8"
                     />
                   </g>
-                  <path id="designArea" fill="var(--teal)" opacity=".19" />
+                  <path id="designArea" fill="var(--blue)" opacity=".19" />
                   <path
                     id="designEdges"
-                    stroke="var(--teal)"
+                    stroke="var(--blue)"
                     stroke-linejoin="round"
                     stroke-width="2.7"
                     fill="none"
@@ -3499,7 +3775,7 @@
                     <circle
                       r="52"
                       fill="var(--pale)"
-                      stroke="var(--teal)"
+                      stroke="var(--blue)"
                       stroke-width="1.6"
                     />
                     <path
@@ -4011,19 +4287,19 @@
         path("dotHistory", curve(heroPoint, 240));
         path("dotDirection", curve(heroPoint, 8, 0.735, 0.71));
         const contours = [];
-        for (let j = 1; j < 30; j++) {
-          const u = j / 30;
+        for (let j = 1; j < 25; j++) {
+          const u = j / 25;
           const ring = document.createElementNS(
             "http://www.w3.org/2000/svg",
             "circle",
           );
           attr(ring, "r", R);
           attr(ring, "transform", svgMatrix(sheetMatrix(circularState(u))));
-          attr(ring, "fill", "var(--teal)");
-          attr(ring, "fill-opacity", 0.014);
-          attr(ring, "stroke", "var(--teal)");
+          attr(ring, "fill", "var(--blue)");
+          attr(ring, "fill-opacity", 0.006);
+          attr(ring, "stroke", "var(--blue)");
           attr(ring, "stroke-width", 1.05);
-          attr(ring, "stroke-opacity", 0.56);
+          attr(ring, "stroke-opacity", 0.52);
           attr(ring, "vector-effect", "non-scaling-stroke");
           byId("imprints").append(ring);
           contours.push({ u, ring });
