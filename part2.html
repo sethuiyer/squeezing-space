@@ -1,0 +1,5000 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>How to Build a Logic Gate by Mixing Numbers · Sethu Iyer</title>
+    <meta name="author" content="Sethu Iyer" />
+    <meta
+      name="description"
+      content="Two mixing pulses make a NAND gate. Follow a signal through an entire circuit, with just one final readout. An interactive essay by Sethu Iyer."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="How to Build a Logic Gate by Mixing Numbers"
+    />
+    <meta
+      property="og:description"
+      content="Two mixing pulses make a NAND gate. Follow a signal through an entire circuit, with just one final readout. An interactive essay by Sethu Iyer."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ffffff'/%3E%3Cg fill='none' stroke='%232457e8' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='16' ry='7' transform='rotate(-40 20 20)'/%3E%3Ccircle cx='20' cy='20' r='16'/%3E%3C/g%3E%3Ccircle cx='20' cy='5' r='4' fill='%23f03649'/%3E%3C/svg%3E"
+    />
+    <script>
+      try {
+        const choice = localStorage.getItem("squeeze-theme");
+        if (
+          choice === "dark" ||
+          (!choice && matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {
+        // Private windows may disallow persistent preferences.
+      }
+    </script>
+    <style>
+      /* Paper, ink and type */
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --ink: #151a24;
+        --muted: #515c70;
+        --blue: #2457e8;
+        --pale: #eef4ff;
+        --red: #cd3044;
+        --hot: #f03649;
+        --gold: #996010;
+        --card: #ffffff;
+        --rule: #dce2eb;
+        --axis: #8797b0;
+        --soft: #f5f7fb;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        --gutter: clamp(20px, 5.2vw, 94px);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #10141e;
+        --ink: #f3f6fc;
+        --muted: #b2bfd4;
+        --blue: #8dafff;
+        --pale: #1b2b4d;
+        --red: #ff8394;
+        --hot: #ff5066;
+        --gold: #f1bf69;
+        --card: #151c2b;
+        --rule: #344259;
+        --axis: #7386ab;
+        --soft: #1c2638;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 90px;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font: 17px/1.55 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        color: var(--ink);
+        background: var(--pale);
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 0.19em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--blue);
+      }
+      button,
+      select {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button,
+      input,
+      select,
+      summary {
+        touch-action: manipulation;
+      }
+      input[type="range"] {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        cursor: pointer;
+        height: 36px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 4px;
+        border-radius: 5px;
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      svg text {
+        user-select: none;
+      }
+      figure,
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote {
+        margin: 0;
+      }
+      output,
+      .tabnums {
+        font-variant-numeric: tabular-nums;
+      }
+      .skip {
+        position: fixed;
+        z-index: 15;
+        top: 6px;
+        left: 10px;
+        transform: translateY(-160%);
+        background: var(--card);
+        padding: 12px 20px;
+      }
+      .skip:focus {
+        transform: none;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .frame {
+        width: min(1300px, 100% - 2 * var(--gutter));
+        margin-inline: auto;
+      }
+      /* The reading bar */
+      header {
+        position: sticky;
+        top: 0;
+        background: var(--paper);
+        z-index: 10;
+        border-bottom: 1px solid var(--rule);
+      }
+      header .frame,
+      .identity,
+      .menu,
+      .menu button {
+        display: flex;
+        align-items: center;
+      }
+      header .frame {
+        justify-content: space-between;
+        height: 72px;
+      }
+      .identity {
+        gap: 11px;
+        color: var(--ink);
+        text-decoration: none;
+        font: 600 23px/1 var(--serif);
+        letter-spacing: -0.04em;
+      }
+      .menu {
+        position: relative;
+        gap: 22px;
+      }
+      .menu button,
+      .menu > a {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        justify-content: center;
+        font: 550 14px/1.3 var(--sans);
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .menu button:hover,
+      .menu a:hover {
+        color: var(--blue);
+      }
+      .menu .divider {
+        height: 20px;
+        width: 1px;
+        background: var(--rule);
+      }
+      #theme {
+        width: 44px;
+        margin-inline: -12px 0;
+      }
+      [data-theme="dark"] #moon,
+      :root:not([data-theme="dark"]) #sun {
+        display: none;
+      }
+      #contents {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        padding: 10px;
+        width: min(340px, 89vw);
+        max-height: 75svh;
+        overflow: auto;
+        box-shadow: 0 12px 44px #0b312021;
+      }
+      #contents a {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 15px;
+        padding: 12px;
+        border-radius: 9px;
+      }
+      #contents a:hover {
+        background: var(--pale);
+      }
+      #contents b {
+        padding-right: 14px;
+        color: var(--blue);
+        font: 13px var(--mono);
+      }
+      #readBar {
+        position: absolute;
+        top: 100%;
+        height: 2px;
+        background: var(--blue);
+        width: 100%;
+        left: 0;
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      /* Frontispiece */
+      .cover {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 1.5%;
+        padding-block: clamp(48px, 5.1vw, 90px);
+      }
+      .eyebrow,
+      .labtitle,
+      .kicker,
+      .smallprint {
+        font: 600 12px/1.45 var(--mono);
+        letter-spacing: 0.115em;
+        text-transform: uppercase;
+        color: var(--blue);
+      }
+      .eyebrow,
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 35px;
+        height: 2px;
+        background: var(--red);
+      }
+      .cover h1 {
+        font: 400 clamp(44px, 5.05vw, 74px)/1.025 var(--serif);
+        letter-spacing: -0.053em;
+        margin-block: 25px;
+      }
+      .cover h1 span {
+        display: block;
+      }
+      .cover h1 i {
+        color: var(--blue);
+        font-weight: normal;
+      }
+      .standfirst {
+        max-width: 32em;
+        padding-right: 7%;
+        font: 400 clamp(18px, 1.55vw, 23px)/1.5 var(--serif);
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+      .hero-cta {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        margin-top: 34px;
+      }
+      .filled,
+      .plain,
+      .toggle-group button,
+      .action,
+      .tool-select {
+        padding: 10px 16px;
+        min-height: 44px;
+        font: 580 14px/1.35 var(--sans);
+        border-radius: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+      }
+      .filled,
+      .toggle-group [aria-pressed="true"] {
+        color: var(--card);
+        background-color: var(--blue);
+      }
+      .hero-cta .filled {
+        min-height: 54px;
+        padding: 14px 24px;
+        font-size: 16px;
+      }
+      .filled:hover {
+        filter: brightness(1.1);
+      }
+      .plain {
+        text-decoration: none;
+        color: var(--ink);
+        padding: 0;
+        font-size: 15px;
+      }
+      .plain:hover {
+        color: var(--blue);
+      }
+      #frontArt {
+        width: 100%;
+      }
+      .front-controls {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding-inline: 8%;
+        margin-top: 5px;
+      }
+      .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 100%;
+      }
+      .icon-btn:hover {
+        background: var(--pale);
+      }
+      #introPct {
+        font: 13px var(--mono);
+        min-width: 4ch;
+        text-align: right;
+      }
+      #coverFig figcaption {
+        text-align: center;
+        margin: 5px auto 0;
+        font-size: 13px;
+        color: var(--muted);
+        letter-spacing: 0.008em;
+      }
+      #coverFig figcaption b {
+        font: 600 12px var(--mono);
+        color: var(--blue);
+      }
+      /* Reading column */
+      .start-rule {
+        border-top: 1px solid var(--rule);
+      }
+      article {
+        width: min(960px, 100% - var(--gutter) * 2);
+        margin-inline: auto;
+      }
+      .chapter {
+        margin: clamp(65px, 7vw, 112px) auto;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .pull,
+      .source-list,
+      .end-credit {
+        max-width: 704px;
+        margin-inline: auto;
+      }
+      .copy {
+        font: 400 clamp(19px, 1.58vw, 22px)/1.66 var(--serif);
+        text-wrap: pretty;
+      }
+      .kicker {
+        margin-bottom: 18px;
+      }
+      .kicker::after {
+        content: "";
+        background: var(--rule);
+        height: 1px;
+        width: 54px;
+      }
+      h2,
+      h3 {
+        font-family: var(--serif);
+        text-wrap: balance;
+        font-weight: 400;
+      }
+      h2 {
+        font-size: clamp(37px, 3.55vw, 56px);
+        letter-spacing: -0.04em;
+        line-height: 1.09;
+        margin: 0 0 28px;
+      }
+      h3 {
+        font-size: clamp(27px, 2.3vw, 34px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        margin-block: 38px 16px;
+      }
+      .copy p + p,
+      .copy ul + p {
+        margin-top: 1.03em;
+      }
+      .copy strong {
+        font-weight: 600;
+      }
+      .copy .footlink {
+        font: 12px var(--mono);
+        vertical-align: super;
+      }
+      .copy ul {
+        padding-left: 1.15em;
+      }
+      .copy li {
+        margin-block: 0.6em;
+      }
+      .copy li::marker {
+        color: var(--blue);
+      }
+      .copy .aside {
+        font: 15px/1.65 var(--sans);
+        color: var(--muted);
+        margin-top: 1.6em;
+      }
+      .eq {
+        text-align: center;
+        color: var(--blue);
+        line-height: 1.45;
+        font-size: clamp(21px, 2.3vw, 32px);
+        padding: 14px 0;
+        margin: 14px auto;
+        font-family: var(--serif);
+        text-wrap: balance;
+      }
+      .eq sub,
+      .eq sup {
+        font-size: 0.63em;
+      }
+      .eq .term {
+        white-space: nowrap;
+      }
+      .eq.major {
+        background: var(--pale);
+        padding: 26px 12px;
+        margin-block: 32px;
+        border-radius: 10px;
+      }
+      .eq math {
+        margin-inline: auto;
+      }
+      .bar {
+        text-decoration: overline;
+      }
+      .pull {
+        border-left: 3px solid var(--red);
+        padding-left: 24px;
+        margin-block: 38px;
+        font: italic clamp(26px, 2.4vw, 36px)/1.28 var(--serif);
+        color: var(--blue);
+        text-wrap: balance;
+      }
+      .math-note,
+      .check {
+        border-block: 1px solid var(--rule);
+        margin-block: 32px;
+      }
+      .math-note summary,
+      .check summary {
+        list-style: none;
+        padding-block: 20px;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        font: 600 16px/1.5 var(--sans);
+        color: var(--blue);
+        cursor: pointer;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      details > summary::after {
+        content: "+";
+        font: 22px var(--mono);
+        align-self: center;
+      }
+      details[open] > summary::after {
+        content: "−";
+      }
+      details .copy {
+        font-size: 18px;
+        padding-bottom: 28px;
+      }
+      details .eq {
+        font-size: clamp(19px, 1.8vw, 25px);
+      }
+      .check {
+        padding: 23px 0 0;
+      }
+      .check p {
+        font: 20px/1.5 var(--serif);
+        margin-top: 8px;
+      }
+      .check details p {
+        color: var(--muted);
+        padding-bottom: 22px;
+        margin: 0;
+      }
+      .check b {
+        font: 600 12px/1.4 var(--mono);
+        color: var(--red);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Shared apparatus */
+      .lab {
+        margin: clamp(32px, 4vw, 55px) auto;
+        max-width: 960px;
+        padding: clamp(16px, 3vw, 36px);
+        border: 1px solid var(--rule);
+        border-radius: 20px;
+        background: var(--card);
+        font: 15px/1.55 var(--sans);
+      }
+      .labtitle {
+        letter-spacing: 0.085em;
+      }
+      .lab figcaption {
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        padding-top: 18px;
+        margin-top: 22px;
+        font: 15px/1.6 var(--sans);
+      }
+      .hint {
+        font-size: 15px;
+        margin: 14px 0;
+        max-width: 44em;
+        text-wrap: pretty;
+      }
+      .lineup {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .action,
+      .tool-select {
+        border: 1px solid var(--rule);
+        background: var(--card);
+      }
+      .toggle-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        border-radius: 24px;
+        padding: 3px;
+        background: var(--soft);
+      }
+      .toggle-group button:not([aria-pressed="true"]):hover,
+      .action:hover {
+        color: var(--blue);
+        background: var(--pale);
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .ledger {
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+      }
+      .ledger li {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        display: grid;
+        align-items: baseline;
+        grid-template-columns: 80px 1fr;
+        gap: 18px;
+        font: 15px/1.6 var(--sans);
+        color: var(--muted);
+      }
+      .ledger li:first-child {
+        border: 0;
+      }
+      .ledger time {
+        font: 600 16px var(--mono);
+        color: var(--blue);
+      }
+      .ledger a {
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 570;
+      }
+      .ledger p {
+        margin-top: 0.3em;
+      }
+      .end-credit {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 60px;
+        padding: 32px 0 55px;
+        border-top: 1px solid var(--rule);
+        font-size: 14px;
+      }
+      footer .buttons {
+        gap: 24px;
+      }
+      @media (max-width: 980px) {
+        .cover h1 {
+          font-size: 5.25vw;
+        }
+        .hero-cta {
+          gap: 14px;
+        }
+        .hero-cta .filled {
+          padding: 12px 18px;
+          font-size: 14px;
+        }
+        .plain {
+          font-size: 14px;
+        }
+        .standfirst {
+          padding-right: 0;
+        }
+        .front-controls {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 760px) {
+        header .frame {
+          height: 60px;
+        }
+        .identity {
+          font-size: 21px;
+          gap: 7px;
+        }
+        .menu {
+          gap: 14px;
+        }
+        .menu > a {
+          display: none;
+        }
+        .cover {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 20px;
+          max-width: 570px;
+          padding-block: 34px;
+        }
+        .cover h1 {
+          font-size: clamp(34px, 9.8vw, 60px);
+          margin: 17px 0;
+        }
+        .cover h1 span {
+          display: inline;
+        }
+        .standfirst {
+          font-size: 18px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle {
+          font-size: 11px;
+        }
+        .hero-cta {
+          margin-top: 20px;
+          gap: 22px;
+        }
+        .hero-cta .filled {
+          min-height: 46px;
+        }
+        #coverFig {
+          width: min(100%, 495px);
+          margin-inline: auto;
+        }
+        .front-controls {
+          margin-top: 0;
+          padding-inline: 2%;
+        }
+      }
+      @media (max-width: 600px) {
+        .ledger li {
+          display: block;
+        }
+        .ledger time {
+          display: block;
+          margin-bottom: 10px;
+        }
+        .hero-cta {
+          gap: 16px;
+        }
+      }
+      @media (max-width: 360px) {
+        .hero-cta {
+          gap: 12px;
+        }
+        .hero-cta .filled {
+          font-size: 13px;
+          padding: 10px 14px;
+        }
+        .hero-cta .plain {
+          font-size: 13px;
+        }
+        .menu {
+          gap: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+      @media print {
+        :root,
+        :root[data-theme] {
+          --paper: white;
+          --ink: black;
+          --card: white;
+          --soft: #f3f3f3;
+          --muted: #343434;
+          --blue: #2457e8;
+          --red: #b43720;
+          --pale: #eef4ff;
+        }
+        header {
+          position: static;
+        }
+        .menu,
+        .hero-cta,
+        .front-controls,
+        input,
+        footer,
+        button {
+          display: none !important;
+        }
+        .cover,
+        .chapter {
+          margin: 32px 0;
+        }
+        .copy {
+          max-width: none;
+          font-size: 12pt;
+        }
+        .lab {
+          break-inside: avoid;
+        }
+        h2,
+        h3,
+        .kicker {
+          break-after: avoid;
+        }
+      }
+      /* Journal typography and wide figures */
+      .frame {
+        max-width: 1180px;
+      }
+      header .frame {
+        height: 62px;
+      }
+      .identity {
+        font: 650 19px var(--sans);
+        letter-spacing: -0.035em;
+      }
+      .identity svg {
+        width: 33px;
+        height: 33px;
+      }
+      .menu button,
+      .menu > a {
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .cover {
+        padding-block: clamp(28px, 3vw, 52px);
+        grid-template-columns: 52% 46.5%;
+      }
+      .eyebrow,
+      .kicker,
+      .labtitle,
+      .check b {
+        font: 650 12px/1.5 var(--sans);
+        letter-spacing: 0.09em;
+      }
+      .eyebrow::before {
+        background: var(--blue);
+        width: 25px;
+      }
+      .cover h1 {
+        font: 700 min(4.52vw, 59px)/1.075 var(--sans);
+        letter-spacing: -0.055em;
+        margin: 22px 0;
+      }
+      .cover h1 i {
+        font-style: normal;
+        font-weight: inherit;
+      }
+      .standfirst {
+        font: 400 clamp(18px, 1.55vw, 21px)/1.5 var(--sans);
+        max-width: 28em;
+        padding: 0;
+      }
+      .hero-cta .filled {
+        min-height: 48px;
+        padding: 12px 21px;
+        font-size: 15px;
+      }
+      .filled,
+      .toggle-group button,
+      .plain,
+      .action,
+      .tool-select,
+      .toggle-group,
+      .eq.major {
+        border-radius: 5px;
+      }
+      #coverFig figcaption {
+        font-size: 13px;
+      }
+      .front-controls {
+        padding-inline: 11%;
+      }
+      .start-rule {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        padding: 24px 4%;
+        border-bottom: 1px solid var(--rule);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .start-rule span {
+        display: block;
+        color: var(--muted);
+        font: 600 11px/1.5 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        margin-bottom: 4px;
+      }
+      .start-rule a {
+        text-decoration: none;
+      }
+      .start-rule a:hover {
+        text-decoration: underline;
+      }
+      .copy,
+      .check p {
+        font: 400 clamp(17px, 1.38vw, 19px)/1.7 var(--sans);
+        letter-spacing: -0.008em;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .source-list,
+      .end-credit {
+        max-width: 680px;
+      }
+      .chapter {
+        margin-block: 76px;
+      }
+      h2,
+      h3 {
+        font-family: var(--sans);
+        font-weight: 650;
+      }
+      h2 {
+        font-size: clamp(31px, 3vw, 42px);
+        letter-spacing: -0.045em;
+        margin-bottom: 22px;
+      }
+      h3 {
+        font-size: clamp(23px, 2vw, 28px);
+      }
+      .pull {
+        font: 500 clamp(22px, 2vw, 27px)/1.42 var(--sans);
+        letter-spacing: -0.025em;
+        border-color: var(--blue);
+        color: var(--ink);
+      }
+      .eq {
+        color: var(--ink);
+        font-size: clamp(21px, 2.2vw, 29px);
+      }
+      .eq.major {
+        color: var(--blue);
+        background: var(--pale);
+        padding-block: 20px;
+      }
+      .lab {
+        border: 0;
+        border-block: 1px solid var(--rule);
+        border-radius: 0;
+        padding-inline: clamp(4px, 2vw, 28px);
+        background: var(--paper);
+      }
+      .lab figcaption {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .check b {
+        color: var(--blue);
+      }
+      .kicker::after {
+        display: none;
+      }
+      @media (min-width: 1180px) {
+        .chapter {
+          position: relative;
+        }
+        .kicker {
+          position: absolute;
+          right: calc(50% + 382px);
+          top: 5px;
+          width: clamp(125px, calc(49vw - 410px), 180px);
+          display: block;
+          border-top: 2px solid var(--blue);
+          padding-top: 11px;
+          line-height: 1.6;
+          font-size: 11px;
+        }
+        .copy:has(> .aside) {
+          position: relative;
+        }
+        .copy .aside {
+          position: absolute;
+          left: calc(100% + 40px);
+          width: min(190px, calc(49vw - 410px));
+          margin: 0;
+          border-top: 1px solid var(--rule);
+          padding-top: 12px;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 900px) {
+        .start-rule {
+          padding-inline: 0;
+          font-size: 14px;
+        }
+        .hero-cta .filled {
+          font-size: 14px;
+          padding-inline: 15px;
+        }
+      }
+      @media (max-width: 760px) {
+        .cover {
+          padding-block: 32px;
+          gap: 22px;
+        }
+        .cover h1 {
+          font-size: min(9.2vw, 55px);
+          margin: 16px 0;
+        }
+        .cover h1 span {
+          display: block;
+        }
+        .start-rule {
+          display: grid;
+          grid-template-columns: 1fr 1.45fr;
+          gap: 16px 10px;
+          font-size: 14px;
+        }
+        .start-rule > div:nth-child(3) {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        .chapter {
+          margin-block: 55px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle,
+        .check b {
+          font-size: 11px;
+        }
+        .lab {
+          margin-inline: 0;
+          padding: 23px 0;
+        }
+        .standfirst {
+          font-size: 17px;
+        }
+        .hero-cta {
+          margin-top: 19px;
+        }
+      }
+      @media (max-width: 400px) {
+        .start-rule {
+          grid-template-columns: 27% 1fr;
+          font-size: 13px;
+        }
+        .eyebrow {
+          font-size: 10px;
+        }
+        .hero-cta .filled {
+          padding-inline: 12px;
+          font-size: 13px;
+        }
+        .cover h1 {
+          font-size: 9vw;
+        }
+      }
+
+      /* The first two experiments share one analytic pulse law. */
+      .cover > div {
+        min-width: 0;
+      }
+      #frontArt {
+        font-variant-numeric: tabular-nums;
+      }
+      #frontCursor,
+      #frontScale {
+        pointer-events: none;
+      }
+      .front-controls {
+        font-size: 14px;
+        color: var(--muted);
+        padding-inline: 7%;
+      }
+      #introPct {
+        font: 500 14px var(--sans);
+      }
+      #introPlay {
+        min-width: 9.8em;
+      }
+      #coverFig figcaption b {
+        font-family: var(--sans);
+        font-size: 13px;
+      }
+      .guide {
+        border-left: 3px solid var(--blue);
+        background: var(--soft);
+        margin-top: 20px;
+        padding: 12px 16px;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      .pair-layout,
+      .gate-layout {
+        display: grid;
+        gap: clamp(28px, 6vw, 74px);
+        align-items: center;
+        margin: 22px 0;
+      }
+      .pair-layout {
+        grid-template-columns: 32% 1fr;
+      }
+      .gate-layout {
+        grid-template-columns: 1.3fr 1fr;
+      }
+      .pair-inputs label {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-weight: 550;
+      }
+      .pair-inputs i {
+        font: italic 19px var(--serif);
+      }
+      .pair-inputs output {
+        font-size: 19px;
+        color: var(--blue);
+        margin-left: auto;
+      }
+      .pair-inputs input[type="range"] {
+        display: block;
+        margin-bottom: 10px;
+      }
+      .pair-inputs .buttons {
+        gap: 6px;
+      }
+      .pair-inputs button.action {
+        padding: 8px 12px;
+      }
+      .pair-inputs .plain {
+        margin-left: auto;
+        color: var(--blue);
+      }
+      .pair-inputs [aria-pressed="true"],
+      .action.bit[aria-pressed="true"] {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: var(--paper);
+      }
+      #pairPlot,
+      #gateDiagram {
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      #gateDiagram {
+        margin-block: 14px 18px;
+      }
+      .balances {
+        margin: 16px 0 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        border-top: 1px solid var(--rule);
+        padding-top: 14px;
+      }
+      .balances dt {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .balances dd {
+        font-size: clamp(15px, 1.5vw, 19px);
+        font-weight: 600;
+        margin: 4px 0 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .reverse {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .reverse input {
+        margin: 0;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+      .bit {
+        font-size: 17px;
+        min-width: 68px;
+      }
+      .truth table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      .truth caption {
+        text-align: left;
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .truth td,
+      .truth th {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid var(--rule);
+      }
+      .truth th {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .truth tr[data-current="true"] {
+        color: var(--blue);
+        background: var(--pale);
+        font-weight: 600;
+      }
+      .truth .mismatch {
+        color: var(--red);
+        font-weight: 700;
+      }
+      #gateStatus {
+        margin-top: 13px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      #gateNext {
+        min-width: 117px;
+      }
+      @media (max-width: 760px) {
+        .pair-layout,
+        .gate-layout {
+          display: block;
+        }
+        .pair-layout > div,
+        .gate-layout > div {
+          max-width: 490px;
+          margin-inline: auto;
+        }
+        .pair-inputs,
+        .gate-left {
+          margin-bottom: 25px;
+        }
+        .pair-inputs input[type="range"] {
+          margin-bottom: 6px;
+        }
+        .truth td,
+        .truth th {
+          padding: 6px;
+        }
+        .balances dd {
+          font-size: clamp(13px, 4vw, 18px);
+        }
+      }
+      @media (max-width: 380px) {
+        .bit {
+          min-width: 54px;
+          padding-inline: 10px;
+        }
+        .gate-left .lineup {
+          gap: 6px;
+        }
+        .gate-left .buttons {
+          gap: 5px;
+        }
+        .gate-left .action {
+          padding: 9px 11px;
+        }
+        #gateNext {
+          min-width: 109px;
+          padding-inline: 10px;
+        }
+        .reverse {
+          font-size: 13px;
+          gap: 5px;
+        }
+        .guide {
+          padding: 12px;
+        }
+        .pair-inputs button.action {
+          padding: 8px 10px;
+        }
+      }
+
+      /* The XOR circuit */
+      #circuit .xc-guide {
+        margin: 14px 0 20px;
+        max-width: 47em;
+        text-wrap: pretty;
+      }
+      #circuit .xc-bar,
+      #circuit .xc-controls,
+      #circuit .xc-switches,
+      #circuit .xc-meta,
+      #circuit .xc-key,
+      #circuit .xc-final {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      #circuit .xc-bar,
+      #circuit .xc-meta {
+        justify-content: space-between;
+      }
+      #circuit .xc-switches button {
+        min-width: 72px;
+        padding: 7px 11px;
+      }
+      #circuit .xc-switches button span {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+        color: var(--ink);
+        background: var(--soft);
+        font: 600 16px var(--mono);
+      }
+      #circuit button[aria-pressed="true"] span {
+        color: var(--paper);
+        background: var(--blue);
+      }
+      #circuit .xc-final {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #circuit #xc-answer {
+        min-width: 26px;
+        color: var(--blue);
+        font: 600 29px var(--mono);
+      }
+      #circuit #xc-map {
+        width: min(595px, 100%);
+        margin: 10px auto;
+      }
+      #circuit .xc-links {
+        fill: none;
+        stroke: var(--axis);
+        stroke-width: 1.8;
+      }
+      #circuit .xc-links .xc-sent {
+        stroke: var(--blue);
+      }
+      #circuit .xc-links .xc-active {
+        stroke: var(--red);
+        stroke-width: 3.4;
+      }
+      #circuit #xc-map text {
+        font: 600 18px var(--sans);
+        fill: var(--ink);
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      #circuit .xc-source circle {
+        fill: var(--pale);
+        stroke: var(--blue);
+        stroke-width: 1.6;
+      }
+      #circuit .xc-node path,
+      #circuit .xc-node circle {
+        fill: var(--soft);
+        stroke: var(--axis);
+        stroke-width: 1.6;
+      }
+      #circuit .xc-node[data-ready] path,
+      #circuit .xc-node[data-ready] circle {
+        fill: var(--pale);
+        stroke: var(--blue);
+      }
+      #circuit .xc-node[data-running] path {
+        stroke: var(--red);
+        stroke-width: 2.4;
+      }
+      #circuit #xc-map .xc-value {
+        font: 600 21px var(--mono);
+        fill: var(--muted);
+      }
+      #circuit #xc-map [data-ready] .xc-value {
+        fill: var(--blue);
+      }
+      #circuit .xc-key {
+        justify-content: center;
+        gap: 20px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      #circuit .xc-key i {
+        display: inline-block;
+        width: 17px;
+        height: 3px;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      #circuit .xc-live {
+        background: var(--red);
+      }
+      #circuit .xc-ready {
+        background: var(--blue);
+      }
+      #circuit .xc-panel {
+        background: var(--soft);
+        border-radius: 6px;
+        margin-top: 20px;
+        padding: 17px 21px;
+      }
+      #circuit .xc-meta {
+        font: 600 13px var(--mono);
+        color: var(--muted);
+      }
+      #circuit #xc-meter {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 4px;
+        margin-top: 12px;
+      }
+      #circuit #xc-meter > span {
+        height: 5px;
+        background: var(--rule);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      #circuit #xc-meter > span:nth-child(2n):not(:last-child) {
+        margin-right: 6px;
+      }
+      #circuit #xc-meter i {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+        transform-origin: left;
+      }
+      #circuit #xc-action {
+        margin: 15px 0;
+        min-height: 3.1em;
+        text-wrap: pretty;
+      }
+      #circuit .xc-values {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      #circuit .xc-values div + div {
+        border-left: 1px solid var(--rule);
+      }
+      #circuit .xc-values span {
+        margin-top: 4px;
+        display: block;
+        color: var(--ink);
+        font: 600 20px var(--mono);
+      }
+      #circuit .xc-values .xc-changing {
+        color: var(--red);
+      }
+      #circuit .xc-controls {
+        margin-top: 14px;
+        justify-content: center;
+      }
+      #circuit .xc-controls button {
+        min-width: 84px;
+      }
+      #circuit .xc-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      @media (max-width: 500px) {
+        #circuit .xc-panel {
+          padding: 14px 10px;
+        }
+        #circuit #xc-action {
+          min-height: 4.65em;
+          font-size: 14px;
+        }
+        #circuit .xc-controls {
+          gap: 5px;
+        }
+        #circuit .xc-controls button {
+          min-width: 0;
+          flex: 1;
+          padding-inline: 4px;
+        }
+        #circuit .xc-key {
+          gap: 11px;
+          font-size: 12px;
+        }
+        #circuit .xc-values span {
+          font-size: 16px;
+        }
+        #circuit .xc-values {
+          font-size: 12px;
+        }
+        #circuit .xc-switches {
+          gap: 5px;
+        }
+        #circuit .xc-switches button {
+          min-width: 61px;
+          padding-inline: 7px;
+        }
+        #circuit .xc-meta {
+          font-size: 12px;
+        }
+      }
+
+      #frontierLab .frontier-prompt {
+        margin: 12px 0 0;
+        max-width: 47em;
+        text-wrap: pretty;
+      }
+
+      #frontierLab .frontier-pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(275px, 1fr);
+        align-items: center;
+        gap: clamp(18px, 3.7vw, 54px);
+        margin: 26px 0 0;
+      }
+
+      #frontierChart {
+        margin: 0 auto;
+        width: 100%;
+        touch-action: pan-y;
+        cursor: crosshair;
+        overflow: visible;
+      }
+
+      #frontierChart text {
+        font: 15px var(--sans);
+        fill: var(--muted);
+      }
+
+      #frontierChart .frontier-axis {
+        font-weight: 600;
+        fill: var(--ink);
+      }
+
+      #frontierLab .frontier-panel {
+        min-width: 0;
+      }
+
+      #frontierLab label,
+      #frontierLab dl > div {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: baseline;
+      }
+
+      #frontierLab label {
+        font-weight: 600;
+      }
+
+      #frontierLab output {
+        color: var(--blue);
+        font: 600 16px var(--mono);
+      }
+
+      #frontierLab .frontier-presets {
+        display: grid;
+        grid-template-columns: 1fr 1.18fr 1fr;
+        gap: 6px;
+        margin-top: 1px;
+      }
+
+      #frontierLab .frontier-presets button {
+        padding-inline: 8px;
+      }
+
+      #frontierLab [aria-pressed="true"] {
+        background: var(--pale);
+        color: var(--blue);
+        border-color: var(--blue);
+      }
+
+      #frontierLab dl {
+        margin: 17px 0;
+      }
+
+      #frontierLab dl > div {
+        color: var(--muted);
+        padding: 6px 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      #frontierLab dd {
+        color: var(--ink);
+        margin: 0;
+        font: 500 15px var(--mono);
+      }
+
+      #frontierLab .frontier-reading {
+        display: flex;
+        flex-direction: column;
+        color: var(--muted);
+        line-height: 1.4;
+        font-size: 14px;
+      }
+
+      #frontierLab .frontier-reading strong {
+        font-size: clamp(28px, 2.4vw, 34px);
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        margin: 0 0 3px;
+      }
+
+      @media (max-width: 810px) {
+        #frontierLab .frontier-pair {
+          grid-template-columns: minmax(0, 1fr);
+          max-width: 455px;
+          margin: 22px auto 0;
+          gap: 22px;
+        }
+        #frontierLab .frontier-reading {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          column-gap: 12px;
+          align-items: center;
+        }
+        #frontierLab .frontier-reading strong {
+          text-align: right;
+          font-size: 24px;
+        }
+        #frontierCompare {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 410px) {
+        #frontierChart text {
+          font-size: 16px;
+        }
+      }
+
+      /* A local number line for each logical input pair. */
+      #noise .ns-intro {
+        max-width: 46em;
+        margin-block: 14px 22px;
+      }
+      #noise .ns-controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 32px;
+      }
+      #noise .ns-slider {
+        flex: 1 1 290px;
+        min-width: 0;
+      }
+      #noise .ns-slider label {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+      }
+      #noiseValue {
+        font: 600 17px var(--mono);
+        color: var(--blue);
+      }
+      #noise .ns-buttons,
+      #noise .ns-legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      #noise .ns-buttons button {
+        min-height: 44px;
+      }
+      #noise .ns-legend {
+        color: var(--muted);
+        border-block: 1px solid var(--rule);
+        font-size: 13px;
+        padding-block: 13px;
+        margin-top: 20px;
+        gap: 6px 22px;
+      }
+      #noise .ns-legend span {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      #noise .ns-swatch {
+        width: 20px;
+        height: 7px;
+        display: inline-block;
+      }
+      #noise .ns-allowed {
+        height: 14px;
+        border-inline: 1px solid var(--axis);
+        background: var(--pale);
+      }
+      #noise .ns-inside {
+        background: var(--blue);
+      }
+      #noise .ns-outside {
+        background: var(--red);
+      }
+      #noise .ns-plots {
+        margin-block: 6px 20px;
+      }
+      #noise .ns-row {
+        display: grid;
+        grid-template-columns: 145px minmax(0, 1fr) 170px;
+        gap: 22px;
+        align-items: center;
+        padding: 18px 0 10px;
+      }
+      #noise .ns-pair {
+        font-weight: 600;
+        font-size: 16px;
+      }
+      #noise .ns-pair span {
+        color: var(--blue);
+      }
+      #noise .ns-axis svg {
+        width: 100%;
+        height: 32px;
+      }
+      #noise .ns-band {
+        fill: var(--pale);
+      }
+      #noise .ns-edges {
+        stroke: var(--axis);
+        stroke-width: 1;
+      }
+      #noise .ns-bar {
+        fill: var(--blue);
+      }
+      #noise .ns-lower,
+      #noise .ns-upper {
+        fill: var(--red);
+      }
+      #noise .ns-ticks {
+        stroke: var(--ink);
+        stroke-width: 1.5;
+      }
+      #noise .ns-labels {
+        margin-top: 4px;
+        height: 18px;
+        position: relative;
+        font: 13px var(--mono);
+        color: var(--muted);
+      }
+      #noise .ns-labels span {
+        position: absolute;
+        transform: translateX(-50%);
+      }
+      #noise .ns-numbers {
+        text-align: right;
+      }
+      #noise .ns-range {
+        font: 14px var(--mono);
+      }
+      #noise .ns-result {
+        display: block;
+        color: var(--blue);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #noiseReport {
+        padding: 16px 18px;
+        background: var(--soft);
+        border-left: 3px solid var(--blue);
+      }
+      #noiseReport p {
+        margin-top: 4px;
+      }
+      #noiseVerdict {
+        color: var(--blue);
+      }
+      #noiseReport.ns-spill {
+        border-color: var(--red);
+      }
+      #noiseReport.ns-spill strong,
+      #noise .ns-spill .ns-result {
+        color: var(--red);
+      }
+      @media (max-width: 760px) {
+        #noise .ns-controls {
+          gap: 4px;
+        }
+        #noise .ns-slider {
+          flex-basis: 100%;
+        }
+        #noise .ns-buttons button {
+          padding-inline: 11px;
+        }
+        #noise .ns-row {
+          grid-template-columns: 1fr auto;
+          gap: 10px 4px;
+          padding-block: 16px 8px;
+          border-bottom: 1px solid var(--rule);
+        }
+        #noise .ns-pair {
+          font-size: 14px;
+        }
+        #noise .ns-axis {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+        #noise .ns-range {
+          font-size: 13px;
+        }
+        #noise .ns-legend {
+          gap: 8px 13px;
+        }
+        #noiseReport {
+          padding: 12px 14px;
+        }
+      }
+
+      .accounting {
+        border-block: 1px solid var(--rule);
+        margin: 28px 0;
+        padding: 10px 0;
+      }
+      .accounting div {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 8px 0;
+        align-items: baseline;
+      }
+      .accounting dt {
+        font-size: 16px;
+        color: var(--muted);
+      }
+      .accounting dd {
+        color: var(--blue);
+        font: 500 22px var(--serif);
+        margin: 0;
+        white-space: nowrap;
+      }
+      .compiler-top {
+        margin: 22px auto;
+      }
+      #functionName {
+        font-weight: 600;
+        font-size: 19px;
+        letter-spacing: -0.025em;
+        color: var(--blue);
+      }
+      .compiler-layout {
+        display: grid;
+        grid-template-columns: 40% 1fr;
+        align-items: start;
+        gap: 5%;
+      }
+      #compiler [aria-pressed="true"] {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: var(--paper);
+      }
+      #targets {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-variant-numeric: tabular-nums;
+      }
+      #targets th,
+      #targets td {
+        text-align: center;
+        border-bottom: 1px solid var(--rule);
+        padding: 7px 0;
+      }
+      #targets th:first-child {
+        width: 30%;
+      }
+      #targets th {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      #targets button {
+        color: var(--ink);
+        padding: 8px 12px;
+        min-width: 44px;
+      }
+      #targets .active-row {
+        background: var(--pale);
+      }
+      #targets .active-row td:nth-child(3) {
+        color: var(--blue);
+        font-weight: bold;
+      }
+      #compiler .run-pane {
+        padding: 12px 20px;
+        background: var(--soft);
+      }
+      #caseHeading {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 550;
+        margin-bottom: 10px;
+      }
+      #program {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 14px;
+      }
+      #program li {
+        padding: 8px 0;
+        border-top: 1px solid var(--rule);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 10px;
+        align-items: baseline;
+        justify-content: space-between;
+      }
+      #program b {
+        font-weight: 600;
+        color: var(--blue);
+      }
+      #program small {
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      #program .final-gate {
+        font-weight: 600;
+      }
+      #machineSize {
+        justify-content: space-around;
+        text-align: center;
+        margin-top: 22px;
+      }
+      @media (max-width: 760px) {
+        .compiler-layout {
+          display: block;
+        }
+        #compiler .run-pane {
+          margin-top: 18px;
+          padding: 14px;
+        }
+        .compiler-top {
+          gap: 10px;
+          margin-bottom: 8px;
+        }
+        .compiler-top .buttons {
+          gap: 5px;
+        }
+        .compiler-top .action {
+          padding: 8px 11px;
+        }
+        #machineSize dt {
+          font-size: 13px;
+        }
+        #machineSize dd {
+          font-size: 17px;
+        }
+      }
+      @media (max-width: 370px) {
+        .compiler-top .action {
+          font-size: 13px;
+          padding: 8px 9px;
+        }
+        #program li {
+          font-size: 13px;
+          gap: 3px;
+        }
+      }
+      .end-credit p + p {
+        margin-top: 14px;
+      }
+      @media (max-width: 380px) {
+        .accounting dt {
+          font-size: 14px;
+        }
+        .accounting dd {
+          font-size: 19px;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <a class="skip" href="#story">Skip to the essay</a>
+    <header>
+      <div class="frame">
+        <a class="identity" href="#top" aria-label="Sethu Iyer, back to the top">
+          <svg width="39" height="39" viewBox="-21 -21 42 42" aria-hidden="true">
+            <g fill="none" stroke="var(--blue)" stroke-width="1.45">
+              <circle r="17" />
+              <ellipse rx="17" ry="7" transform="rotate(-45)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-22.5)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-67.5)" />
+            </g>
+            <circle cy="-17" r="3.7" fill="var(--hot)" />
+          </svg>
+          Sethu Iyer
+        </a>
+        <div class="menu">
+          <a href="index.html">← Part I</a>
+          <a href="#circuit">Circuit explorer</a>
+          <span class="divider" aria-hidden="true"></span>
+          <button id="menuToggle" aria-controls="contents" aria-expanded="false">
+            Contents
+            <svg width="14" height="14" aria-hidden="true" viewBox="0 0 16 16">
+              <path
+                d="m3 6 5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </button>
+          <button
+            id="theme"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path id="moon" d="M21 13.6A9 9 0 0 1 10.4 3 9 9 0 1 0 21 13.6Z" />
+              <g id="sun">
+                <circle cx="12" cy="12" r="4.1" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+                />
+              </g>
+            </svg>
+          </button>
+          <nav id="contents" aria-label="Essay contents" hidden>
+            <a href="#story"><b>01</b>The rule of thirds</a
+            ><a href="#control"><b>02</b>A signal in charge</a
+            ><a href="#nand"><b>03</b>Two pulses make NAND</a
+            ><a href="#cascade"><b>04</b>A gate drives a gate</a
+            ><a href="#universal"><b>05</b>From XOR to any circuit</a
+            ><a href="#cost"><b>06</b>Where the energy goes</a
+            ><a href="#accuracy"><b>07</b>How errors travel</a
+            ><a href="#challenge"><b>08</b>Test your intuition</a
+            ><a href="#sources"><b>09</b>Sources and context</a
+            ><a href="index.html"><b>←</b>Part I · Squeezing space</a>
+          </nav>
+        </div>
+      </div>
+      <div id="readBar" aria-hidden="true"></div>
+    </header>
+    <main>
+      <div class="cover frame">
+        <div>
+          <div class="eyebrow">Interactive mathematics &nbsp; / &nbsp; Part 02</div>
+          <h1>
+            <span>How to Build a</span> <span>Logic Gate by</span>
+            <span><i>Mixing Numbers</i></span>
+          </h1>
+          <p class="standfirst">
+            Give me two numbers and I can move them closer together. Let a third
+            number decide how fast, and I can build any Boolean circuit.
+          </p>
+          <div class="hero-cta">
+            <button class="filled" id="introPlay" aria-controls="frontArt">
+              <svg
+                viewBox="0 0 16 16"
+                width="15"
+                height="15"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path id="introIcon" d="M3 1L15 8L3 15Z" />
+              </svg>
+              <span id="introLabel">Play the mix</span>
+            </button>
+            <a class="plain" href="#story"
+              >Read essay
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                aria-hidden="true"
+              >
+                <path d="M8 1V14M2 8L8 14L14 8" /></svg
+            ></a>
+          </div>
+        </div>
+        <figure id="coverFig">
+          <svg
+            id="frontArt"
+            viewBox="0 0 540 370"
+            role="img"
+            aria-labelledby="coverTitle coverDesc"
+          >
+            <title id="coverTitle">Two signals approach their shared average</title>
+            <desc id="coverDesc">
+              The upper signal falls from nine to six. The lower one rises from zero
+              to three over the same pulse. Their sum stays at nine.
+            </desc>
+            <g
+              fill="var(--muted)"
+              font-size="15"
+              font-weight="600"
+              letter-spacing="1.6"
+              text-anchor="middle"
+            >
+              <text x="69" y="23">START</text>
+              <text x="471" y="23">FINISH</text>
+            </g>
+            <g id="frontGrid" stroke="var(--rule)" fill="none"></g>
+            <g id="frontFan" fill="none" stroke="var(--blue)"></g>
+            <path
+              d="M69 192H471"
+              stroke="var(--axis)"
+              stroke-width="1.35"
+              stroke-dasharray="6 5"
+            />
+            <g stroke="var(--blue)" stroke-width="3.25" fill="none">
+              <path id="frontUpper" />
+              <path id="frontLower" />
+            </g>
+            <g
+              id="frontScale"
+              fill="var(--ink)"
+              font-weight="600"
+              text-anchor="middle"
+              font-size="26"
+            >
+              <text x="32" y="56">9</text>
+              <text x="32" y="344">0</text>
+              <text x="511" y="152">6</text>
+              <text x="511" y="248">3</text>
+              <text font-size="18" fill="var(--muted)" x="32" y="198">4.5</text>
+            </g>
+            <g fill="var(--paper)" stroke-width="2.6" stroke="var(--blue)">
+              <circle cx="69" cy="48" r="5" />
+              <circle cx="69" cy="336" r="5" />
+              <circle cx="471" cy="144" r="5" />
+              <circle cx="471" cy="240" r="5" />
+            </g>
+            <g id="frontCursor">
+              <path id="frontGap" stroke="var(--ink)" stroke-width="1.2" />
+              <circle
+                id="frontHigh"
+                fill="var(--hot)"
+                r="9"
+                stroke="var(--paper)"
+                stroke-width="2.4"
+              />
+              <circle
+                id="frontLow"
+                fill="var(--blue)"
+                r="9"
+                stroke="var(--paper)"
+                stroke-width="2.4"
+              />
+              <rect
+                x="-42"
+                y="176"
+                width="84"
+                height="32"
+                rx="5"
+                fill="var(--paper)"
+                stroke="var(--rule)"
+              />
+              <text
+                id="frontDelta"
+                y="198"
+                fill="var(--ink)"
+                font-size="16"
+                text-anchor="middle"
+                font-weight="600"
+              >
+                Gap 5.2
+              </text>
+            </g>
+          </svg>
+          <div class="front-controls">
+            <label for="introSeek">Time</label>
+            <input
+              id="introSeek"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Progress through the mixing pulse"
+            />
+            <output id="introPct" for="introSeek">50%</output>
+          </div>
+          <figcaption>
+            <b>Fig. 01</b> &nbsp; Two signals, one fixed average.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="frame start-rule">
+        <div><span>Author</span>Sethu Iyer</div>
+        <div>
+          <span>Series</span><a href="index.html">← Part I · Squeezing space</a>
+        </div>
+        <div>
+          <span>Explore</span><a href="#nandLab">Build a NAND</a> &nbsp; / &nbsp;
+          <a href="#circuit">Run XOR</a>
+        </div>
+        <div><span>Level</span>Beginner</div>
+      </div>
+      <article>
+        <noscript
+          ><div class="copy">
+            <p>
+              Enable JavaScript to run the experiments. The written derivation works
+              on its own.
+            </p>
+          </div></noscript
+        >
+        <section class="chapter" id="story">
+          <div class="copy">
+            <div class="kicker">01 / The rule of thirds</div>
+            <h2>What can you do with 9 and 0?</h2>
+            <p>
+              Imagine two friends who want to split nine coins. One has all nine.
+              The other has none. They agree that the richer friend will hand over
+              one third of the difference.
+            </p>
+            <p>
+              Nine divided by three is three. After one exchange, they have
+              <strong>6 and 3</strong>. If they do it again, the gap is three, so
+              just one coin changes hands. Now they have <strong>5 and 4</strong>.
+            </p>
+            <p>
+              Two things happened. The total stayed put. The gap fell to a third of
+              its previous size each time. In the picture above, the two heavy
+              curves trace the first exchange. The fine lines show how other
+              starting values with the same average would move.
+            </p>
+            <p>
+              Now let’s trade coins for signals. A signal is a number stored on a
+              wire. It can be fractional. It can even be negative, like a bank
+              balance in debt.
+            </p>
+            <blockquote class="pull">
+              Start at −8 and 1. After one exchange, what number takes the place of
+              the 1?
+            </blockquote>
+            <p>
+              Keep your guess. In a minute, that one number will do most of the work
+              of a logic gate.
+            </p>
+          </div>
+        </section>
+        <section class="chapter" id="control">
+          <div class="copy">
+            <div class="kicker">02 / The control</div>
+            <h2>Let a third signal set the speed</h2>
+            <p>
+              We’ll give our machine a clock. During one tick, called a
+              <strong>pulse</strong>, it connects two wires. A third wire controls
+              how quickly their values move together.
+            </p>
+            <ul>
+              <li>
+                When the control is <strong>0</strong>, both values stay where they
+                are.
+              </li>
+              <li>
+                When the control is <strong>1</strong>, each moves a third of the
+                way toward the other by the end of the pulse.
+              </li>
+            </ul>
+            <p>
+              The control itself stays unchanged. Try the two settings. Then pick a
+              value between them to see how the machine treats a signal that isn’t
+              quite a bit.
+            </p>
+          </div>
+          <figure class="lab" id="mixLab" aria-labelledby="mixTitle">
+            <div class="labtitle" id="mixTitle">
+              Fig. 02 / A controlled exchange
+            </div>
+            <div class="pair-layout">
+              <div class="pair-inputs">
+                <label for="mixU"
+                  >First signal <i>u</i><output id="uLabel" for="mixU"></output
+                ></label>
+                <input
+                  id="mixU"
+                  type="range"
+                  min="-9"
+                  max="9"
+                  step="1"
+                  value="-8"
+                />
+                <label for="mixV"
+                  >Second signal <i>v</i><output id="vLabel" for="mixV"></output
+                ></label>
+                <input id="mixV" type="range" min="-9" max="9" step="1" value="1" />
+                <label for="mixX"
+                  >Control <i>x</i><output id="xLabel" for="mixX"></output
+                ></label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step=".01"
+                  value="1"
+                  id="mixX"
+                />
+                <div class="buttons" aria-label="Set the control" role="group">
+                  <button class="action" data-mix="0">Off</button>
+                  <button class="action" data-mix=".5">Half</button>
+                  <button class="action" data-mix="1">On</button>
+                  <button id="mixReset" class="plain">Reset</button>
+                </div>
+              </div>
+              <div>
+                <svg
+                  viewBox="0 0 450 230"
+                  id="pairPlot"
+                  role="img"
+                  aria-labelledby="mixGraphic mixAlt"
+                >
+                  <title id="mixGraphic">Movement along a number line</title>
+                  <desc id="mixAlt"></desc>
+                  <defs>
+                    <marker
+                      id="uArrow"
+                      markerWidth="6"
+                      markerHeight="6"
+                      refX="5"
+                      refY="3"
+                      orient="auto"
+                    >
+                      <path d="M0 0L6 3L0 6Z" fill="var(--blue)" />
+                    </marker>
+                    <marker
+                      id="vArrow"
+                      markerWidth="6"
+                      markerHeight="6"
+                      refX="5"
+                      refY="3"
+                      orient="auto"
+                    >
+                      <path d="M0 0L6 3L0 6Z" fill="var(--red)" />
+                    </marker>
+                  </defs>
+                  <g id="mixTicks"></g>
+                  <path
+                    id="mixMean"
+                    stroke="var(--axis)"
+                    stroke-width="1.3"
+                    stroke-dasharray="4 5"
+                  />
+                  <text
+                    id="mixMeanLabel"
+                    fill="var(--muted)"
+                    font-size="15"
+                    text-anchor="middle"
+                    y="222"
+                  ></text>
+                  <g fill="var(--blue)" stroke="var(--blue)">
+                    <path id="mixULine" stroke-width="3" />
+                    <circle
+                      id="mixUStart"
+                      cy="56"
+                      fill="var(--paper)"
+                      r="6"
+                      stroke-width="2"
+                    />
+                    <circle id="mixUFinish" cy="56" r="7" />
+                    <text
+                      id="mixUF"
+                      y="30"
+                      text-anchor="middle"
+                      stroke="none"
+                      font-size="20"
+                      font-weight="600"
+                    ></text>
+                  </g>
+                  <g fill="var(--red)" stroke="var(--red)">
+                    <path id="mixVLine" stroke-width="3" />
+                    <circle
+                      id="mixVStart"
+                      cy="145"
+                      r="6"
+                      fill="var(--paper)"
+                      stroke-width="2"
+                    />
+                    <circle id="mixVFinish" cy="145" r="7" />
+                    <text
+                      id="mixVF"
+                      y="182"
+                      text-anchor="middle"
+                      stroke="none"
+                      font-size="20"
+                      font-weight="600"
+                    ></text>
+                  </g>
+                </svg>
+                <dl class="balances">
+                  <div>
+                    <dt>Sum</dt>
+                    <dd id="sumUV"></dd>
+                  </div>
+                  <div>
+                    <dt>Gap</dt>
+                    <dd id="gapUV"></dd>
+                  </div>
+                  <div>
+                    <dt>Energy lost</dt>
+                    <dd id="lossUV"></dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <p class="guide" id="pairWords" aria-live="polite"></p>
+            <figcaption>
+              Hollow circles mark the starting values. Solid circles mark the end of
+              one pulse. The dashed line stays at the mean. The sum can stay
+              constant even as the energy falls.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <p>
+              With the control on, the gap between −8 and 1 is 9. A third of that is
+              3. So −8 rises to −5, while <strong>1 falls to −2</strong>. Remember
+              that −2.
+            </p>
+            <h3>Where did the energy go?</h3>
+            <p>
+              By energy I mean a specific measure of the size of a signal. Square
+              each value, add the squares, then divide by two. For two wires this
+              gives
+            </p>
+            <div class="eq"><i>E</i> = ½ (<i>u</i>² + <i>v</i>²).</div>
+            <p>
+              At the start we have (64 + 1)/2 = 32.5. At the end we have (25 + 4)/2
+              = 14.5. We’ve lost 18 units even though the sum is still −7. In fact,
+              the second signal has <em>grown</em> in magnitude.
+            </p>
+            <p>
+              That’s what <strong>dissipative</strong> means here. This quadratic
+              measure can only fall or stay constant over a pulse. Translating it
+              into joules would need a physical model of the wires and their
+              controls.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Where does the one-third rule come from?</summary>
+            <div class="copy">
+              <p>
+                Let a dot denote the time derivative. The control <i>x</i> sets a
+                rate continuously, even for fractional or negative inputs. The clock
+                connects the same three distinct coordinates for the whole pulse.
+              </p>
+              <div class="eq">
+                <span class="term">ẋ = 0,</span> &nbsp;
+                <span class="term">u̇ = −x²(u − v),</span> &nbsp;
+                <span class="term">v̇ = x²(u − v).</span>
+              </div>
+              <p>
+                Adding the last two equations gives zero. Subtracting gives a single
+                equation for the difference <i>d</i> = <i>u</i> − <i>v</i>.
+              </p>
+              <div class="eq">
+                <i>d</i>′ = −2<i>x</i>²<i>d</i> &nbsp; ⇒ &nbsp; <i>d</i>(<i>T</i>) =
+                <i>d</i>(0) e<sup>−2x²T</sup>.
+              </div>
+              <p>
+                The factor of two appears because both ends move. Choose the pulse
+                length <i>T</i> = (ln 3)/2. At <i>x</i> = 1, the remaining gap is
+                exactly one third. The other two thirds have been closed equally
+                from the two ends.
+              </p>
+              <p>For any real control the fraction each end moves is</p>
+              <div class="eq">
+                λ(<i>x</i>, <i>T</i>) = ½ (1 − e<sup>−2x²T</sup>).
+              </div>
+              <p>
+                That is why the half setting in the experiment does something
+                subtler than cutting the motion in half. Squaring the control and
+                exponentiating both matter.
+              </p>
+            </div>
+          </details>
+          <details class="math-note">
+            <summary>How is this connected to the squeezes in Part I?</summary>
+            <div class="copy">
+              <p>
+                In <a href="index.html#machine">the first essay</a>, an external
+                schedule applied the same linear squeeze to every input. Our new
+                schedule fixes which wires interact. Their current values determine
+                the pressure.
+              </p>
+              <p>
+                Write the full state as <i>w</i>. Let <i>g</i> be the vector with +1
+                on wire <i>u</i>, −1 on wire <i>v</i> and zeros elsewhere. The pulse
+                equation is
+              </p>
+              <div class="eq">
+                <i>w</i>′ = −<i>H</i>(<i>w</i>)<i>w</i>, &nbsp; <i>H</i>(<i>w</i>) =
+                <i>x</i>²<i>gg</i><sup>⊤</sup>.
+              </div>
+              <p>
+                At each state the matrix is symmetric positive semidefinite. It
+                squeezes the difference direction at rate 2<i>x</i>² and leaves
+                every orthogonal direction alone. Thus for <i>E</i> = ½‖<i>w</i>‖²,
+              </p>
+              <div class="eq">
+                <i>E</i>′ = −<i>x</i>²(<i>u</i> − <i>v</i>)² ≤ 0.
+              </div>
+              <p>
+                Holding <i>x</i> fixed gives a linear contraction of the pair.
+                Varying <i>x</i> with the input makes the full operation nonlinear.
+                Two different runs can even grow farther apart because their control
+                values differ.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="nand">
+          <div class="copy">
+            <div class="kicker">03 / The first gate</div>
+            <h2>Can you make a 1 disappear?</h2>
+            <p>
+              Suppose two switches must both be on to put out a light. If either
+              switch is off, the light stays on.
+            </p>
+            <p>
+              Call the switches <i>a</i> and <i>b</i>. We’ll use 1 for on and 0 for
+              off, including for the light itself. The light obeys a rule called
+              <strong>NAND</strong>, short for “NOT AND”. Its only dark case is (1,
+              1).
+            </p>
+            <p>
+              Here’s my trick. Start the light at 1. To bring it down to 0 in one
+              exchange, its partner must be three units lower. That partner would
+              have to be <strong>−2</strong>.
+            </p>
+            <p>We already know how to make −2.</p>
+            <p>
+              Set out three spare wires. Put −8 on the first wire, which I’ll call
+              the reservoir. Put 1 on the middle wire and 1 on the light. Let
+              <i>a</i> control the first pair. Then let <i>b</i> control the last
+              pair. Both pulses always get their turn.
+            </p>
+          </div>
+          <figure class="lab" id="nandLab" aria-labelledby="nandTitle">
+            <div class="labtitle" id="nandTitle">Fig. 03 / Build a NAND gate</div>
+            <p class="hint">
+              Choose the inputs. Take one step, predict the light, then run the
+              second pulse. Try reversing the order with both switches on.
+            </p>
+            <div class="gate-layout">
+              <div class="gate-left">
+                <div class="lineup">
+                  <div class="buttons" role="group" aria-label="NAND input bits">
+                    <button id="gateA" class="action bit" aria-pressed="true">
+                      a <span>1</span>
+                    </button>
+                    <button id="gateB" class="action bit" aria-pressed="true">
+                      b <span>1</span>
+                    </button>
+                  </div>
+                  <label for="reverseOrder" class="reverse"
+                    ><input type="checkbox" id="reverseOrder" /> Reverse
+                    order</label
+                  >
+                </div>
+                <svg
+                  id="gateDiagram"
+                  viewBox="0 0 420 236"
+                  aria-labelledby="gateHeading gateSummary"
+                  role="img"
+                >
+                  <title id="gateHeading">
+                    A shared middle wire connects two exchanges
+                  </title>
+                  <desc id="gateSummary"></desc>
+                  <g fill="none" stroke="var(--rule)" stroke-width="3">
+                    <path
+                      id="stage0"
+                      d="M52 90V54Q52 41 65 41H197Q210 41 210 54V90"
+                    />
+                    <path
+                      id="stage1"
+                      d="M210 136V172Q210 185 223 185H355Q368 185 368 172V136"
+                    />
+                  </g>
+                  <g font-size="15" font-weight="600" text-anchor="middle">
+                    <rect x="88" y="24" rx="5" width="86" height="34" id="chip0" />
+                    <text x="131" y="47" id="chipText0">a = 1</text>
+                    <rect
+                      x="246"
+                      y="168"
+                      rx="5"
+                      width="86"
+                      height="34"
+                      id="chip1"
+                    />
+                    <text x="289" y="191" id="chipText1">b = 1</text>
+                    <g fill="var(--muted)" font-weight="500">
+                      <text x="52" y="175">Reservoir</text>
+                      <text
+                        x="210"
+                        y="174"
+                        style="
+                          paint-order: stroke;
+                          stroke: var(--paper);
+                          stroke-width: 7px;
+                        "
+                      >
+                        Middle
+                      </text>
+                      <text x="368" y="68">Light</text>
+                    </g>
+                  </g>
+                  <g stroke-width="2.2" fill="var(--paper)" stroke="var(--rule)">
+                    <circle id="gateNode0" cx="52" cy="114" r="36" />
+                    <circle id="gateNode1" cx="210" cy="114" r="36" />
+                    <circle id="gateNode2" cx="368" cy="114" r="36" />
+                  </g>
+                  <g
+                    font-size="29"
+                    fill="var(--ink)"
+                    font-weight="600"
+                    text-anchor="middle"
+                  >
+                    <text id="gateP" x="52" y="124">−8</text>
+                    <text id="gateS" x="210" y="124">1</text>
+                    <text id="gateZ" x="368" y="124">1</text>
+                  </g>
+                  <path
+                    id="rays"
+                    fill="none"
+                    stroke="var(--blue)"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    d="M320 114h-9m15 -23 -8 -5m25 -11 -5 -8m-12 70 -8 5m25 11 -5 8m72 -23 6 4m-6 -52 6 -4m-6 28h8"
+                  />
+                  <text
+                    x="210"
+                    y="229"
+                    fill="var(--muted)"
+                    font-size="15"
+                    text-anchor="middle"
+                    id="gatePosition"
+                  ></text>
+                </svg>
+                <div class="buttons">
+                  <button id="gateNext" class="filled">Run pulse 1</button>
+                  <button id="gateBack" class="action">Back</button>
+                  <button id="gateRestart" class="action">Reset</button>
+                </div>
+              </div>
+              <div class="truth">
+                <table>
+                  <caption>
+                    All four runs after both pulses
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">a</th>
+                      <th scope="col">b</th>
+                      <th scope="col">Light</th>
+                      <th scope="col">NAND</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tableRows"></tbody>
+                </table>
+                <p id="gateStatus"></p>
+              </div>
+            </div>
+            <p class="guide" id="gateWords" aria-live="polite"></p>
+            <figcaption>
+              The outlined pair shows the upcoming exchange. A dashed connection
+              means the control is off. Each row of the table runs the same two
+              operations in the order you choose. The last column gives the desired
+              answer.
+            </figcaption>
+          </figure>
+          <div class="copy">
+            <h3>Read the cases without a table</h3>
+            <p>
+              If <i>a</i> is 0, the middle stays at 1. The second pulse can only mix
+              1 with 1. If <i>b</i> is 0, nothing reaches the light. Either way, the
+              light stays on.
+            </p>
+            <p>
+              Only when both are 1 do we get the sequence we designed. The middle
+              falls from 1 to −2. Then the light gives up one unit to the middle. It
+              lands exactly on zero.
+            </p>
+            <p>
+              Try the reversed schedule. The light meets the middle too early, when
+              both are still 1. Whatever happens to the middle later, the light has
+              missed its chance to change.
+            </p>
+            <blockquote class="pull">
+              The first pulse leaves a difference. The second pulse uses it.
+            </blockquote>
+          </div>
+          <details class="math-note">
+            <summary>Prove NAND for all four inputs in two lines</summary>
+            <div class="copy">
+              <p>
+                Call the middle signal <i>s</i> and the light <i>z</i>. For a bit,
+                multiplying by that bit either includes the change or makes it zero.
+                After the first pulse,
+              </p>
+              <div class="eq">
+                <i>s</i> = 1 + <i>a</i>(−8 − 1)/3 = 1 − 3<i>a</i>.
+              </div>
+              <p>The second pulse uses that value of <i>s</i>. Its output is</p>
+              <div class="eq major">
+                <i>z</i> = 1 + <i>b</i>(<i>s</i> − 1)/3 = 1 − <i>ab</i>.
+              </div>
+              <p>
+                The product <i>ab</i> is 1 only when both inputs are 1. Subtracting
+                it from 1 gives NAND. At the end the other two wires hold −8 + 3<i
+                  >a</i
+                >
+                and 1 − 3<i>a</i> + <i>ab</i>. Add the three outputs and you get the
+                initial sum, −6.
+              </p>
+            </div>
+          </details>
+          <div class="check">
+            <b>Check your intuition</b>
+            <p>Can we use the same three spare wires again without resetting them?</p>
+            <details>
+              <summary>Try two runs with both inputs on</summary>
+              <p>The first run leaves (−5, −1, 0). Run the pulses again on those
+                values. The first pulse moves the middle to −7/3. The light
+                then moves a third of the way from 0 to −7/3, landing at −7/9.
+                That’s why we prepare a fresh triple for each gate.</p>
+            </details>
+          </div>
+        </section>
+        <section class="chapter" id="cascade">
+          <div class="copy">
+            <div class="kicker">04 / The handoff</div>
+            <h2>Who reads the light?</h2>
+            <p>
+              So far, you’ve been watching a light turn on and off. Imagine I
+              covered it up. Could the next gate still use the answer?
+            </p>
+            <p>
+              Yes. The light was just a picture of a wire. At the end of two pulses,
+              that wire carries exactly 0 or exactly 1 in the ideal model. Those are
+              precisely the values that control another exchange.
+            </p>
+            <p>
+              Leave the output wire in place. Connect it as the control for another
+              pair. Since the control stays unchanged, you can even use it twice. No
+              one has to inspect the answer, decide which bit it represents or
+              prepare a replacement.
+            </p>
+            <h3>Let’s use that trick twice</h3>
+            <p>
+              Imagine two people voting. You want to know whether they disagree.
+              That’s
+              <strong>exclusive OR</strong>, written XOR. It gives 1 when exactly
+              one vote is 1.
+            </p>
+            <p>
+              Take the case <i>A</i> = 1 and <i>B</i> = 0. The first gate, <i>p</i>,
+              gives 1. Watch the wire coming out of it split. One branch meets
+              <i>A</i>, giving NAND(1, 1) = 0. The other meets <i>B</i>, giving
+              NAND(0, 1) = 1. The last gate receives 0 and 1, so the answer is 1.
+              The voters disagree.
+            </p>
+          </div>
+          <figure id="circuit" class="lab" aria-labelledby="xc-title">
+            <div class="labtitle" id="xc-title">
+              Fig. 04 / Four NAND gates make XOR
+            </div>
+            <p class="xc-guide">
+              XOR asks whether the inputs differ. Tap A or B to change a bit,
+              predict the answer, then follow the red wire one pulse at a time.
+            </p>
+            <div class="xc-bar">
+              <div class="xc-switches" role="group" aria-label="XOR inputs">
+                <button class="action" id="xc-a" type="button" aria-pressed="true">
+                  A <span>1</span>
+                </button>
+                <button class="action" id="xc-b" type="button" aria-pressed="false">
+                  B <span>0</span>
+                </button>
+              </div>
+              <div class="xc-final">
+                Final bit <output id="xc-answer">—</output>
+              </div>
+            </div>
+
+            <svg
+              viewBox="0 0 440 218"
+              role="img"
+              aria-labelledby="xc-svg-title xc-description"
+              id="xc-map"
+            >
+              <title id="xc-svg-title">
+                Four NAND gates wired from left to right
+              </title>
+              <desc id="xc-description">
+                A and B control gate p. A and p control q. B and p control r. The
+                outputs of q and r control z.
+              </desc>
+              <g class="xc-links">
+                <path id="xc-ap" d="M37 32H59Q69 32 69 42V88Q69 98 79 98H90" />
+                <path
+                  id="xc-bp"
+                  d="M37 186H59Q69 186 69 176V130Q69 120 79 120H90"
+                />
+                <path id="xc-aq" d="M37 32H216" />
+                <path
+                  id="xc-pq"
+                  d="M166 109H181Q191 109 191 99V64Q191 54 201 54H216"
+                />
+                <path id="xc-br" d="M37 186H216" />
+                <path
+                  id="xc-pr"
+                  d="M166 109H181Q191 109 191 119V154Q191 164 201 164H216"
+                />
+                <path
+                  id="xc-qz"
+                  d="M292 43H306Q316 43 316 53V88Q316 98 326 98H343"
+                />
+                <path
+                  id="xc-rz"
+                  d="M292 175H306Q316 175 316 165V130Q316 120 326 120H343"
+                />
+                <path id="xc-exit" d="M419 109H437" />
+              </g>
+              <g class="xc-source" transform="translate(20 32)">
+                <circle r="17" />
+                <text y="1">A</text>
+              </g>
+              <g class="xc-source" transform="translate(20 186)">
+                <circle r="17" />
+                <text y="1">B</text>
+              </g>
+              <g id="xc-nodes"></g>
+              <circle id="xc-token" r="4.5" fill="var(--red)" visibility="hidden" />
+            </svg>
+
+            <div class="xc-key">
+              <span><i class="xc-live"></i>Control wire</span>
+              <span><i class="xc-ready"></i>Ready</span>
+              <span>— &nbsp;Pending</span>
+            </div>
+            <div class="xc-panel">
+              <div class="xc-meta">
+                <span id="xc-position">Pulse 0 of 8</span>
+                <span id="xc-gate">Gate p</span>
+              </div>
+              <div id="xc-meter" aria-hidden="true"></div>
+              <div id="xc-action">
+                Each gate starts with three fresh coordinates.
+              </div>
+              <div class="xc-values" aria-label="Active workspace">
+                <div>Reservoir <span id="xc-reservoir">−8</span></div>
+                <div>Middle <span id="xc-middle">1</span></div>
+                <div>Output <span id="xc-output">1</span></div>
+              </div>
+            </div>
+
+            <div class="xc-controls" role="group" aria-label="Circuit playback">
+              <button type="button" class="filled" id="xc-play">Play</button>
+              <button type="button" class="action" id="xc-back">Back</button>
+              <button type="button" class="action" id="xc-step">Step</button>
+              <button type="button" class="action" id="xc-reset">Reset</button>
+            </div>
+            <span class="xc-sr" role="status" id="xc-announce"></span>
+            <figcaption>
+              Each box uses two pulses. The numbers show the underlying signals
+              rounded for display. The next gate receives the full signal. Only the
+              final bit uses a threshold, after pulse eight.
+            </figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>
+              Try both votes at 1. The first gate now gives 0. That single zero
+              keeps the two middle outputs at 1. Their NAND is 0, just as it should
+              be when the voters agree.
+            </p>
+            <p>
+              The little numbers in the diagram are there for us. The simulation
+              passes the full numerical value to the next pair. The schedule of
+              eight pulses is fixed before the votes arrive.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Why introduce a third wire at all?</summary>
+            <div class="copy">
+              <p>
+                Suppose you take any fixed list of linear squeezes, preload
+                constants and read one final coordinate with a threshold. The whole
+                list still gives an affine score <i>f</i>(<i>a</i>, <i>b</i>) = α<i
+                  >a</i
+                >
+                + β<i>b</i>
+                + γ. Absorb the threshold into γ.
+              </p>
+              <p>
+                To compute XOR, both scores for disagreement must be positive, while
+                both scores for agreement must be nonpositive. But
+              </p>
+              <div class="eq">
+                <span class="term"><i>f</i>(0, 1) + <i>f</i>(1, 0)</span> =
+                <span class="term"><i>f</i>(0, 0) + <i>f</i>(1, 1).</span>
+              </div>
+              <p>
+                The left would be positive and the right at most zero. Impossible.
+                Letting a wire set the mixing rate gives us a nonlinear dependence
+                on the inputs inside the circuit. This argument assumes ordinary
+                input coordinates, fixed auxiliary constants and a single affine
+                threshold readout.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="universal">
+          <div class="copy">
+            <div class="kicker">05 / Universality</div>
+            <h2>One ingredient is enough</h2>
+            <p>
+              Try plugging the same bit into both controls of a gate. If it’s 0, you
+              get 1. If it’s 1, you get 0. You’ve built <strong>NOT</strong>.
+            </p>
+            <p>
+              Now put a NOT after a NAND. You’ve undone the final flip, which gives
+              <strong>AND</strong>. For <strong>OR</strong>, flip each input before
+              feeding it to NAND. The output can only be 0 when the original inputs
+              were both 0.
+            </p>
+            <div class="eq major">
+              <span class="term">NAND(¬<i>a</i>, ¬<i>b</i>)</span> =
+              <span class="term"><i>a</i> OR <i>b</i></span>
+            </div>
+            <p>
+              That little hook ¬ means NOT. You’ve just wired up one of De Morgan’s
+              laws.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>See both of De Morgan’s laws on the same two wires</summary>
+            <div class="copy">
+              <p>
+                Write <i>N</i>(<i>a</i>, <i>b</i>) for the signal produced by our
+                two pulses. Sending the same wire to both controls gives
+                <i>N</i>(<i>a</i>, <i>a</i>) = 1 − <i>a</i>. This works because a
+                bit squared is the same bit.
+              </p>
+              <p>
+                Start with the two original wires. The first identity says the light
+                is on whenever at least one input is off.
+              </p>
+              <div class="eq">
+                ¬(<i>a</i> AND <i>b</i>) = (¬<i>a</i>) OR (¬<i>b</i>).
+              </div>
+              <p>
+                Both sides equal 1 − <i>ab</i>. Next, feed the two inverted wires
+                into the same gate. That yields OR, since 1 − (1 − <i>a</i>)(1 −
+                <i>b</i>) vanishes only when both inputs are 0. Invert that output
+                once more and we get the second identity.
+              </p>
+              <div class="eq">
+                ¬(<i>a</i> OR <i>b</i>) = (¬<i>a</i>) AND (¬<i>b</i>).
+              </div>
+              <p>
+                Both sides now equal (1 − <i>a</i>)(1 − <i>b</i>). These identities
+                concern the output bits. Two circuits with identical outputs can
+                leave different values on their spare wires.
+              </p>
+            </div>
+          </details>
+          <div class="copy">
+            <h3>From a list of answers to a machine</h3>
+            <p>
+              Imagine writing down every possible input and the bit you want back.
+              Circle the rows that should produce 1. For each circled row, build a
+              detector. To detect the row (0, 1), for example, use
+              <strong>(NOT A) AND B</strong>. Only that row turns its detector on.
+            </p>
+            <p>
+              Finally, OR the detectors together. If any detector lights up, the
+              answer is 1. This recipe works for any finite number of bits. You’ll
+              get to try it on all sixteen two-input rules in the
+              <a href="#compiler">last experiment</a>.
+            </p>
+            <blockquote class="pull">
+              One NAND becomes two timed exchanges. An entire circuit becomes a
+              timetable.
+            </blockquote>
+            <h3>How much room does the timetable need?</h3>
+            <p>
+              Take a circuit with <i>n</i> input wires, <i>g</i> NAND gates, one
+              output and no feedback loops. Give each gate three private wires, all
+              initialized before the run. Keep the old wires in place. Run each gate
+              after the ones it depends on.
+            </p>
+          </div>
+          <div class="copy">
+            <dl class="accounting">
+              <div>
+                <dt>Signal coordinates</dt>
+                <dd><i>n</i> + 3<i>g</i></dd>
+              </div>
+              <div>
+                <dt>Scheduled pulses</dt>
+                <dd>2<i>g</i></dd>
+              </div>
+              <div>
+                <dt>Elapsed time, one pulse at a time</dt>
+                <dd><i>g</i> ln 3</dd>
+              </div>
+              <div>
+                <dt>Intermediate readouts</dt>
+                <dd>0</dd>
+              </div>
+              <div>
+                <dt>Final readouts</dt>
+                <dd>1</dd>
+              </div>
+            </dl>
+            <p>
+              For our four-gate XOR that’s 14 coordinates and eight pulses. The
+              final reader reports 1 if the output exceeds ½, and 0 otherwise.
+            </p>
+            <p>
+              The space grows linearly <em>with the size of the given circuit</em>.
+              A truth table on <i>n</i> inputs already has 2<sup><i>n</i></sup>
+              rows. Building a circuit from that table can still take exponential
+              space in <i>n</i>.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Proof by induction and the cost of keeping old wires</summary>
+            <div class="copy">
+              <p>
+                Initially the inputs are valid control bits and every unused triple
+                equals (−8, 1, 1). Assume every completed gate holds the correct bit
+                in its output slot. The next pair of controls must be inputs or
+                completed outputs. By the two-pulse calculation, the new gate emits
+                their NAND. It changes only its own triple. The assumption therefore
+                holds for one more gate. This proves the claim for every finite
+                acyclic circuit in this model.
+              </p>
+              <p>
+                The circuit can use another signal as a control repeatedly. The
+                clock has to select the right three wires at each step. We assume
+                ideal routing, isolation between pulses and an external clock. No
+                intermediate measurement is required. The schedule is supplied from
+                outside the system.
+              </p>
+              <p>
+                The full state keeps the input wires and all the used workspace. For
+                a given control, each finite pulse multiplies a difference by a
+                strictly positive number and preserves its mean. So in exact
+                arithmetic we can reconstruct both old values by dividing out that
+                factor. The inverse generally expands the difference and lies
+                outside our allowed operations.
+              </p>
+              <p>
+                This explains how a many-to-one logical function can arise from an
+                injective evolution. We read one coordinate and ignore the rest.
+                Preparing or recycling that workspace is a separate problem.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="cost">
+          <div class="copy">
+            <div class="kicker">06 / Resources</div>
+            <h2>Why did we have to start at −8?</h2>
+            <p>
+              The light has to fall by one unit when both controls are on. The
+              second exchange passes on a third of the change made by the first. The
+              first passes on a third of the original gap. Working backwards, we
+              need a gap of
+              <strong>1 × 3 × 3 = 9</strong>. Nine below 1 is −8.
+            </p>
+            <p>
+              Suppose we leave each pair connected for longer. Now we can cover more
+              of the gap with each exchange. How close to 1 could the starting
+              reservoir be?
+            </p>
+            <p>
+              Call the fraction moved by each wire during an active pulse λ,
+              pronounced “lambda”. Two passes deliver a fraction λ² of the original
+              gap. So the reservoir must start at
+            </p>
+            <div class="eq"><i>p</i> = 1 − 1/λ².</div>
+            <p>
+              At our original speed, the three starting wires hold (64 + 1 + 1)/2 =
+              <strong>33 units</strong> of quadratic energy. Try changing the time
+              and see what it takes to keep the same truth table.
+            </p>
+          </div>
+          <figure class="lab" id="frontierLab" aria-labelledby="frontierTitle">
+            <div id="frontierTitle" class="labtitle">
+              Fig. 05 / What does speed cost?
+            </div>
+            <p class="frontier-prompt">
+              Try halving the time. How much more energy must the workspace hold at
+              the start? The gate still computes exactly the same NAND.
+            </p>
+
+            <div class="frontier-pair">
+              <svg
+                id="frontierChart"
+                viewBox="0 0 434 322"
+                role="img"
+                aria-labelledby="frontierName frontierDescription"
+              >
+                <title id="frontierName">
+                  Initial energy versus the duration of a NAND gate
+                </title>
+                <desc id="frontierDescription">
+                  A decreasing curve approaches 5.5 units for long pulses. At the
+                  original duration the workspace stores 33 units.
+                </desc>
+                <text x="63" y="18" class="frontier-axis">
+                  Initial workspace energy
+                </text>
+                <g id="frontierGrid"></g>
+                <path
+                  id="frontierCurve"
+                  fill="none"
+                  stroke="var(--blue)"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                ></path>
+                <path
+                  id="frontierGuides"
+                  fill="none"
+                  stroke="var(--red)"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 4"
+                ></path>
+                <g id="frontierLimit">
+                  <path stroke="var(--muted)" stroke-dasharray="4 4"></path>
+                  <text x="72" fill="var(--muted)">Limit of 5.5</text>
+                </g>
+                <circle
+                  id="frontierPoint"
+                  r="7.5"
+                  fill="var(--red)"
+                  stroke="var(--paper)"
+                  stroke-width="2.5"
+                ></circle>
+                <text x="240" y="314" text-anchor="middle" class="frontier-axis">
+                  Gate time relative to the original
+                </text>
+              </svg>
+
+              <div class="frontier-panel">
+                <label for="frontierTime">
+                  <span>Gate time</span>
+                  <output id="frontierFactor" for="frontierTime">1.00×</output>
+                </label>
+                <input
+                  id="frontierTime"
+                  type="range"
+                  min="20"
+                  max="400"
+                  step="1"
+                  value="100"
+                  aria-describedby="frontierHelp"
+                />
+                <div
+                  class="frontier-presets"
+                  role="group"
+                  aria-label="Preset gate times"
+                >
+                  <button type="button" class="action" data-duration="50">
+                    Half
+                  </button>
+                  <button type="button" class="action" data-duration="100">
+                    Original
+                  </button>
+                  <button type="button" class="action" data-duration="200">
+                    Double
+                  </button>
+                </div>
+
+                <dl>
+                  <div>
+                    <dt>Total time 2<i>T</i></dt>
+                    <dd id="frontierTotal">1.099</dd>
+                  </div>
+                  <div>
+                    <dt>Mixing fraction λ</dt>
+                    <dd id="frontierMix">⅓</dd>
+                  </div>
+                  <div>
+                    <dt>Reservoir <i>p</i></dt>
+                    <dd id="frontierReservoir">−8</dd>
+                  </div>
+                </dl>
+
+                <div class="frontier-reading" aria-live="polite" aria-atomic="true">
+                  <span>Initial energy</span>
+                  <strong id="frontierEnergy">33</strong>
+                  <span id="frontierCompare"
+                    >The starting point for comparison.</span
+                  >
+                </div>
+              </div>
+            </div>
+            <figcaption id="frontierHelp">
+              Drag across the curve or use the slider. Each step from 10 to 100 to
+              1,000 on the vertical axis multiplies energy by ten. This curve gives
+              the stored energy of three starting coordinates for two equal pulses.
+              The amount dissipated during a run depends on the inputs.
+            </figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>
+              Even if you wait forever, the two values can only meet in the middle.
+              That puts a limit of ½ on λ. The smallest starting gap we can approach
+              is therefore 4. The reservoir approaches −3 and the initial energy
+              approaches 5.5 units.
+            </p>
+            <p>
+              That limit belongs to this particular two-pulse design with the other
+              two wires fixed at 1. A different design might have a different price.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Could an unequal split of the same time save energy?</summary>
+            <div class="copy">
+              <p>
+                Let the active pulses last <i>T</i>₁ and <i>T</i>₂, with their sum
+                fixed. Set <i>r</i> = e<sup>−2T₁</sup> and <i>s</i> =
+                e<sup>−2T₂</sup>. Their product is fixed. The fraction delivered in
+                two steps is
+              </p>
+              <div class="eq">λ₁λ₂ = (1 − <i>r</i> − <i>s</i> + <i>rs</i>)/4.</div>
+              <p>
+                To make that as large as possible, minimize <i>r</i> + <i>s</i>. The
+                arithmetic–geometric mean inequality gives <i>r</i> + <i>s</i> ≥
+                2√(<i>rs</i>), with equality only when the two are equal. Equal
+                times thus require the least negative reservoir and the least
+                starting energy in this design.
+              </p>
+              <p>
+                For a common duration <i>T</i>, λ = (1 − e<sup>−2T</sup>)/2. As
+                <i>T</i> tends to zero, λ behaves like <i>T</i>. The starting
+                workspace energy grows like 1/(2<i>T</i>⁴).
+              </p>
+            </div>
+          </details>
+          <div class="copy">
+            <h3>The same answer can have two prices</h3>
+            <p>
+              We’ve been counting what we put in. Now count what disappears during a
+              run. Return to the original pulse length. With input (1, 0), the first
+              pair loses 18 units, and the second pair stands still. Swap the inputs
+              to (0, 1). The first pair stands still and the second just mixes 1
+              with 1.
+            </p>
+            <p>Same output bit. One run loses 18 units. The other loses zero.</p>
+            <div class="eq major">Energy lost = 18<i>a</i> + 2<i>ab</i></div>
+            <p>
+              That suggests a practical choice when laying out a circuit. If you
+              know which input is less often 1, connect that one to the first
+              control. Make that choice once, before any inputs arrive. The Boolean
+              function is unchanged.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Where do the 18 and the 2 come from?</summary>
+            <div class="copy">
+              <p>
+                Write the pair as <i>m</i> + <i>d</i>/2 and <i>m</i> − <i>d</i>/2.
+                Its energy is <i>m</i>² + <i>d</i>²/4. An active pulse preserves the
+                mean <i>m</i> and divides the difference <i>d</i> by three. It
+                therefore dissipates
+              </p>
+              <div class="eq"><i>d</i>²/4 − <i>d</i>²/36 = 2<i>d</i>²/9.</div>
+              <p>
+                The first gap has magnitude 9 when the first control fires, costing
+                18. The second gap has magnitude 3 only if the first pulse acted.
+                Closing it costs 2 when the second control also fires.
+              </p>
+              <p>
+                Exchanging the two controls changes the expected loss by 18 times
+                the difference between their probabilities of being 1. The joint
+                term cancels even for correlated inputs. This exchanges the control
+                assignments while keeping the order of the two pairs fixed.
+              </p>
+              <p>
+                For the whole circuit, the initial energy is at most <i>n</i>/2 +
+                33<i>g</i>. Total dissipation is the sum of the individual gate
+                losses. Both counts omit the external clock, routing, preparation
+                and reset.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="accuracy">
+          <div class="copy">
+            <div class="kicker">07 / Accuracy</div>
+            <h2>What if a 1 arrives as 0.99?</h2>
+            <p>
+              An exact answer on paper is a good start. Real numbers in a long
+              calculation tend to stray. If the first answer misses by a little,
+              will the next miss by more?
+            </p>
+            <p>
+              Let’s give each bit an accepted range, or <strong>band</strong>.
+              Anything from −0.10 to 0.10 counts as a good zero. Anything from 0.97
+              to 1.03 counts as a good one.
+            </p>
+            <p>
+              These bands are promises we’ll check on paper. The ideal machine
+              passes the signal on unchanged. In particular, 0.99 drives the next
+              exchange at a rate of 0.99².
+            </p>
+            <p>
+              After every completed gate we’ll also let an adversary add or subtract
+              up to 0.01 from its output. Can we promise that whatever came in, the
+              next gate will still get a good input?
+            </p>
+          </div>
+          <figure class="lab" id="noise" aria-labelledby="noiseTitle">
+            <div class="labtitle" id="noiseTitle">
+              Fig. 06 / How much error can the next gate accept?
+            </div>
+            <p class="ns-intro" id="noiseIntro">
+              Let each input vary anywhere inside its band. After both pulses, add
+              an error of up to ε in either direction. Increase ε and watch which
+              output first slips outside the band for the next gate.
+            </p>
+            <div class="ns-controls">
+              <div class="ns-slider">
+                <label for="noiseEps">
+                  Maximum added error
+                  <output id="noiseValue" for="noiseEps">±0.010</output>
+                </label>
+                <input
+                  id="noiseEps"
+                  type="range"
+                  min="0"
+                  max="0.05"
+                  step="0.001"
+                  value="0.01"
+                  aria-describedby="noiseIntro"
+                />
+              </div>
+              <div
+                class="ns-buttons"
+                role="group"
+                aria-label="Example error bounds"
+              >
+                <button class="action" id="noiseReset" type="button">
+                  Reset to 0.01
+                </button>
+                <button class="action" id="noiseTry" type="button">Try 0.02</button>
+              </div>
+            </div>
+            <div class="ns-legend" aria-hidden="true">
+              <span><i class="ns-swatch ns-allowed"></i>Accepted band</span>
+              <span><i class="ns-swatch ns-inside"></i>Possible outputs</span>
+              <span><i class="ns-swatch ns-outside"></i>Outside band</span>
+            </div>
+            <div class="ns-plots">
+              <div class="ns-row" id="noise00">
+                <div class="ns-pair">0, 0 <span>→ 1</span></div>
+                <div class="ns-axis" aria-hidden="true">
+                  <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                    <rect class="ns-band" y="0" height="32" />
+                    <path class="ns-edges" vector-effect="non-scaling-stroke" />
+                    <rect class="ns-bar" y="12" height="8" />
+                    <rect class="ns-lower" y="12" height="8" />
+                    <rect class="ns-upper" y="12" height="8" />
+                    <path class="ns-ticks" vector-effect="non-scaling-stroke" />
+                  </svg>
+                  <div class="ns-labels"><span>0.97</span><span>1.03</span></div>
+                </div>
+                <div class="ns-numbers">
+                  <span class="ns-range"></span>
+                  <span class="ns-result"></span>
+                </div>
+              </div>
+              <div class="ns-row" id="noise01">
+                <div class="ns-pair">0, 1 or 1, 0 <span>→ 1</span></div>
+                <div class="ns-axis" aria-hidden="true">
+                  <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                    <rect class="ns-band" y="0" height="32" />
+                    <path class="ns-edges" vector-effect="non-scaling-stroke" />
+                    <rect class="ns-bar" y="12" height="8" />
+                    <rect class="ns-lower" y="12" height="8" />
+                    <rect class="ns-upper" y="12" height="8" />
+                    <path class="ns-ticks" vector-effect="non-scaling-stroke" />
+                  </svg>
+                  <div class="ns-labels"><span>0.97</span><span>1.03</span></div>
+                </div>
+                <div class="ns-numbers">
+                  <span class="ns-range"></span>
+                  <span class="ns-result"></span>
+                </div>
+              </div>
+              <div class="ns-row" id="noise11">
+                <div class="ns-pair">1, 1 <span>→ 0</span></div>
+                <div class="ns-axis" aria-hidden="true">
+                  <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                    <rect class="ns-band" y="0" height="32" />
+                    <path class="ns-edges" vector-effect="non-scaling-stroke" />
+                    <rect class="ns-bar" y="12" height="8" />
+                    <rect class="ns-lower" y="12" height="8" />
+                    <rect class="ns-upper" y="12" height="8" />
+                    <path class="ns-ticks" vector-effect="non-scaling-stroke" />
+                  </svg>
+                  <div class="ns-labels"><span>−0.10</span><span>0.10</span></div>
+                </div>
+                <div class="ns-numbers">
+                  <span class="ns-range"></span>
+                  <span class="ns-result"></span>
+                </div>
+              </div>
+            </div>
+            <div id="noiseReport" aria-live="polite" aria-atomic="true">
+              <strong id="noiseVerdict"></strong>
+              <p id="noiseReason"></p>
+            </div>
+            <figcaption>
+              Each row zooms in on the expected bit. The last row uses a wider
+              scale. The bars cover every possible output for these input bands,
+              with endpoints displayed to four decimal places. A spill means the
+              same guarantee can no longer be passed to the next gate. The final bit
+              could still be correct.
+            </figcaption>
+          </figure>
+
+          <div class="copy">
+            <p>
+              With the original error of 0.01, every bar fits. This is stronger than
+              getting the correct answer just once. Every allowed output is itself
+              an allowed input to the next gate. We can repeat that argument for any
+              finite number of gates.
+            </p>
+            <p>
+              Notice how much room we gave zero. When the control is near zero,
+              squaring makes its effect tiny. A small error around 1 changes the
+              mixing rate much more. That’s why the two bands can have different
+              widths.
+            </p>
+          </div>
+          <details class="math-note">
+            <summary>Check every possible error without sampling</summary>
+            <div class="copy">
+              <p>
+                With exact initial workspace (−8, 1, 1), the two-pulse output for
+                arbitrary real controls is
+              </p>
+              <div class="eq">
+                <i>F</i>(<i>a</i>, <i>b</i>) = 1 − φ(<i>a</i>)φ(<i>b</i>),
+              </div>
+              <div class="eq">φ(<i>x</i>) = (3/2) (1 − 3<sup>−x²</sup>).</div>
+              <p>
+                Each pulse contributes its fraction λ(<i>x</i>, <i>T</i>). The
+                original gap is nine, so the light falls by 9λ(<i>a</i>,
+                <i>T</i>)λ(<i>b</i>, <i>T</i>). This gives the product above since φ
+                = 3λ.
+              </p>
+              <p>
+                The function φ is even and grows with absolute value. On the zero
+                band it lies between 0 and 0.0164. On the one band it lies between
+                0.9664 and 1.0324, using outward rounding.
+              </p>
+              <ul>
+                <li>
+                  With a zero among the inputs, the distance from 1 is at most
+                  0.0164 × 1.0324 + 0.01 &lt; 0.027.
+                </li>
+                <li>
+                  With two ones, the perturbed output lies between 1 − 1.0324² −
+                  0.01 and 1 − 0.9664² + 0.01. Both endpoints are inside [−0.077,
+                  0.077].
+                </li>
+              </ul>
+              <p>
+                This guarantee assumes precise pulse times, exact initial workspace,
+                no drift in storage and one bounded additive error per newly
+                produced output. The added error could inject energy. A physical
+                implementation would also have to account for timing noise and
+                imperfect coupling.
+              </p>
+            </div>
+          </details>
+        </section>
+        <section class="chapter" id="challenge">
+          <div class="copy">
+            <div class="kicker">08 / Your turn</div>
+            <h2>Invent a gate</h2>
+            <p>
+              So far, I’ve picked the questions. Now you get to choose what the
+              machine should do.
+            </p>
+            <p>
+              Pick four answers, one for each row. The diagram below translates your
+              rule into a list of NAND gates. Choose a pair of inputs and follow the
+              resulting calculation. Try making the output copy <i>A</i> and ignore
+              <i>B</i>. Can you do it by changing just two rows of XOR?
+            </p>
+          </div>
+          <figure class="lab" id="compiler" aria-labelledby="designTitle">
+            <div id="designTitle" class="labtitle">
+              Fig. 07 / From a truth table to a pulse schedule
+            </div>
+            <p class="hint">
+              Tap a bit in the “Want” column to change your rule. Pick a row to see
+              which signals each gate receives. All four rows run automatically.
+            </p>
+            <div class="lineup compiler-top">
+              <div class="buttons" role="group" aria-label="Load a truth table">
+                <button class="action" data-mask="6">XOR</button>
+                <button class="action" data-mask="1">AND</button>
+                <button class="action" data-mask="7">OR</button>
+                <button class="action" data-mask="14">NAND</button>
+              </div>
+              <output id="functionName" aria-label="Function"></output>
+            </div>
+            <div class="compiler-layout">
+              <table id="targets">
+                <caption class="visually-hidden">
+                  Select an input and edit its desired output
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Input</th>
+                    <th scope="col">Want</th>
+                    <th scope="col">Got</th>
+                    <th scope="col">Loss</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">
+                      <button class="action" data-case="0">0, 0</button>
+                    </th>
+                    <td><button class="action" data-target="0">0</button></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <button class="action" data-case="1">0, 1</button>
+                    </th>
+                    <td><button class="action" data-target="1">1</button></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <button class="action" data-case="2">1, 0</button>
+                    </th>
+                    <td><button class="action" data-target="2">1</button></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <button class="action" data-case="3">1, 1</button>
+                    </th>
+                    <td><button class="action" data-target="3">0</button></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="run-pane">
+                <div id="caseHeading"></div>
+                <ol id="program"></ol>
+              </div>
+            </div>
+            <dl class="balances" id="machineSize">
+              <div>
+                <dt>Gates</dt>
+                <dd id="gateCount"></dd>
+              </div>
+              <div>
+                <dt>Pulses</dt>
+                <dd id="pulseCount"></dd>
+              </div>
+              <div>
+                <dt>Wires</dt>
+                <dd id="wireCount"></dd>
+              </div>
+              <div>
+                <dt>Rows correct</dt>
+                <dd id="matchCount"></dd>
+              </div>
+            </dl>
+            <p class="guide" id="buildNote" aria-live="polite"></p>
+            <figcaption>
+              Each line in the schedule stands for two mixing pulses. A letter or a
+              gate number identifies the wire supplying a control. The loss column
+              reports the decrease in quadratic energy during the entire run. Only
+              the final wire is compared with ½.
+            </figcaption>
+          </figure>
+          <details class="math-note">
+            <summary>
+              Why can this recipe use more gates than our XOR diagram?
+            </summary>
+            <div class="copy">
+              <p>
+                Here the machine builds a detector for each selected row and
+                combines the detectors. It skips double negatives and shares
+                repeated expressions. For XOR it separately detects (0, 1) and (1,
+                0). The earlier four-gate version shares the first result,
+                NAND(<i>A</i>,
+                <i>B</i>), in a cleverer way.
+              </p>
+              <p>
+                For an empty selection we need a reliable 0. NAND(<i>A</i>, NOT
+                <i>A</i>) makes a constant 1, which we flip. So even a rule with no
+                selected rows needs no new kind of operation.
+              </p>
+              <p>
+                Both constructions are valid. Finding the fewest pulses or the least
+                loss for a given task is a different optimization problem.
+              </p>
+            </div>
+          </details>
+
+          <div class="copy">
+            <p>
+              We started with nine coins. We gave one number control over how two
+              others move. Two such exchanges produced a wire that could control
+              another exchange, and that’s where the whole construction opened up.
+            </p>
+            <blockquote class="pull">
+              The answer to one question can set the speed of the next calculation.
+            </blockquote>
+            <p>
+              In <a href="index.html">Part I</a>, a red dot remembered the order of
+              a sequence of squeezes. Here a wire does something more. It gets to
+              operate the next press.
+            </p>
+          </div>
+        </section>
+        <section class="chapter" id="sources">
+          <div class="copy">
+            <div class="kicker">09 / Sources</div>
+            <h2>Where this fits</h2>
+            <p>
+              There’s a long history of making logic out of controlled interactions.
+              The useful question when comparing two machines is what one step is
+              allowed to do, what it leaves behind and how the next step gets its
+              input.
+            </p>
+            <p>
+              In this essay I’ve worked out one particular recipe. A stored real
+              signal sets the rate of partial equilibration between two others. A
+              fixed schedule of two such interactions, with signed workspace (−8, 1,
+              1), implements NAND. The calculation gives an explicit circuit
+              construction and an error bound under the stated assumptions. I make
+              no claim of historical priority.
+            </p>
+          </div>
+          <div class="source-list">
+            <ol class="ledger">
+              <li>
+                <time>1982</time>
+                <div>
+                  <a href="https://doi.org/10.1007/BF01857727"
+                    >Edward Fredkin and Tommaso Toffoli, Conservative Logic</a
+                  >
+                  <p>
+                    A control bit can exchange two other bits. Auxiliary constants
+                    make that operation computationally universal. In our
+                    construction the controlled pair moves partway toward equality
+                    and retains a smaller difference.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2006</time>
+                <div>
+                  <a href="https://web.stanford.edu/~boyd/papers/pdf/gossip.pdf"
+                    >Stephen Boyd, Arpita Ghosh, Balaji Prabhakar and Devavrat Shah,
+                    Randomized Gossip Algorithms</a
+                  >
+                  <p>
+                    Pairwise averaging is a standard way for nodes in a network to
+                    reach agreement. Here we stop each exchange at a prescribed time
+                    and exploit the remaining disagreement.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2016</time>
+                <div>
+                  <a href="https://arxiv.org/abs/1607.00394"
+                    >Matteo Lostaglio, Álvaro M. Alhambra and Christopher Perry,
+                    Elementary Thermal Operations</a
+                  >
+                  <p>
+                    Two-level transformations and partial thermalization give a
+                    related mathematical setting. Our signed signals need no
+                    interpretation as probabilities or physical populations.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2018</time>
+                <div>
+                  <a href="https://arxiv.org/abs/1808.06969"
+                    >Samuel J. Ellis, Titus H. Klinge and James I. Lathrop, Robust
+                    Chemical Circuits</a
+                  >
+                  <p>
+                    A close precedent for the handoff between gates. Catalytic
+                    inputs let one signal feed multiple downstream gates. The
+                    authors build NAND and prove robustness under composition for
+                    their reaction networks. The interval calculation above concerns
+                    our own pulse model.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <time>2019</time>
+                <div>
+                  <a href="https://arxiv.org/abs/1908.11510"
+                    >Matthew Egbert, Jean-Sébastien Gagnon and Juan Pérez-Mercader,
+                    From Chemical Soup to Computing Circuit</a
+                  >
+                  <p>
+                    The authors use a spatial and temporal schedule of external
+                    conditions to orchestrate chemical logic. Our external clock has
+                    the simpler job of picking the next triple of wires.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="end-credit">
+            <p>
+              Written by Sethu Iyer. Dates for preprints refer to the first arXiv
+              submission. The diagrams evaluate the pulse equations locally. Labels
+              are rounded for display. All seven experiments work offline once the
+              page is saved.
+            </p>
+            <p>
+              <a href="index.html#logic-sources"
+                >More reading on dissipative logic in Part I</a
+              >
+            </p>
+            <p>
+              <a href="index.html"
+                >← Part I &nbsp; How to Manufacture the Imaginary Unit by Squeezing
+                Space</a
+              >
+            </p>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <div class="frame lineup">
+        <span>Sethu Iyer &nbsp; / &nbsp; Part 02</span>
+        <div class="buttons">
+          <a href="index.html">← Read Part I</a>
+          <a href="part2.html" download="part2.html" id="downloadEssay"
+            >Save for offline reading</a
+          >
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (() => {
+        "use strict";
+        const byId = (id) => document.getElementById(id);
+        const attr = (el, k, v) => el.setAttribute(k, v);
+        const clip = (x) => Math.max(0, Math.min(1, x));
+        if (location.protocol === "file:") byId("downloadEssay").hidden = true;
+        /* A standalone file has no need to send reading or preference data anywhere. */
+        const theme = byId("theme");
+        const root = document.documentElement;
+        function syncTheme() {
+          attr(theme, "aria-pressed", root.dataset.theme === "dark");
+        }
+        syncTheme();
+        theme.addEventListener("click", () => {
+          root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+          syncTheme();
+          try {
+            localStorage.setItem("squeeze-theme", root.dataset.theme);
+          } catch {
+            // The theme still works for this reading session.
+          }
+        });
+        const contents = byId("contents");
+        const menu = byId("menuToggle");
+        function showMenu(open) {
+          contents.hidden = !open;
+          attr(menu, "aria-expanded", open);
+        }
+        menu.addEventListener("click", () => showMenu(contents.hidden));
+        document.addEventListener("click", (event) => {
+          if (!menu.contains(event.target)) showMenu(false);
+        });
+        document.addEventListener("focusin", (event) => {
+          if (!contents.contains(event.target) && event.target !== menu)
+            showMenu(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !contents.hidden) {
+            showMenu(false);
+            menu.focus();
+          }
+        });
+        function scrollProgress() {
+          const length = Math.max(1, root.scrollHeight - window.innerHeight);
+          byId("readBar").style.transform =
+            "scaleX(" + clip(window.scrollY / length) + ")";
+        }
+        window.addEventListener("scroll", scrollProgress, { passive: true });
+        window.addEventListener("resize", scrollProgress);
+        document.addEventListener("toggle", scrollProgress, true);
+        scrollProgress();
+      })();
+    </script>
+    <script>
+      /* The same continuous equations drive the cover, number line and NAND. */
+      (() => {
+        "use strict";
+        const get = (id) => document.getElementById(id);
+        const set = (id, t) => (get(id).textContent = t);
+        const attr = (id, k, v) => get(id).setAttribute(k, v);
+        const clamp = (n, l, h) => Math.max(l, Math.min(h, n));
+        function fmt(v, precision = 2) {
+          return String(+v.toFixed(precision)).replace("-", "−");
+        }
+        function shape(parent, tag, attrs, caption) {
+          const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          if (caption !== undefined) el.textContent = caption;
+          get(parent).append(el);
+          return el;
+        }
+        const duration = Math.log(3) / 2;
+        function pulse(u, v, x, portion = 1) {
+          const fraction = -Math.expm1(-2 * x * x * duration * portion) / 2;
+          const moved = (u - v) * fraction;
+          return [u - moved, v + moved];
+        }
+
+        // Fig. 1. Fine curves are the same flow for other pairs with mean 4.5.
+        const timeX = (t) => 69 + 402 * t;
+        const ey = (y) => 336 - 32 * y;
+        for (let i = 0; i <= 8; i++) {
+          const x = timeX(i / 8);
+          shape("frontGrid", "path", { d: "M" + x + " 48V336" });
+        }
+        for (let i = 0; i <= 6; i++) {
+          const y = ey(i * 1.5);
+          if (i !== 3) shape("frontGrid", "path", { d: "M69 " + y + "H471" });
+        }
+        function orbit(start) {
+          const path = [];
+          for (let j = 0; j <= 100; j++) {
+            const t = j / 100;
+            const [value] = pulse(start, 9 - start, 1, t);
+            path.push(
+              (j === 0 ? "M" : "L") +
+                timeX(t).toFixed(2) +
+                " " +
+                ey(value).toFixed(2),
+            );
+          }
+          return path.join(" ");
+        }
+        for (let j = 1; j < 30; j++) {
+          if (j === 15) continue;
+          shape("frontFan", "path", {
+            d: orbit((9 * j) / 30),
+            "stroke-width": 1.1,
+            opacity: 0.14 + 0.38 * Math.abs(j / 15 - 1),
+          });
+        }
+        attr("frontUpper", "d", orbit(9));
+        attr("frontLower", "d", orbit(0));
+        const seek = get("introSeek");
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let playID = 0;
+        let firstPlay = true;
+        function showIntro(t) {
+          const [hi, lo] = pulse(9, 0, 1, t);
+          attr("frontCursor", "transform", "translate(" + timeX(t) + " 0)");
+          attr("frontGap", "d", "M0 " + ey(hi) + "V" + ey(lo));
+          attr("frontHigh", "cy", ey(hi));
+          attr("frontLow", "cy", ey(lo));
+          set("frontDelta", "Gap " + (hi - lo).toFixed(1));
+          seek.value = Math.round(100 * t);
+          attr(
+            "introSeek",
+            "aria-valuetext",
+            seek.value + " percent, " + fmt(hi) + " and " + fmt(lo),
+          );
+          set("introPct", seek.value + "%");
+        }
+        function stopIntro() {
+          cancelAnimationFrame(playID);
+          playID = 0;
+          set("introLabel", +seek.value === 100 ? "Replay mix" : "Play the mix");
+          attr("introIcon", "d", "M3 1L15 8L3 15Z");
+        }
+        function playIntro() {
+          if (playID) {
+            stopIntro();
+            return;
+          }
+          if (reduced.matches) {
+            showIntro(+seek.value === 100 ? 0 : 1);
+            stopIntro();
+            set("introLabel", +seek.value === 100 ? "Show start" : "Show finish");
+            return;
+          }
+          const start = performance.now();
+          const from = +seek.value === 100 || firstPlay ? 0 : +seek.value / 100;
+          firstPlay = false;
+          set("introLabel", "Pause");
+          attr("introIcon", "d", "M3 1H7V15H3ZM10 1H14V15H10Z");
+          function run(now) {
+            const t = clamp(from + (now - start) / 3800, 0, 1);
+            showIntro(t);
+            if (t < 1) playID = requestAnimationFrame(run);
+            else stopIntro();
+          }
+          playID = requestAnimationFrame(run);
+        }
+        seek.addEventListener("input", () => {
+          firstPlay = false;
+          stopIntro();
+          showIntro(+seek.value / 100);
+        });
+        get("introPlay").addEventListener("click", playIntro);
+        showIntro(0.5);
+
+        // Fig. 2. The mean is marked independently of the two moving endpoints.
+        const pos = (v) => 225 + v * 20;
+        shape("mixTicks", "path", { d: "M34 95H416", stroke: "var(--axis)" });
+        for (let k = -9; k <= 9; k++) {
+          const x = pos(k);
+          const height = k % 3 === 0 ? 7 : 3;
+          shape("mixTicks", "path", {
+            d: "M" + x + " " + (95 - height) + "v" + 2 * height,
+            stroke: "var(--axis)",
+          });
+          if (k % 3 === 0)
+            shape(
+              "mixTicks",
+              "text",
+              {
+                x,
+                y: 120,
+                "font-size": 16,
+                fill: "var(--muted)",
+                "text-anchor": "middle",
+              },
+              fmt(k),
+            );
+        }
+        const presets = document.querySelectorAll("[data-mix]");
+        function endPoint(name, start, end, y) {
+          const sx = pos(start),
+            ex = pos(end);
+          const sign = Math.sign(end - start);
+          const key = "mix" + name;
+          attr(key + "Start", "cx", sx);
+          attr(key + "Finish", "cx", ex);
+          attr(key + "F", "x", clamp(ex, 46, 404));
+          set(key + "F", name.toLowerCase() + " = " + fmt(end));
+          const arrow = Math.abs(sx - ex) > 28;
+          attr(
+            key + "Line",
+            "d",
+            arrow ? "M" + sx + " " + y + "H" + (ex - 10 * sign) : "",
+          );
+          attr(key + "Line", "marker-end", "url(#" + name.toLowerCase() + "Arrow)");
+        }
+        function refreshPair() {
+          const u = +get("mixU").value,
+            v = +get("mixV").value,
+            x = +get("mixX").value;
+          const [a, b] = pulse(u, v, x);
+          const mean = (u + v) / 2;
+          const before = Math.abs(u - v);
+          const after = Math.abs(a - b);
+          const lost = (before ** 2 - after ** 2) / 4;
+          set("uLabel", fmt(u));
+          set("vLabel", fmt(v));
+          set("xLabel", fmt(x));
+          presets.forEach((button) =>
+            button.setAttribute("aria-pressed", +button.dataset.mix === x),
+          );
+          attr("mixMean", "d", "M" + pos(mean) + " 40V200");
+          attr("mixMeanLabel", "x", clamp(pos(mean), 56, 394));
+          set("mixMeanLabel", "Mean " + fmt(mean));
+          endPoint("U", u, a, 56);
+          endPoint("V", v, b, 145);
+          set("sumUV", fmt(u + v));
+          set("gapUV", fmt(before) + " → " + fmt(after));
+          set("lossUV", lost > 0 && lost < 0.005 ? "< 0.01" : fmt(lost));
+          const recap =
+            "The pair goes from " +
+            fmt(u) +
+            " and " +
+            fmt(v) +
+            " to " +
+            fmt(a) +
+            " and " +
+            fmt(b) +
+            ". ";
+          set("mixAlt", recap + "The average stays at " + fmt(mean) + ".");
+          const amount = Math.abs(u - a);
+          let insight =
+            "Each signal moves " +
+            (amount < 0.005 ? "less than 0.01" : fmt(amount)) +
+            " toward the other.";
+          if (u === v)
+            insight =
+              "The two signals agree already. Even with the control on, nothing moves.";
+          else if (x === 0)
+            insight =
+              "The clock runs, but the zero control holds both signals still.";
+          else if (x === 1)
+            insight =
+              "Each moves a third of the original gap. The new gap is also one third of the original.";
+          set("pairWords", recap + insight);
+        }
+        for (const id of ["mixU", "mixV", "mixX"])
+          get(id).addEventListener("input", refreshPair);
+        for (const btn of presets)
+          btn.addEventListener("click", () => {
+            get("mixX").value = btn.dataset.mix;
+            refreshPair();
+          });
+        get("mixReset").addEventListener("click", () => {
+          get("mixU").value = -8;
+          get("mixV").value = 1;
+          get("mixX").value = 1;
+          refreshPair();
+        });
+        refreshPair();
+
+        // Fig. 3. Reversing the clock order differs from swapping the two control bits.
+        const bits = [1, 1];
+        let step = 0;
+        const reversed = () => get("reverseOrder").checked;
+        const order = () => (reversed() ? [1, 0] : [0, 1]);
+        function gateRun(inputs, count) {
+          const state = [-8, 1, 1];
+          for (const i of order().slice(0, count)) {
+            [state[i], state[i + 1]] = pulse(state[i], state[i + 1], inputs[i]);
+          }
+          return state;
+        }
+        function makeTable() {
+          const table = get("tableRows");
+          table.replaceChildren();
+          let matching = 0;
+          for (const a of [0, 1]) {
+            for (const b of [0, 1]) {
+              const row = table.insertRow();
+              const actual = gateRun([a, b], 2)[2];
+              const wanted = 1 - a * b;
+              const equal = Math.abs(actual - wanted) < 1e-12;
+              if (equal) matching++;
+              row.dataset.current = String(a === bits[0] && b === bits[1]);
+              for (const num of [a, b, actual, wanted])
+                row.insertCell().textContent = fmt(num);
+              if (!equal) row.cells[2].classList.add("mismatch");
+            }
+          }
+          set(
+            "gateStatus",
+            matching === 4
+              ? "All four runs agree with NAND."
+              : "Three runs agree. The light stays on for (1, 1).",
+          );
+        }
+        function describeStep(state) {
+          const schedule = order();
+          if (step === 0) {
+            return reversed()
+              ? "The second pair goes first. Look at the two 1s. Can mixing them change anything?"
+              : "First a controls the reservoir and middle. How far will the middle move from 1?";
+          }
+          const prev = gateRun(bits, step - 1);
+          const i = schedule[step - 1];
+          let event;
+          if (bits[i] === 0)
+            event = (i === 0 ? "a" : "b") + " is 0. The selected pair stays still.";
+          else if (prev[i] === prev[i + 1])
+            event = "The two signals match, so the pulse has no effect.";
+          else
+            event =
+              (i === 0 ? "The reservoir and middle" : "The middle and light") +
+              " change from (" +
+              fmt(prev[i]) +
+              ", " +
+              fmt(prev[i + 1]) +
+              ") to (" +
+              fmt(state[i]) +
+              ", " +
+              fmt(state[i + 1]) +
+              ").";
+          if (step === 1)
+            return (
+              event +
+              (reversed()
+                ? " The light is already out of reach."
+                : " Now b controls the middle and the light.")
+            );
+          if (reversed() && bits[0] * bits[1] === 1)
+            return event + " The light is still 1. We needed 0.";
+          return (
+            event +
+            " The light ends at " +
+            fmt(state[2]) +
+            ", as NAND requires for these inputs."
+          );
+        }
+        function showGate() {
+          const values = gateRun(bits, step);
+          const upNext = order()[step];
+          for (const [i, id] of ["gateA", "gateB"].entries()) {
+            attr(id, "aria-pressed", bits[i] === 1);
+            get(id).querySelector("span").textContent = bits[i];
+            const hue = bits[i] ? "var(--blue)" : "var(--muted)";
+            const selected = i === upNext;
+            attr("stage" + i, "stroke", selected ? hue : "var(--rule)");
+            attr("stage" + i, "stroke-dasharray", bits[i] ? "none" : "6 5");
+            attr("chip" + i, "fill", selected ? hue : "var(--soft)");
+            attr("chipText" + i, "fill", selected ? "var(--paper)" : hue);
+            set("chipText" + i, (i === 0 ? "a" : "b") + " = " + bits[i]);
+          }
+          for (const [i, id] of ["gateP", "gateS", "gateZ"].entries()) {
+            set(id, fmt(values[i]));
+            const selected = step < 2 && (i === upNext || i === upNext + 1);
+            attr(
+              "gateNode" + i,
+              "stroke",
+              selected
+                ? bits[upNext]
+                  ? "var(--blue)"
+                  : "var(--muted)"
+                : "var(--rule)",
+            );
+          }
+          const lit = values[2] > 0.5;
+          attr("gateNode2", "fill", lit ? "var(--pale)" : "var(--ink)");
+          attr("gateZ", "fill", lit ? "var(--blue)" : "var(--paper)");
+          attr("rays", "opacity", lit ? 1 : 0);
+          const position =
+            step === 0 ? "Start" : step === 1 ? "After pulse 1" : "After pulse 2";
+          set(
+            "gatePosition",
+            position + "   ·   " + (reversed() ? "b then a" : "a then b"),
+          );
+          set(
+            "gateSummary",
+            position +
+              ". Reservoir " +
+              fmt(values[0]) +
+              ", middle " +
+              fmt(values[1]) +
+              ", light " +
+              fmt(values[2]) +
+              ".",
+          );
+          set("gateNext", step === 2 ? "Try again" : "Run pulse " + (step + 1));
+          get("gateBack").disabled = step === 0;
+          set("gateWords", describeStep(values));
+          makeTable();
+        }
+        ["gateA", "gateB"].forEach((id, i) =>
+          get(id).addEventListener("click", () => {
+            bits[i] = 1 - bits[i];
+            step = 0;
+            showGate();
+          }),
+        );
+        get("reverseOrder").addEventListener("change", () => {
+          step = 0;
+          showGate();
+        });
+        get("gateNext").addEventListener("click", () => {
+          step = (step + 1) % 3;
+          showGate();
+        });
+        get("gateBack").addEventListener("click", () => {
+          step = Math.max(0, step - 1);
+          showGate();
+        });
+        get("gateRestart").addEventListener("click", () => {
+          step = 0;
+          bits.fill(1);
+          get("reverseOrder").checked = false;
+          showGate();
+        });
+        showGate();
+      })();
+    </script>
+    <script>
+      // Figure 4. A wire carries the full real-valued output of the preceding gate.
+      (() => {
+        "use strict";
+        const lab = document.getElementById("circuit");
+        const get = (id) => lab.querySelector("#xc-" + id);
+        const svgNS = "http://www.w3.org/2000/svg";
+        const keys = ["a", "b"];
+        const inputs = { a: 1, b: 0 };
+        const gates = [
+          { name: "p", controls: ["a", "b"], x: 90, y: 109 },
+          { name: "q", controls: ["a", "p"], x: 216, y: 43 },
+          { name: "r", controls: ["b", "p"], x: 216, y: 175 },
+          { name: "z", controls: ["q", "r"], x: 343, y: 109 },
+        ];
+        const steps = gates.flatMap((gate) =>
+          gate.controls.map((signal, stage) => ({
+            gate,
+            signal,
+            stage,
+            wire: get(signal + gate.name),
+          })),
+        );
+        const cells = ["reservoir", "middle", "output"];
+        const duration = Math.log(3) / 2;
+        const finalPulse = steps.length;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const msPerPulse = 1650;
+        let cursor = 0;
+        let playing = false;
+        let animation = 0;
+        let startTime = 0;
+        let origin = 0;
+
+        // Integrate a pair for a fraction of its pulse. The control remains intact.
+        function mix(state, offset, control, fraction) {
+          const u = state[offset];
+          const v = state[offset + 1];
+          const mean = (u + v) / 2;
+          const residual =
+            ((u - v) * Math.exp(-2 * control * control * duration * fraction)) / 2;
+          state[offset] = mean + residual;
+          state[offset + 1] = mean - residual;
+        }
+
+        // Replay the fixed pulse schedule from a fresh state on every seek.
+        // Reading rounded DOM text here would silently regenerate the signal.
+        function evolve(at) {
+          const state = { ...inputs };
+          const space = {};
+          for (const { name } of gates) space[name] = [-8, 1, 1];
+          for (let i = 0; i < at; i++) {
+            const { gate, signal, stage } = steps[i];
+            const target = space[gate.name];
+            const fraction = Math.min(1, at - i);
+            mix(target, stage, state[signal], fraction);
+            if (stage === 1 && fraction === 1) state[gate.name] = target[2];
+          }
+          return { state, space };
+        }
+
+        function svg(parent, type, attrs, text) {
+          const el = document.createElementNS(svgNS, type);
+          for (const [key, value] of Object.entries(attrs))
+            el.setAttribute(key, value);
+          if (text !== undefined) el.textContent = text;
+          parent.append(el);
+          return el;
+        }
+        for (const gate of gates) {
+          const node = svg(get("nodes"), "g", {
+            class: "xc-node",
+            transform: "translate(" + gate.x + " " + gate.y + ")",
+          });
+          svg(node, "path", { d: "M0 -28H38A28 28 0 0 1 38 28H0Z" });
+          svg(node, "circle", { cx: 71, cy: 0, r: 5 });
+          svg(node, "text", { x: 29, y: -11 }, gate.name);
+          gate.node = node;
+          gate.number = svg(node, "text", { x: 29, y: 10, class: "xc-value" }, "—");
+        }
+        for (const step of steps) {
+          const slot = document.createElement("span");
+          step.bar = document.createElement("i");
+          slot.append(step.bar);
+          get("meter").append(slot);
+          step.length = step.wire.getTotalLength();
+        }
+
+        // All formatting is presentation-only. The values in state remain unmodified.
+        function show(value) {
+          return String(Number(value.toFixed(3))).replace("-", "−");
+        }
+        function nameOf(signal) {
+          return keys.includes(signal) ? signal.toUpperCase() : signal;
+        }
+        function describe(step, state, active) {
+          if (cursor === 0)
+            return "Each gate has a fresh reservoir, middle and output. Start with A as the first control for gate p.";
+          const { signal, stage, gate } = step;
+          const pair = stage === 0 ? "reservoir and middle" : "middle and output";
+          const source = nameOf(signal) + " = " + show(state[signal]);
+          const mixing = source + " controls the " + pair + ". ";
+          if (!Number.isInteger(cursor)) {
+            if (state[signal] === 0)
+              return mixing + "A zero control leaves the pair unchanged.";
+            if (active[stage] === active[stage + 1])
+              return mixing + "The two values already agree.";
+            return mixing + "The two values move closer together.";
+          }
+          if (stage === 0)
+            return mixing + "The middle signal is now ready for the second pulse.";
+          if (cursor === finalPulse)
+            return mixing + "Read z once. A value above ½ gives 1.";
+          if (gate.name === "p") return mixing + "Both q and r can now use p.";
+          return mixing + "The signal " + gate.name + " is now ready for gate z.";
+        }
+
+        function paint() {
+          const { state, space } = evolve(cursor);
+          const index = Math.max(0, Math.ceil(cursor) - 1);
+          const step = steps[index];
+          const end = cursor === finalPulse;
+          const started = cursor > 0;
+          for (const key of keys) {
+            get(key).setAttribute("aria-pressed", String(Boolean(inputs[key])));
+            get(key).querySelector("span").textContent = inputs[key];
+          }
+          for (let i = 0; i < steps.length; i++) {
+            const { bar, wire } = steps[i];
+            const progress = Math.max(0, Math.min(1, cursor - i));
+            bar.style.transform = "scaleX(" + progress + ")";
+            wire.classList.toggle("xc-sent", cursor >= i + 1);
+            wire.classList.toggle("xc-active", i === index);
+          }
+          for (const gate of gates) {
+            const ready = state[gate.name] !== undefined;
+            gate.node.toggleAttribute("data-ready", ready);
+            gate.node.toggleAttribute("data-running", step.gate === gate && !ready);
+            gate.number.textContent = ready ? show(state[gate.name]) : "—";
+          }
+
+          // The dot traces the control wire. The workspace numbers track the ODE.
+          const dot = get("token");
+          if (playing && !reducedMotion.matches && !Number.isInteger(cursor)) {
+            const point = step.wire.getPointAtLength(
+              step.length * (cursor - index),
+            );
+            dot.setAttribute("cx", point.x);
+            dot.setAttribute("cy", point.y);
+            dot.setAttribute("visibility", "visible");
+          } else {
+            dot.setAttribute("visibility", "hidden");
+          }
+          get("exit").classList.toggle("xc-sent", end);
+          get("answer").textContent = end ? Number(state.z > 0.5) : "—";
+          get("position").textContent = "Pulse " + Math.ceil(cursor) + " of 8";
+          get("gate").textContent = "Gate " + step.gate.name;
+          const active = space[step.gate.name];
+          get("action").textContent = describe(step, state, active);
+          cells.forEach((name, i) => {
+            get(name).textContent = show(active[i]);
+            get(name).classList.toggle(
+              "xc-changing",
+              started && (i === step.stage || i === step.stage + 1),
+            );
+          });
+          get("back").disabled = cursor === 0;
+          get("step").disabled = end;
+          get("play").textContent = playing ? "Pause" : end ? "Replay" : "Play";
+
+          if (Number.isInteger(cursor)) {
+            const ready = gates
+              .filter((g) => g.name in state)
+              .map((g) => g.name + " = " + show(state[g.name]))
+              .join(", ");
+            const message = [
+              get("position").textContent,
+              get("action").textContent,
+              ready,
+              end ? "Final bit " + get("answer").textContent : "",
+            ]
+              .filter(Boolean)
+              .join(". ");
+            if (message !== get("announce").textContent)
+              get("announce").textContent = message;
+          }
+        }
+
+        function stop() {
+          cancelAnimationFrame(animation);
+          playing = false;
+        }
+        function seek(next) {
+          stop();
+          cursor = Math.max(0, Math.min(finalPulse, next));
+          paint();
+        }
+        function tick(now) {
+          const elapsed = Math.max(0, (now - startTime) / msPerPulse);
+          // Leave a short pause at each boundary to show the completed pair.
+          // The pulse itself occupies the first 80% of each playback interval.
+          const blend = 0.8;
+          const whole = Math.floor(origin);
+          const time = whole + blend * (origin - whole) + elapsed;
+          const pulse = Math.floor(time);
+          const fraction = Math.min(1, (time - pulse) / blend);
+          const next = Math.min(finalPulse, pulse + fraction);
+          // During reduced motion, update only at completed pulses.
+          const shown = reducedMotion.matches
+            ? Math.max(origin, Math.floor(next))
+            : next;
+          if (shown === finalPulse) return seek(finalPulse);
+          if (shown !== cursor) {
+            cursor = shown;
+            paint();
+          }
+          animation = requestAnimationFrame(tick);
+        }
+        for (const key of keys) {
+          get(key).addEventListener("click", () => {
+            inputs[key] = 1 - inputs[key];
+            seek(0);
+          });
+        }
+        get("play").addEventListener("click", () => {
+          if (playing) return seek(cursor);
+          if (cursor === finalPulse) cursor = 0;
+          startTime = performance.now();
+          origin = cursor;
+          playing = true;
+          paint();
+          animation = requestAnimationFrame(tick);
+        });
+        get("step").addEventListener("click", () => seek(Math.floor(cursor) + 1));
+        get("back").addEventListener("click", () => seek(Math.ceil(cursor) - 1));
+        get("reset").addEventListener("click", () => seek(0));
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && playing) seek(cursor);
+        });
+        paint();
+      })();
+    </script>
+    <script>
+      /* Figure 5. The two controls are applied for equal times.
+   A changed time requires a new reservoir value at initialization. */
+      (() => {
+        "use strict";
+
+        const figure = document.getElementById("frontierLab");
+        const read = (name) => figure.querySelector("#frontier" + name);
+        const chart = read("Chart");
+        const slider = read("Time");
+        const presets = figure.querySelectorAll("[data-duration]");
+        const grid = read("Grid");
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        const baselineTime = Math.log(3);
+        const baselineEnergy = 33;
+        const minFactor = Number(slider.min) / 100;
+        const maxFactor = Number(slider.max) / 100;
+
+        // Work in the units of the original two-pulse NAND gate.
+        // expm1 computes e^x - 1 without cancellation at small x.
+        function workspace(factor) {
+          const totalTime = factor * baselineTime;
+          const mixing = factor === 1 ? 1 / 3 : -Math.expm1(-totalTime) / 2;
+          const reservoir = 1 - 1 / (mixing * mixing);
+          const energy = (reservoir * reservoir + 2) / 2;
+          return { totalTime, mixing, reservoir, energy };
+        }
+
+        const left = 63;
+        const right = 418;
+        const top = 39;
+        const bottom = 259;
+        const logMin = Math.log10(2);
+        const logMax = Math.log10(10000);
+
+        function xAt(factor) {
+          const fraction = (factor - minFactor) / (maxFactor - minFactor);
+          return left + fraction * (right - left);
+        }
+
+        function yAt(energy) {
+          const fraction = (Math.log10(energy) - logMin) / (logMax - logMin);
+          return bottom - fraction * (bottom - top);
+        }
+
+        function addGridElement(tag, attributes, label) {
+          const node = document.createElementNS(svgNS, tag);
+          for (const [key, value] of Object.entries(attributes)) {
+            node.setAttribute(key, value);
+          }
+          if (label !== undefined) node.textContent = label;
+          grid.append(node);
+        }
+
+        for (const value of [10, 100, 1000, 10000]) {
+          const y = yAt(value);
+          addGridElement("line", {
+            x1: left,
+            x2: right,
+            y1: y,
+            y2: y,
+            stroke: "var(--rule)",
+          });
+          addGridElement(
+            "text",
+            {
+              x: left - 10,
+              y: y + 5,
+              "text-anchor": "end",
+            },
+            value.toLocaleString("en-US"),
+          );
+        }
+
+        for (const factor of [minFactor, 1, 2, 3, 4]) {
+          const x = xAt(factor);
+          addGridElement("line", {
+            x1: x,
+            x2: x,
+            y1: top,
+            y2: bottom,
+            stroke: "var(--rule)",
+          });
+          addGridElement(
+            "text",
+            {
+              x,
+              y: bottom + 22,
+              "text-anchor": "middle",
+            },
+            factor + "×",
+          );
+        }
+
+        addGridElement("path", {
+          d: "M" + left + " " + top + "V" + bottom + "H" + right,
+          fill: "none",
+          stroke: "var(--axis)",
+        });
+
+        const limit = read("Limit");
+        limit
+          .querySelector("path")
+          .setAttribute("d", "M" + left + " " + yAt(5.5) + "H" + right);
+        limit.querySelector("text").setAttribute("y", yAt(5.5) + 18);
+
+        // Use one sample per slider position. The displayed point therefore
+        // lies on the drawn line even near the steep, short-duration end.
+        let d = "";
+        for (let tick = Number(slider.min); tick <= Number(slider.max); tick++) {
+          const factor = tick / 100;
+          const { energy } = workspace(factor);
+          d +=
+            (d ? "L" : "M") + xAt(factor).toFixed(3) + " " + yAt(energy).toFixed(3);
+        }
+        read("Curve").setAttribute("d", d);
+
+        function display() {
+          const ticks = Number(slider.value);
+          const factor = ticks / 100;
+          const { totalTime, mixing, reservoir, energy } = workspace(factor);
+          const x = xAt(factor);
+          const y = yAt(energy);
+          const point = read("Point");
+
+          point.setAttribute("cx", x);
+          point.setAttribute("cy", y);
+          read("Guides").setAttribute(
+            "d",
+            "M" + left + " " + y + "H" + x + "V" + bottom,
+          );
+
+          const timeLabel = factor.toFixed(2) + "×";
+          const mixedLabel = ticks === 100 ? "⅓" : mixing.toFixed(4);
+          const energyLabel = energy.toLocaleString("en-US", {
+            maximumFractionDigits: 2,
+          });
+          const reservoirLabel =
+            ticks === 100 ? "−8" : reservoir.toFixed(3).replace("-", "−");
+
+          read("Factor").textContent = timeLabel;
+          read("Total").textContent = totalTime.toFixed(3);
+          read("Mix").textContent = mixedLabel;
+          read("Reservoir").textContent = reservoirLabel;
+          read("Energy").textContent = energyLabel;
+
+          const ratio = energy / baselineEnergy;
+          let explanation;
+          if (ticks === 100) {
+            explanation = "The starting point for comparison.";
+          } else if (ticks < 100) {
+            explanation = ratio.toFixed(2) + " times the original energy.";
+          } else {
+            explanation = (100 * ratio).toFixed(1) + "% of the original energy.";
+          }
+          read("Compare").textContent = explanation;
+
+          const spoken = factor.toFixed(2) + " times the original gate duration";
+          slider.setAttribute("aria-valuetext", spoken);
+          read("Description").textContent =
+            "At " +
+            spoken +
+            ", the initial energy is " +
+            energyLabel +
+            ". As duration increases the curve approaches 5.5 from above.";
+
+          for (const button of presets) {
+            const active = Number(button.dataset.duration) === ticks;
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+          }
+        }
+
+        slider.addEventListener("input", display);
+        for (const button of presets) {
+          button.addEventListener("click", () => {
+            slider.value = button.dataset.duration;
+            display();
+          });
+        }
+
+        function chooseTime(event) {
+          const cursor = chart.createSVGPoint();
+          cursor.x = event.clientX;
+          cursor.y = event.clientY;
+          const position = cursor.matrixTransform(chart.getScreenCTM().inverse());
+          const fraction = Math.max(
+            0,
+            Math.min(1, (position.x - left) / (right - left)),
+          );
+          const factor = minFactor + fraction * (maxFactor - minFactor);
+          slider.value = Math.round(100 * factor);
+          display();
+        }
+
+        chart.addEventListener("pointerdown", (event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          chart.setPointerCapture(event.pointerId);
+          chooseTime(event);
+        });
+
+        chart.addEventListener("pointermove", (event) => {
+          if (chart.hasPointerCapture(event.pointerId)) chooseTime(event);
+        });
+
+        display();
+      })();
+    </script>
+    <script>
+      /* Figure 6. Exact range propagation through one two-pulse NAND. */
+      (() => {
+        "use strict";
+
+        const panel = document.getElementById("noise");
+        const slider = panel.querySelector("#noiseEps");
+        const label = panel.querySelector("#noiseValue");
+        const verdict = panel.querySelector("#noiseVerdict");
+        const report = panel.querySelector("#noiseReport");
+        const reason = panel.querySelector("#noiseReason");
+
+        const low = [-0.1, 0.1];
+        const high = [0.97, 1.03];
+        const phi = (x) => 1.5 * (1 - 3 ** -(x * x));
+        const format = (n, precision = 4) => n.toFixed(precision).replace("-", "−");
+
+        // phi is even and increases with |x|. The minimum on the low
+        // interval is at its centre, so using just the endpoints would fail.
+        const off = [phi(0), phi(low[1])];
+        const on = [phi(high[0]), phi(high[1])];
+
+        // The intervals for phi are nonnegative. The minimum output occurs
+        // at the largest product, with the entire error acting downward.
+        function makeRow(id, a, b, target, span) {
+          const row = panel.querySelector(id);
+          const min = 1 - a[1] * b[1];
+          const max = 1 - a[0] * b[0];
+          const centre = (target[0] + target[1]) / 2;
+          const position = (x) => 50 + (100 * (x - centre)) / span;
+          const left = position(target[0]);
+          const right = position(target[1]);
+
+          const bounds = row.querySelectorAll(".ns-labels span");
+          bounds[0].style.left = left + "%";
+          bounds[1].style.left = right + "%";
+          const rect = (selector, x1, x2) => {
+            const node = row.querySelector(selector);
+            node.setAttribute("x", x1);
+            node.setAttribute("width", Math.max(0, x2 - x1));
+          };
+          const endTicks = (selector, x1, x2, y, height) => {
+            row
+              .querySelector(selector)
+              .setAttribute(
+                "d",
+                "M" +
+                  x1 +
+                  " " +
+                  y +
+                  "v" +
+                  height +
+                  "M" +
+                  x2 +
+                  " " +
+                  y +
+                  "v" +
+                  height,
+              );
+          };
+          rect(".ns-band", left, right);
+          endTicks(".ns-edges", left, right, 0, 32);
+
+          const limit = Math.min(min - target[0], target[1] - max);
+
+          function draw(epsilon) {
+            const lo = min - epsilon;
+            const hi = max + epsilon;
+            const x1 = position(lo);
+            const x2 = position(hi);
+            const fits = epsilon <= limit;
+            rect(".ns-bar", x1, x2);
+            rect(".ns-lower", x1, left);
+            rect(".ns-upper", right, x2);
+            endTicks(".ns-ticks", x1, x2, 6, 20);
+            row.querySelector(".ns-range").textContent =
+              "[" + format(lo) + ", " + format(hi) + "]";
+            row.querySelector(".ns-result").textContent = fits
+              ? "Fits"
+              : "Outside band";
+            row.classList.toggle("ns-spill", !fits);
+            return fits;
+          }
+          return { draw, limit, min };
+        }
+
+        const equalLow = makeRow("#noise00", off, off, high, 0.16);
+        const mixed = makeRow("#noise01", off, on, high, 0.16);
+        const equalHigh = makeRow("#noise11", on, on, low, 0.26);
+        const rows = [equalLow, mixed, equalHigh];
+
+        function update() {
+          const epsilon = Number(slider.value);
+          label.textContent = "±" + format(epsilon, 3);
+          slider.setAttribute(
+            "aria-valuetext",
+            "plus or minus " + format(epsilon, 3),
+          );
+          const failed = rows.filter((row) => !row.draw(epsilon)).length;
+          report.classList.toggle("ns-spill", failed > 0);
+          if (failed) {
+            verdict.textContent =
+              failed === 1
+                ? "One row exceeds its band."
+                : failed + " rows exceed their bands.";
+            reason.textContent =
+              "Try inputs 0.10 and 1.03 with the most negative error. They give " +
+              format(mixed.min - epsilon) +
+              ", below the required 0.97. " +
+              "The first spill happens just above ε ≈ " +
+              format(mixed.limit, 5) +
+              ".";
+          } else {
+            verdict.textContent = "Every output fits its next input band.";
+            reason.textContent =
+              "The mixed pair comes closest to the edge. Its lowest possible output is " +
+              format(mixed.min - epsilon) +
+              ". The guarantee holds up to ε ≈ " +
+              format(mixed.limit, 5) +
+              " for these fixed bands.";
+          }
+        }
+
+        slider.addEventListener("input", update);
+        panel.querySelector("#noiseReset").addEventListener("click", () => {
+          slider.value = slider.defaultValue;
+          update();
+        });
+        panel.querySelector("#noiseTry").addEventListener("click", () => {
+          slider.value = "0.02";
+          update();
+        });
+        update();
+      })();
+    </script>
+    <script>
+      /* Build a fixed circuit from the requested truth table. The target bits
+   participate in compilation and checking only, never in pulse execution. */
+      (() => {
+        "use strict";
+        const panel = document.getElementById("compiler");
+        const names = [
+          "Always 0",
+          "A AND B",
+          "A AND NOT B",
+          "Copy A",
+          "(NOT A) AND B",
+          "Copy B",
+          "XOR",
+          "A OR B",
+          "NOR",
+          "Equal (XNOR)",
+          "NOT B",
+          "B implies A",
+          "NOT A",
+          "A implies B",
+          "NAND",
+          "Always 1",
+        ];
+        const find = (key) => panel.querySelector("#" + key);
+        const put = (key, value) => (find(key).textContent = value);
+        const targets = Array.from(panel.querySelectorAll("[data-target]"));
+        const examples = Array.from(panel.querySelectorAll("[data-case]"));
+        const presets = Array.from(panel.querySelectorAll("[data-mask]"));
+        let mask = 6;
+        let selected = 2;
+        const goal = (i) => (mask >> (3 - i)) & 1;
+        const inputs = (i) => [i >> 1, i & 1];
+        function compile() {
+          const gates = [];
+          const known = new Map();
+          const negatives = new Map();
+          function nand(left, right) {
+            const tag = [left, right].sort().join(",");
+            if (!known.has(tag)) {
+              const label = "G" + (gates.length + 1);
+              gates.push({ left, right, label });
+              known.set(tag, label);
+            }
+            return known.get(tag);
+          }
+          function invert(wire) {
+            if (negatives.has(wire)) return negatives.get(wire);
+            const inverse = nand(wire, wire);
+            negatives.set(inverse, wire);
+            negatives.set(wire, inverse);
+            return inverse;
+          }
+          // Combine negated detectors directly via NAND, where possible.
+          const detectors = [];
+          for (let row = 0; row < 4; row++) {
+            if (!goal(row)) continue;
+            const [a, b] = inputs(row);
+            const left = a ? "A" : invert("A");
+            const right = b ? "B" : invert("B");
+            detectors.push(nand(left, right));
+          }
+          let result;
+          if (!detectors.length) {
+            const alwaysOne = nand("A", invert("A"));
+            result = invert(alwaysOne);
+          } else if (detectors.length === 1) {
+            result = invert(detectors[0]);
+          } else {
+            result = nand(detectors[0], detectors[1]);
+            for (const d of detectors.slice(2)) result = nand(invert(result), d);
+          }
+          return { gates, result };
+        }
+        const energy = (triple) => triple.reduce((sum, v) => sum + (v * v) / 2, 0);
+        function apply(triple, pair, control) {
+          const left = triple[pair],
+            right = triple[pair + 1];
+          const change =
+            ((left - right) * -Math.expm1(-control * control * Math.log(3))) / 2;
+          triple[pair] = left - change;
+          triple[pair + 1] = right + change;
+        }
+        // All gates get private space up front. Only the result wire is thresholded.
+        function execute(program, a, b) {
+          const workspace = program.gates.map(() => [-8, 1, 1]);
+          const wires = { A: a, B: b };
+          const trace = [];
+          let loss = 0;
+          program.gates.forEach(({ left, right, label }, i) => {
+            const triple = workspace[i];
+            const initial = energy(triple);
+            apply(triple, 0, wires[left]);
+            apply(triple, 1, wires[right]);
+            wires[label] = triple[2];
+            loss += initial - energy(triple);
+            trace.push({
+              left,
+              right,
+              label,
+              x: wires[left],
+              y: wires[right],
+              value: triple[2],
+            });
+          });
+          return { bit: Number(wires[program.result] > 0.5), loss, trace };
+        }
+        const display = (n) => String(+n.toFixed(6));
+        function traceList(trace) {
+          const list = find("program");
+          list.replaceChildren();
+          const [a, b] = inputs(selected);
+          put("caseHeading", "Schedule for A = " + a + " and B = " + b);
+          for (const [i, gate] of trace.entries()) {
+            const li = document.createElement("li");
+            const rule = document.createElement("span");
+            rule.textContent =
+              gate.label + " = NAND(" + gate.left + ", " + gate.right + ")";
+            const numeric = document.createElement("small");
+            numeric.textContent = display(gate.x) + ", " + display(gate.y) + " → ";
+            const value = document.createElement("b");
+            value.textContent = display(gate.value);
+            numeric.append(value);
+            li.append(rule, numeric);
+            if (i === trace.length - 1) li.className = "final-gate";
+            list.append(li);
+          }
+        }
+        function redraw() {
+          const program = compile();
+          const count = program.gates.length;
+          let correct = 0;
+          for (let row = 0; row < 4; row++) {
+            const [a, b] = inputs(row);
+            const output = execute(program, a, b);
+            const bit = goal(row);
+            const target = targets[row];
+            target.textContent = bit;
+            target.setAttribute(
+              "aria-label",
+              "Desired output for " + a + ", " + b + " is " + bit + ". Toggle.",
+            );
+            target.setAttribute("aria-pressed", bit === 1);
+            examples[row].setAttribute("aria-pressed", row === selected);
+            const tr = target.closest("tr");
+            tr.classList.toggle("active-row", row === selected);
+            tr.cells[2].textContent = output.bit;
+            tr.cells[3].textContent = display(output.loss);
+            if (output.bit === bit) correct++;
+            if (row === selected) traceList(output.trace);
+          }
+          for (const p of presets)
+            p.setAttribute("aria-pressed", Number(p.dataset.mask) === mask);
+          put("functionName", names[mask]);
+          put("gateCount", count);
+          put("pulseCount", 2 * count);
+          put("wireCount", 2 + 3 * count);
+          put("matchCount", correct + " / 4");
+          const messages = {
+            0: "No row is selected. The first two gates build a constant 1 and the third flips it.",
+            3: "You made a copy of A. With A held fixed, changing B has no effect on the answer.",
+            5: "You made a copy of B. Changing A alone cannot change the answer.",
+            6: "This version of XOR takes five gates. The earlier diagram did the same job with four. Can you spot the shared calculation?",
+            14: "The general recipe has built NAND the long way around. Our two-pulse gate does the same job directly.",
+            15: "All four rows are selected. Every input turns on a detector, so the result is always 1.",
+          };
+          put(
+            "buildNote",
+            messages[mask] ||
+              "Each selected row gets a detector. The last gate produces the result. Compare the loss for two rows that have the same answer.",
+          );
+        }
+        for (const p of presets)
+          p.addEventListener("click", () => {
+            mask = Number(p.dataset.mask);
+            redraw();
+          });
+        examples.forEach((button, row) =>
+          button.addEventListener("click", () => {
+            selected = row;
+            redraw();
+          }),
+        );
+        targets.forEach((button, row) =>
+          button.addEventListener("click", () => {
+            mask ^= 1 << (3 - row);
+            selected = row;
+            redraw();
+          }),
+        );
+        redraw();
+      })();
+    </script>
+  </body>
+</html>
