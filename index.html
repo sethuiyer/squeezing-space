@@ -2017,6 +2017,29 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 #arrowReport{min-height:4.5em}
 .trailNext{max-width:680px;margin:12px auto 26px;text-align:right;font:550 15px/1.4 var(--sans)}
 .trailNext a{display:inline-block;padding:12px 0}
+.p6{background:#101d36;color:#f4f8ff;border:1px solid #253957;border-radius:19px;padding:clamp(15px,3vw,24px);font:15px/1.45 var(--sans);text-align:left;letter-spacing:0;min-width:0;box-shadow:0 10px 25px #172e5512;--lit:#68f2cd;--quiet:#b2c4e3;color-scheme:dark}
+.p6 .top6,.p6 .row6,.p6 .bottom6{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.p6 .top6,.p6 .tag6{font:600 12px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.p6 .top6 b{color:var(--lit)}
+.p6 button,.p6 select,.p6 input,.p6 textarea{font:600 16px var(--sans);color:#fff;background:#213656;border:1px solid #415778;border-radius:9px;min-height:44px;padding:8px 12px;cursor:pointer;max-width:100%}
+.p6 button:disabled{opacity:.48;cursor:default}
+.p6 button:not(:disabled):hover,.p6 button[aria-pressed=true]{border-color:var(--lit);color:var(--lit)}
+.p6 button.primary6{background:var(--lit);color:#0c2435;border:0}
+.p6 button.primary6:hover{background:#b1ffe8;color:#0c2435}
+.p6 a{color:var(--lit);font-weight:600;text-decoration:none}
+.p6 :focus-visible{outline:3px solid #ffbd68;outline-offset:2px}
+#mini6{margin:18px 0;padding:16px;max-width:530px}
+#mini6 form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#mini6 input{width:56px;padding:6px;text-align:center;font:600 20px var(--mono);cursor:text;appearance:textfield}
+#mini6 input::-webkit-inner-spin-button{appearance:none}
+#mini6 button{padding:7px 12px}
+#mini6 output{font:600 25px var(--mono);color:var(--lit)}
+#mini6 .bottom6{font:13px/1.45 var(--sans);color:var(--quiet);margin-top:9px}
+#miniLights{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;width:clamp(100px,32%,160px)}
+#miniLights i{height:6px;border-radius:2px;background:#374d70}
+#miniLights i.high6{background:var(--lit);box-shadow:0 0 5px #68f2cd38}
+#miniMessage{font:13px/1.5 var(--mono);flex:1;min-width:112px}
+@media(max-width:380px){#mini6 form{gap:5px}#mini6 input{width:43px}#mini6 button{font-size:14px;padding:6px 9px}#mini6{padding:12px}}
 </style>
     <script>
       // Keep downloaded copies and local previews offline.
@@ -2123,7 +2146,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
             <a href="#logic-sources"><b>&nbsp;·</b>From squeezing to logic</a>
             <a href="part2.html"><b>→</b>Part II · Mixing numbers</a>
             <a href="part3.html"><b>→</b>Part III · Programming dissipation</a>
-          </nav>
+          <a href="part4.html"><b>→</b>Part IV · Six-bit CPU</a></nav>
         </div>
       </div>
       <div id="readBar" aria-hidden="true"></div>
@@ -2139,9 +2162,281 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
             <span>the <i>Imaginary Unit</i></span>
             <span>by Squeezing Space</span>
           </h1>
-          <p class="standfirst">
-            A machine can squeeze a rubber sheet in any direction. It can never
-            twist it. How does the red dot make a quarter-turn?
+          <div id="mini6" class="p6">
+<div class="top6"><b>6-bit CPU</b> <span>64 NAND outputs</span></div>
+<form id="add6"><input type="number" min="0" max="63" required value="37" id="lhs6" aria-label="First number from 0 to 63"> + <input type="number" min="0" max="63" required value="5" id="rhs6" aria-label="Second number from 0 to 63"><button class="primary6" type="submit">Run ▶︎</button><output id="sum6" aria-live="polite"></output></form>
+<div class="row6"><div id="miniLights" aria-hidden="true"></div><div id="miniMessage"></div></div>
+<div class="bottom6"><span>Try 63 + 1</span><a id="open6" href="part4.html">Open Part IV →</a></div>
+</div>
+<script>
+(()=>{
+"use strict";
+        const ISA =
+          "ADD SUB AND XOR LDI LDB LD ST JMP JZ JC ATB BTA NOP NOP2 HLT".split(
+            " ",
+          );
+        const fuel = [-8, 1, 1, -8, 1, 1, -3, 3, 1, 1, 1, 1, -2];
+        const write = [
+          [0, 3, 4, 1],
+          [0, 4, 5, 1],
+          [1, 6, 7, 1],
+          [1, 7, 8, 1],
+          [0, 9, 10, 1],
+          [2, 0, 10, 1],
+          [5, 0, 11, 2],
+          [5, 0, 12, 2],
+          [5, 0, 13, 2],
+          [5, 0, 14, 2],
+          [8, 0, 15, 1],
+        ];
+        const range = (n, first = 0) =>
+          Array.from({ length: n }, (_, i) => i + first);
+        function buildMachine(persistent) {
+          // The first 405 addresses hold state. Then 64 ten-bit instructions.
+          const initial = Array(1045).fill(0),
+            pulses = [],
+            blocks = [];
+          let cells = 0;
+          function block(label) {
+            blocks.push({ label, first: pulses.length });
+          }
+          function cell(kind, values, links, out) {
+            const base = initial.length;
+            initial.push(...values);
+            cells++;
+            for (const [k, i, j] of links)
+              pulses.push([k, base + i, base + j, 1, kind, cells]);
+            return base + out;
+          }
+          function nand(a, b) {
+            return cell(
+              "NAND",
+              [-8, 1, 1],
+              [
+                [a, 0, 1],
+                [b, 1, 2],
+              ],
+              2,
+            );
+          }
+          function xor(a,b) {
+            const p=nand(a,b);
+            return nand(nand(a,p),nand(b,p));
+          }
+          const inv = (a) => nand(a, a),
+            and = (a, b) => inv(nand(a, b)),
+            or = (a, b) => nand(inv(a), inv(b));
+          const choose = (s, a, b) => nand(nand(a, inv(s)), nand(b, s));
+          const mux = (s, a, b) => a.map((x, i) => choose(s, x, b[i]));
+          function read(addr, data) {
+            for (const pin of addr)
+              data = range(data.length / 2).map((i) =>
+                mux(pin, data[2 * i], data[2 * i + 1]),
+              );
+            return data[0];
+          }
+          function decode(bits) {
+            let d = [inv(bits[0]), bits[0]];
+            for (const x of bits.slice(1))
+              d = [inv(x), x].flatMap((r) => d.map((v) => and(v, r)));
+            return d;
+          }
+          const a=range(6),b=range(6,6),pc=range(6,12),
+            ram=range(64).map(i=>range(6,21+6*i));
+          block("Fetch ROM");
+          const byte=read(pc,range(64).map(i=>range(10,405+i*10)));
+          block("Decode");
+          const op=byte.slice(6),arg=byte.slice(0,6),d=decode(op);
+          const halt=or(20,d[15]),go=inv(halt),arith=and(go,inv(or(op[2],op[3])));
+          const enable=i=>and(go,d[i]);
+          block("ALU");
+          const [sub,logic]=op;
+          let c=sub;
+          const result=a.map((x,i)=>{
+            const y=xor(b[i],sub), t=xor(x,y),sum=xor(t,c);
+            c=nand(nand(x,y),nand(t,c));
+            return choose(logic,sum,choose(sub,and(x,b[i]),xor(x,b[i])));
+          });
+          const carry=and(c,inv(logic)),zero=inv(result.reduce(or));
+          block("Read RAM & registers");
+          let nextA = mux(arith, a, result);
+          const mem = read(arg, ram);
+          for (const [code, value] of [
+            [4, arg],
+            [6, mem],
+            [12, b],
+          ])
+            nextA = mux(enable(code), nextA, value);
+          const nextB = mux(enable(11), mux(enable(5), b, arg), a);
+          const flags = mux(arith, [18, 19], [carry, zero]);
+          block("Branch & advance");
+          const inc = [inv(pc[0])];
+          let cy = pc[0];
+          for (const bit of pc.slice(1)) {
+            inc.push(xor(bit, cy));
+            cy = and(bit, cy);
+          }
+          const jump = or(d[8], or(and(d[9], 19), and(d[10], 18)));
+          const nextPC = mux(halt, mux(jump, inc, arg), pc);
+          block("Stage RAM");
+          const store = enable(7);
+          const memory = decode(arg).flatMap((sel, i) =>
+            mux(and(sel, store), ram[i], a),
+          );
+          // All 405 new values are available before the first write to the old bank.
+          const staged = [
+            ...nextA,
+            ...nextB,
+            ...nextPC,
+            ...flags,
+            halt,
+            ...memory,
+          ];
+          if (persistent) {
+            block("Write back");
+            const clk = initial.push(1) - 1;
+            for (const [r, input] of staged.entries()) {
+              const refs = [r, input, clk, ...range(13, initial.length)];
+              initial.push(...fuel);
+              for (const [k, i, j, duration] of write)
+                pulses.push([refs[k], refs[i], refs[j], duration, "Write", r]);
+            }
+          }
+          blocks.forEach(
+            (b, i) => (b.end = blocks[i + 1]?.first ?? pulses.length),
+          );
+          return {
+            initial: Float64Array.from(initial),
+            pulses,
+            blocks,
+            staged,
+            cells,
+            persistent,
+          };
+        }
+        function assemble(src) {
+          const labels = new Map(),
+            rows = [];
+          src.split(/\r?\n/).forEach((line, i) => {
+            let s = line.split(";")[0].trim().toUpperCase();
+            const m = s.match(/^([A-Z_]\w*):/);
+            if (m) {
+              if (labels.has(m[1]))
+                throw Error("Duplicate label on line " + (i + 1) + ".");
+              labels.set(m[1], rows.length);
+              s = s.slice(m[0].length).trim();
+            }
+            if (s) rows.push({ line: i + 1, words: s.split(/\s+/) });
+          });
+          if (rows.length < 1 || rows.length > 64)
+            throw Error("Use 1 to 64 instructions.");
+          const bytes = rows.map(({ line, words }) => {
+            const [name, arg] = words,
+              op = ISA.indexOf(name),
+              needs = op >= 4 && op <= 10;
+            if (op < 0 || words.length !== (needs ? 2 : 1))
+              throw Error(
+                "Check the instruction and operand on line " + line + ".",
+              );
+            const v = needs
+              ? (labels.get(arg) ??
+                (/^(\d+|0X[0-9A-F]+)$/.test(arg) ? Number(arg) : NaN))
+              : 0;
+            if (!(v >= 0 && v < 64))
+              throw Error(
+                "Expected a label or an integer from 0 to 63 on line " +
+                  line +
+                  ".",
+              );
+            return 64 * op + v;
+          });
+          return bytes.concat(Array(64 - bytes.length).fill(960));
+        }
+        function setup(net, program) {
+          const w = net.initial.slice();
+          program.forEach((byte, i) => {
+            for (let j = 0; j < 10; j++) w[405 + 10 * i + j] = (byte >> j) & 1;
+          });
+          return w;
+        }
+        const mix = (q, t) => -Math.expm1(-Math.log(3) * t * q * q) / 2;
+        function exchange(w, [k, i, j, t]) {
+          const f = mix(w[k], t),
+            gap = w[j] - w[i],
+            delta = f * gap;
+          w[i] += delta;
+          w[j] -= delta;
+          return f * (1 - f) * gap * gap;
+        }
+const net=buildMachine(true),N=net.pulses.length,$=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const programs={
+ add:'LDI 37\nLDB 5\nADD\nST 63\nHLT',
+ wrap:'LDI 63\nLDB 1\nADD\nJC save\nLDI 17\nsave: ST 63\nHLT',
+ sum:'LDI 10\nST 0\nloop: LD 0\nATB\nLD 63\nADD\nST 63\nLD 0\nLDB 1\nSUB\nST 0\nJZ done\nJMP loop\ndone: HLT',
+ xor:'LDI 42\nLDB 15\nXOR\nST 63\nHLT'
+};
+function step(w){
+ w.set(net.initial.subarray(1045),1045);
+ let cost=0;
+ for(const edge of net.pulses)cost+=exchange(w,edge);
+ return cost;
+}
+function val(w,i){let n=0;for(let j=5;j>=0;j--)n=2*n+Number(w[i+j]>.5);return n}
+const bits=n=>n.toString(2).padStart(6,'0'),ramAddr=i=>21+i*6;
+const aluStart=net.blocks[2].first/2;
+function gates(w,start){
+ return range(Math.min(64,net.cells-start)).map(i=>{
+ const e=net.pulses[2*(start+i)],f=net.pulses[2*(start+i)+1];
+ return [w[e[0]],w[f[0]],w[f[2]]];
+ });
+}
+function reference(m,rom){
+ const op=rom[m[2]]>>6,x=rom[m[2]]&63,[a,b,pc]=m;
+ if(m[5]||op===15){m[5]=1;return}
+ m[2]=(pc+1)%64;
+ if(op<4){
+ const r=[a+b,a-b,a&b,a^b][op];
+ m[0]=r&63;m[3]=+(op===0?r>=64:op===1&&a>=b);m[4]=+(m[0]===0);
+ }else if(op===4)m[0]=x;else if(op===5)m[1]=x;else if(op===6)m[0]=m[x+6];else if(op===7)m[x+6]=a;
+ else if(op===8||op===9&&m[4]||op===10&&m[3])m[2]=x;
+ else if(op===11)m[1]=a;else if(op===12)m[0]=b;
+}
+function verify(rom,n){
+ const w=setup(net,rom),m=Array(70).fill(0);
+ let max=0;
+ for(let k=0;k<n;k++){
+ step(w);reference(m,rom);
+ for(let i=0;i<405;i++){
+ const expected=i<18?(m[Math.floor(i/6)]>>(i%6))&1:i<21?m[i-15]:(m[6+Math.floor((i-21)/6)]>>((i-21)%6))&1;
+ const err=Math.abs(expected-w[i]);if(!(err<.01))throw Error('Mismatch at cycle '+(k+1)+', wire '+i);
+ max=Math.max(err,max)
+ }}
+ return max;
+}
+let timer;
+function compute(ev){
+ if(ev)ev.preventDefault();
+ clearInterval(timer);
+ const a=$('lhs6').valueAsNumber,b=$('rhs6').valueAsNumber;
+ const rom=assemble('LDI '+a+'\nLDB '+b+'\nADD\nST 63\nHLT'),w=setup(net,rom);
+ $('open6').href='part4.html?a='+a+'&b='+b;
+ let i=0;
+ function tick(){
+ step(w);i++;
+ if(i<=3)$('miniLights').innerHTML=gates(w,aluStart).map(g=>'<i class="'+(g[2]>.5?'high6':'')+'"></i>').join('');
+ $('miniMessage').textContent=['','Load A · '+a,'Load B · '+b,'Add · '+val(w,0),'Store in RAM[63]',bits(val(w,399))+' · carry '+Number(w[18]>.5)][i];
+ $('sum6').textContent=i>=3?'= '+val(w,0):'…';
+ if(i===5)clearInterval(timer)
+ }
+ if(!ev||matchMedia('(prefers-reduced-motion: reduce)').matches){while(i<5)tick()}else{tick();timer=setInterval(tick,400)}
+}
+$('add6').onsubmit=compute;
+$('add6').oninput=()=>{clearInterval(timer);$('sum6').textContent='';$('miniMessage').textContent='Run to add · 0–63';$('miniLights').replaceChildren();$('open6').href='part4.html'};
+compute();
+
+})();
+</script><p class="standfirst">
+            The chip above adds by letting pairs of numbers move closer together. To see where that idea starts, try turning a rubber sheet using only squeezes.
           </p>
           <div class="hero-cta">
             <button class="filled" id="introPlay" aria-controls="frontArt">
@@ -4304,8 +4599,8 @@ void main(){
 <p>After pulse A the middle wire holds 1 − 3A. Pulse B moves the last wire a third of the difference when B is on. Its new value is 1 + B((1 − 3A) − 1)/3 = <strong>1 − AB</strong>. Only two ones give zero.</p>
 <p>The smooth control law uses rate <i>q</i>² for time (ln 3)/2. For a bit <i>q</i>, that gives exactly the two mixing fractions above. A later gate can use this output directly, with no intermediate thresholding. Each fresh gate still needs its prepared wires.</p></details>
 <p>Now feed that last wire into another gate. How far can we take this before anyone has to read a bit?</p>
-<p>In <a href="part2.html#nandLab">Part II, reverse the two pulses</a> and see whether the same two inputs still work. Already tried it? <a href="part2.html#circuit">Wire four gates together for XOR</a>. Then <a href="part3.html#machine">run <code>sum.asm</code> on the four-bit CPU</a> in Part III. It takes 57 cycles and 211,641 scheduled exchanges to put 5 + 4 + 3 + 2 + 1 into memory. Try to catch the moment the register gives up its old value.</p>
-<p class="aside"><a href="squeezing-space-offline.zip" download>Download the whole trilogy</a> · Unzip the folder and open <code>index.html</code> to explore all three chapters and the proof files offline.</p>
+<p>In <a href="part2.html#nandLab">Part II, reverse the two pulses</a> and see whether the same two inputs still work. Already tried it? <a href="part2.html#circuit">Wire four gates together for XOR</a>. Then <a href="part3.html#machine">run <code>sum.asm</code> on the four-bit CPU</a> in Part III. It takes 57 cycles and 211,641 scheduled exchanges to put 5 + 4 + 3 + 2 + 1 into memory. Try to catch the moment the register gives up its old value.</p><p>In <a href="part4.html">Part IV, program the six-bit CPU</a> from the top of this essay and measure how a tiny change to an instruction affects the result.</p>
+<p class="aside"><a href="squeezing-space-offline.zip" download>Download all four parts</a> · Unzip the folder and open <code>index.html</code> to explore all four parts and the proof files offline.</p>
 <script>
 (()=>{
 const root=document.getElementById('guessGate'),one=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s)),seen=new Set();

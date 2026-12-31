@@ -1,0 +1,2806 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>A six-bit CPU built from averaging · Sethu Iyer</title>
+    <meta name="author" content="Sethu Iyer" />
+    
+    <meta property="og:type" content="article" />
+    
+    
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ffffff'/%3E%3Cg fill='none' stroke='%232457e8' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='16' ry='7' transform='rotate(-40 20 20)'/%3E%3Ccircle cx='20' cy='20' r='16'/%3E%3C/g%3E%3Ccircle cx='20' cy='5' r='4' fill='%23f03649'/%3E%3C/svg%3E"
+    />
+    <script>
+      try {
+        const choice = localStorage.getItem("squeeze-theme");
+        if (
+          choice === "dark" ||
+          (!choice && matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {
+        // Private windows may disallow persistent preferences.
+      }
+    </script>
+    <style>
+      /* Paper, ink and type */
+      :root {
+        color-scheme: light;
+        --paper: #ffffff;
+        --ink: #151a24;
+        --muted: #515c70;
+        --blue: #2457e8;
+        --pale: #eef4ff;
+        --red: #cd3044;
+        --hot: #f03649;
+        --gold: #996010;
+        --card: #ffffff;
+        --rule: #dce2eb;
+        --axis: #8797b0;
+        --soft: #f5f7fb;
+        --serif: Georgia, "Times New Roman", serif;
+        --sans:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        --gutter: clamp(20px, 5.2vw, 94px);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper: #10141e;
+        --ink: #f3f6fc;
+        --muted: #b2bfd4;
+        --blue: #8dafff;
+        --pale: #1b2b4d;
+        --red: #ff8394;
+        --hot: #ff5066;
+        --gold: #f1bf69;
+        --card: #151c2b;
+        --rule: #344259;
+        --axis: #7386ab;
+        --soft: #1c2638;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 90px;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font: 17px/1.55 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        color: var(--ink);
+        background: var(--pale);
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 0.19em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--blue);
+      }
+      button,
+      select {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button,
+      input,
+      select,
+      summary {
+        touch-action: manipulation;
+      }
+      input[type="range"] {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        cursor: pointer;
+        height: 36px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: 4px;
+        border-radius: 5px;
+      }
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      svg text {
+        user-select: none;
+      }
+      figure,
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote {
+        margin: 0;
+      }
+      output,
+      .tabnums {
+        font-variant-numeric: tabular-nums;
+      }
+      .skip {
+        position: fixed;
+        z-index: 15;
+        top: 6px;
+        left: 10px;
+        transform: translateY(-160%);
+        background: var(--card);
+        padding: 12px 20px;
+      }
+      .skip:focus {
+        transform: none;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .frame {
+        width: min(1300px, 100% - 2 * var(--gutter));
+        margin-inline: auto;
+      }
+      /* The reading bar */
+      header {
+        position: sticky;
+        top: 0;
+        background: var(--paper);
+        z-index: 10;
+        border-bottom: 1px solid var(--rule);
+      }
+      header .frame,
+      .identity,
+      .menu,
+      .menu button {
+        display: flex;
+        align-items: center;
+      }
+      header .frame {
+        justify-content: space-between;
+        height: 72px;
+      }
+      .identity {
+        gap: 11px;
+        color: var(--ink);
+        text-decoration: none;
+        font: 600 23px/1 var(--serif);
+        letter-spacing: -0.04em;
+      }
+      .menu {
+        position: relative;
+        gap: 22px;
+      }
+      .menu button,
+      .menu > a {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        justify-content: center;
+        font: 550 14px/1.3 var(--sans);
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .menu button:hover,
+      .menu a:hover {
+        color: var(--blue);
+      }
+      .menu .divider {
+        height: 20px;
+        width: 1px;
+        background: var(--rule);
+      }
+      #theme {
+        width: 44px;
+        margin-inline: -12px;
+      }
+      [data-theme="dark"] #moon,
+      :root:not([data-theme="dark"]) #sun {
+        display: none;
+      }
+      #contents {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        padding: 10px;
+        width: min(340px, 89vw);
+        max-height: 75svh;
+        overflow: auto;
+        box-shadow: 0 12px 44px #0b312021;
+      }
+      #contents a {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 15px;
+        padding: 12px;
+        border-radius: 9px;
+      }
+      #contents a:hover {
+        background: var(--pale);
+      }
+      #contents b {
+        padding-right: 14px;
+        color: var(--blue);
+        font: 13px var(--mono);
+      }
+      #readBar {
+        position: absolute;
+        top: 100%;
+        height: 2px;
+        background: var(--blue);
+        width: 100%;
+        left: 0;
+        transform-origin: left;
+        transform: scaleX(0);
+      }
+      /* Frontispiece */
+      .cover {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 1.5%;
+        padding-block: clamp(48px, 5.1vw, 90px);
+      }
+      .eyebrow,
+      .labtitle,
+      .kicker,
+      .smallprint {
+        font: 600 12px/1.45 var(--mono);
+        letter-spacing: 0.115em;
+        text-transform: uppercase;
+        color: var(--blue);
+      }
+      .eyebrow,
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 35px;
+        height: 2px;
+        background: var(--red);
+      }
+      .cover h1 {
+        font: 400 clamp(44px, 5.05vw, 74px)/1.025 var(--serif);
+        letter-spacing: -0.053em;
+        margin-block: 25px;
+      }
+      .cover h1 span {
+        display: block;
+      }
+      .cover h1 i {
+        color: var(--blue);
+        font-weight: normal;
+      }
+      .standfirst {
+        max-width: 32em;
+        padding-right: 7%;
+        font: 400 clamp(18px, 1.55vw, 23px)/1.5 var(--serif);
+        color: var(--muted);
+        text-wrap: pretty;
+      }
+      .hero-cta {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        margin-top: 34px;
+      }
+      .filled,
+      .plain,
+      .toggle-group button,
+      .action,
+      .tool-select {
+        padding: 10px 16px;
+        min-height: 44px;
+        font: 580 14px/1.35 var(--sans);
+        border-radius: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+      }
+      .filled,
+      .toggle-group [aria-pressed="true"] {
+        color: var(--card);
+        background-color: var(--blue);
+      }
+      .hero-cta .filled {
+        min-height: 54px;
+        padding: 14px 24px;
+        font-size: 16px;
+      }
+      .filled:hover {
+        filter: brightness(1.1);
+      }
+      .plain {
+        text-decoration: none;
+        color: var(--ink);
+        padding: 0;
+        font-size: 15px;
+      }
+      .plain:hover {
+        color: var(--blue);
+      }
+      #frontArt {
+        width: 100%;
+      }
+      .front-controls {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding-inline: 8%;
+        margin-top: 5px;
+      }
+      .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 100%;
+      }
+      .icon-btn:hover {
+        background: var(--pale);
+      }
+      #introPct {
+        font: 13px var(--mono);
+        min-width: 4ch;
+        text-align: right;
+      }
+      #coverFig figcaption {
+        text-align: center;
+        margin: 5px auto 0;
+        font-size: 13px;
+        color: var(--muted);
+        letter-spacing: 0.008em;
+      }
+      #coverFig figcaption b {
+        font: 600 12px var(--mono);
+        color: var(--blue);
+      }
+      /* Reading column */
+      .start-rule {
+        border-top: 1px solid var(--rule);
+      }
+      article {
+        width: min(960px, 100% - var(--gutter) * 2);
+        margin-inline: auto;
+      }
+      .chapter {
+        margin: clamp(65px, 7vw, 112px) auto;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .pull,
+      .source-list,
+      .end-credit {
+        max-width: 704px;
+        margin-inline: auto;
+      }
+      .copy {
+        font: 400 clamp(19px, 1.58vw, 22px)/1.66 var(--serif);
+        text-wrap: pretty;
+      }
+      .kicker {
+        margin-bottom: 18px;
+      }
+      .kicker::after {
+        content: "";
+        background: var(--rule);
+        height: 1px;
+        width: 54px;
+      }
+      h2,
+      h3 {
+        font-family: var(--serif);
+        text-wrap: balance;
+        font-weight: 400;
+      }
+      h2 {
+        font-size: clamp(37px, 3.55vw, 56px);
+        letter-spacing: -0.04em;
+        line-height: 1.09;
+        margin: 0 0 28px;
+      }
+      h3 {
+        font-size: clamp(27px, 2.3vw, 34px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        margin-block: 38px 16px;
+      }
+      .copy p + p,
+      .copy ul + p {
+        margin-top: 1.03em;
+      }
+      .copy strong {
+        font-weight: 600;
+      }
+      .copy .footlink {
+        font: 12px var(--mono);
+        vertical-align: super;
+      }
+      .copy ul {
+        padding-left: 1.15em;
+      }
+      .copy li {
+        margin-block: 0.6em;
+      }
+      .copy li::marker {
+        color: var(--blue);
+      }
+      .copy .aside {
+        font: 15px/1.65 var(--sans);
+        color: var(--muted);
+        margin-top: 1.6em;
+      }
+      .eq {
+        text-align: center;
+        color: var(--blue);
+        line-height: 1.45;
+        font-size: clamp(21px, 2.3vw, 32px);
+        padding: 14px 0;
+        margin: 14px auto;
+        font-family: var(--serif);
+        text-wrap: balance;
+      }
+      .eq sub,
+      .eq sup {
+        font-size: 0.63em;
+      }
+      .eq .term {
+        white-space: nowrap;
+      }
+      .eq.major {
+        background: var(--pale);
+        padding: 26px 12px;
+        margin-block: 32px;
+        border-radius: 10px;
+      }
+      .eq math {
+        margin-inline: auto;
+      }
+      .bar {
+        text-decoration: overline;
+      }
+      .pull {
+        border-left: 3px solid var(--red);
+        padding-left: 24px;
+        margin-block: 38px;
+        font: italic clamp(26px, 2.4vw, 36px)/1.28 var(--serif);
+        color: var(--blue);
+        text-wrap: balance;
+      }
+      .math-note,
+      .check {
+        border-block: 1px solid var(--rule);
+        margin-block: 32px;
+      }
+      .math-note summary,
+      .check summary {
+        list-style: none;
+        padding-block: 20px;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        font: 600 16px/1.5 var(--sans);
+        color: var(--blue);
+        cursor: pointer;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      details > summary::after {
+        content: "+";
+        font: 22px var(--mono);
+        align-self: center;
+      }
+      details[open] > summary::after {
+        content: "−";
+      }
+      details .copy {
+        font-size: 18px;
+        padding-bottom: 28px;
+      }
+      details .eq {
+        font-size: clamp(19px, 1.8vw, 25px);
+      }
+      .check {
+        padding: 23px 0 0;
+      }
+      .check p {
+        font: 20px/1.5 var(--serif);
+        margin-top: 8px;
+      }
+      .check details p {
+        color: var(--muted);
+        padding-bottom: 22px;
+        margin: 0;
+      }
+      .check b {
+        font: 600 12px/1.4 var(--mono);
+        color: var(--red);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Shared apparatus */
+      .lab {
+        margin: clamp(32px, 4vw, 55px) auto;
+        max-width: 960px;
+        padding: clamp(16px, 3vw, 36px);
+        border: 1px solid var(--rule);
+        border-radius: 20px;
+        background: var(--card);
+        font: 15px/1.55 var(--sans);
+      }
+      .labtitle {
+        letter-spacing: 0.085em;
+      }
+      .lab figcaption {
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        padding-top: 18px;
+        margin-top: 22px;
+        font: 15px/1.6 var(--sans);
+      }
+      .hint {
+        font-size: 15px;
+        margin: 14px 0;
+        max-width: 44em;
+        text-wrap: pretty;
+      }
+      .lineup {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .action,
+      .tool-select {
+        border: 1px solid var(--rule);
+        background: var(--card);
+      }
+      .toggle-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        border-radius: 24px;
+        padding: 3px;
+        background: var(--soft);
+      }
+      .toggle-group button:not([aria-pressed="true"]):hover,
+      .action:hover {
+        color: var(--blue);
+        background: var(--pale);
+      }
+      .twin {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6%;
+        text-align: center;
+        margin: 26px 0;
+      }
+      .twin > div {
+        min-width: 0;
+      }
+      .twin strong,
+      .lineup strong {
+        font-weight: 600;
+      }
+      .twin svg {
+        width: min(100%, 332px);
+        margin: 0 auto;
+      }
+      .twin .display {
+        color: var(--blue);
+        font: 600 14px/1.5 var(--mono);
+      }
+      #loopOut {
+        color: var(--red);
+      }
+      .status {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        background: var(--soft);
+        padding: 18px 14px;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .status output {
+        display: block;
+        font: 500 clamp(20px, 2.3vw, 29px)/1.3 var(--serif);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .slider-line {
+        margin-top: 25px;
+      }
+      .slider-line label,
+      .tune label {
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        text-align: left;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .slider-line output,
+      .tune output {
+        color: var(--blue);
+        font: 600 15px var(--mono);
+      }
+      #metricLab .ruler-wrap {
+        display: grid;
+        grid-template-columns: 46% auto;
+        gap: 7%;
+        align-items: center;
+        margin-top: 15px;
+      }
+      #rulerPlot {
+        width: min(100%, 355px);
+        margin-inline: auto;
+      }
+      .tune {
+        min-width: 0;
+      }
+      .tune p {
+        color: var(--muted);
+        margin-block: 8px 16px;
+      }
+      .tune .bigread {
+        font: 400 39px/1.2 var(--serif);
+        color: var(--blue);
+        margin: 4px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .tune .key {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 14px;
+      }
+      .buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #loopPlay {
+        min-width: 94px;
+      }
+      #loopProgress {
+        margin: 2px 0 8px;
+      }
+      #loopTools {
+        margin: 15px 0 18px;
+      }
+      #loopStatus {
+        margin-top: 17px;
+      }
+      #loopLab figcaption {
+        min-height: 4.45em;
+      }
+      #loopLab .sizing {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+      }
+      .sizing input {
+        width: 18px;
+        height: 18px;
+      }
+      #frontier {
+        display: grid;
+        grid-template-columns: 55% 1fr;
+        gap: 5%;
+        align-items: center;
+        margin-block: 32px 20px;
+      }
+      #budgetPlot {
+        width: 100%;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #priceLab .buttons {
+        margin: 16px 0;
+      }
+      #priceLab .preset {
+        min-width: 65px;
+      }
+      #priceLab .tune label:not(:first-child) {
+        margin-top: 14px;
+      }
+      #priceLab .tune .bigread {
+        font-size: 32px;
+      }
+      .ledger {
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+      }
+      .ledger li {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        display: grid;
+        align-items: baseline;
+        grid-template-columns: 80px 1fr;
+        gap: 18px;
+        font: 15px/1.6 var(--sans);
+        color: var(--muted);
+      }
+      .ledger li:first-child {
+        border: 0;
+      }
+      .ledger time {
+        font: 600 16px var(--mono);
+        color: var(--blue);
+      }
+      .ledger a {
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 570;
+      }
+      .ledger p {
+        margin-top: 0.3em;
+      }
+      .end-credit {
+        border-top: 1px solid var(--rule);
+        padding: 24px 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 60px;
+        padding: 32px 0 55px;
+        border-top: 1px solid var(--rule);
+        font-size: 14px;
+      }
+      footer .buttons {
+        gap: 24px;
+      }
+      @media (max-width: 980px) {
+        .cover h1 {
+          font-size: 5.25vw;
+        }
+        .hero-cta {
+          gap: 14px;
+        }
+        .hero-cta .filled {
+          padding: 12px 18px;
+          font-size: 14px;
+        }
+        .plain {
+          font-size: 14px;
+        }
+        .standfirst {
+          padding-right: 0;
+        }
+        .front-controls {
+          gap: 10px;
+        }
+        #frontier {
+          grid-template-columns: 53% 1fr;
+          gap: 3%;
+        }
+      }
+      @media (max-width: 760px) {
+        header .frame {
+          height: 60px;
+        }
+        .identity {
+          font-size: 21px;
+          gap: 7px;
+        }
+        .menu {
+          gap: 14px;
+        }
+        .menu > a {
+          display: none;
+        }
+        .cover {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 20px;
+          max-width: 570px;
+          padding-block: 34px;
+        }
+        .cover h1 {
+          font-size: clamp(34px, 9.8vw, 60px);
+          margin: 17px 0;
+        }
+        .cover h1 span {
+          display: inline;
+        }
+        .standfirst {
+          font-size: 18px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle {
+          font-size: 11px;
+        }
+        .hero-cta {
+          margin-top: 20px;
+          gap: 22px;
+        }
+        .hero-cta .filled {
+          min-height: 46px;
+        }
+        #coverFig {
+          width: min(102%, 495px);
+          margin-inline: auto;
+        }
+        .front-controls {
+          margin-top: 0;
+          padding-inline: 2%;
+        }
+        .twin {
+          gap: 2%;
+        }
+        .status {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 20px;
+        }
+        .status output {
+          font-size: 23px;
+        }
+        #metricLab .ruler-wrap,
+        #frontier {
+          display: block;
+        }
+        #rulerPlot {
+          max-width: 280px;
+        }
+        #budgetPlot {
+          margin: 0 auto 12px;
+          max-width: 450px;
+        }
+        .tune {
+          margin-inline: auto;
+          max-width: 440px;
+        }
+        .tune .bigread {
+          font-size: 32px;
+        }
+        #loopTools {
+          gap: 6px;
+          justify-content: start;
+        }
+        #loopLab .twin strong,
+        #loopLab .display {
+          font-size: 13px;
+        }
+        .ledger li {
+          grid-template-columns: 54px 1fr;
+          gap: 10px;
+        }
+        .ledger time {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 520px) {
+        .cover h1 {
+          font-size: 10.2vw;
+        }
+        .cover h1 span {
+          display: block;
+        }
+        .lab {
+          margin-inline: -8px;
+        }
+        .toggle-group button,
+        .action,
+        .tool-select,
+        #loopPlay {
+          font-size: 13px;
+          padding: 10px 12px;
+        }
+        .toggle-group {
+          border-radius: 15px;
+        }
+        .lineup {
+          gap: 8px;
+        }
+        .twin {
+          margin-block: 19px;
+        }
+        #loopLab .twin {
+          margin-inline: -8px;
+        }
+        #loopLab .display {
+          font-size: 11px;
+        }
+        .lab figcaption,
+        .hint {
+          font-size: 14px;
+        }
+        .ledger li {
+          display: block;
+        }
+        .ledger time {
+          display: block;
+          margin-bottom: 10px;
+        }
+        .hero-cta {
+          gap: 16px;
+        }
+        .info-desktop {
+          display: none;
+        }
+      }
+      @media (max-width: 360px) {
+        .hero-cta {
+          gap: 12px;
+        }
+        .hero-cta .filled {
+          font-size: 13px;
+          padding: 10px 14px;
+        }
+        .hero-cta .plain {
+          font-size: 13px;
+        }
+        .menu {
+          gap: 10px;
+        }
+        #loopLab .toggle-group button {
+          padding-inline: 9px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+      @media print {
+        :root,
+        :root[data-theme] {
+          --paper: white;
+          --ink: black;
+          --card: white;
+          --soft: #f3f3f3;
+          --muted: #343434;
+          --blue: #2457e8;
+          --red: #b43720;
+          --pale: #eef4ff;
+        }
+        header {
+          position: static;
+        }
+        .menu,
+        .hero-cta,
+        .front-controls,
+        #loopTools,
+        input,
+        footer,
+        button {
+          display: none !important;
+        }
+        .cover,
+        .chapter {
+          margin: 32px 0;
+        }
+        .copy {
+          max-width: none;
+          font-size: 12pt;
+        }
+        .lab {
+          break-inside: avoid;
+        }
+        h2,
+        h3,
+        .kicker {
+          break-after: avoid;
+        }
+      }
+      /* Sketch a piecewise geodesic loop, the last experiment. */
+      .workbench {
+        display: grid;
+        grid-template-columns: 48% 1fr;
+        align-items: center;
+        gap: 5%;
+        margin-top: 15px;
+      }
+      .canvas .buttons {
+        justify-content: center;
+      }
+      #board {
+        margin: 0 auto 12px;
+        width: min(100%, 370px);
+        cursor: crosshair;
+        touch-action: manipulation;
+      }
+      .compass-row {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        color: var(--muted);
+      }
+      .compass-row svg {
+        width: min(36%, 126px);
+      }
+      #designAngle {
+        display: block;
+        font: 36px var(--serif);
+        font-variant-numeric: tabular-nums;
+        color: var(--red);
+      }
+      .design-result dl > div {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-top: 1px solid var(--rule);
+        gap: 10px;
+        align-items: baseline;
+        color: var(--muted);
+      }
+      .design-result dd {
+        font: 600 15px var(--mono);
+        color: var(--ink);
+        margin: 0;
+      }
+      #coach {
+        min-height: 4.6em;
+        color: var(--blue);
+      }
+      .show-proof {
+        color: var(--blue);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        min-height: 44px;
+      }
+      .tune .bigread output {
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 740px) {
+        .workbench {
+          display: block;
+        }
+        .design-result {
+          margin: 22px auto 0;
+          max-width: 395px;
+        }
+        #board {
+          width: min(100%, 286px);
+        }
+        #coach {
+          min-height: 0;
+        }
+      }
+      @media (max-width: 370px) {
+        .canvas .action {
+          padding-inline: 9px;
+        }
+        .eq math {
+          font-size: 0.84em;
+        }
+      }
+      .eq math {
+        math-style: normal;
+      }
+      @media (max-width: 380px) {
+        .eyebrow {
+          font-size: 10px;
+          gap: 10px;
+          letter-spacing: 0.08em;
+        }
+        .eyebrow::before {
+          width: 24px;
+        }
+      }
+      #pulses .math-note math {
+        font-size: min(1em, 4.6vw);
+      }
+
+      /* Distortion explorer. Keep both pictures in view while dragging on a phone. */
+      #ellipseLab {
+        font-family: var(--sans);
+        font-variant-numeric: tabular-nums;
+      }
+
+      #ellipseLab .el-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      #ellipseLab .labtitle {
+        margin: 0;
+      }
+
+      #ellipseLab #elReset {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 44px;
+        padding: 0 14px;
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        border-radius: 24px;
+        font-size: 0.875rem;
+        font-weight: 550;
+      }
+
+      #ellipseLab #elReset:hover {
+        background: var(--pale);
+        border-color: var(--blue);
+      }
+
+      #ellipseLab .el-instruction {
+        margin: 0.7rem 0 1.5rem;
+        font-size: 1rem;
+        line-height: 1.55;
+        color: var(--ink);
+        max-width: 62ch;
+      }
+
+      #ellipseLab .el-pair,
+      #ellipseLab .el-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(12px, 4vw, 48px);
+      }
+
+      #ellipseLab .el-visual {
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
+        text-align: center;
+        min-width: 0;
+      }
+
+      #ellipseLab .el-name {
+        font-weight: 600;
+        font-size: clamp(0.8rem, 2.25vw, 1rem);
+        line-height: 1.3;
+      }
+
+      #ellipseLab .el-visual svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 320px;
+        margin: 0.4rem auto;
+        align-self: center;
+      }
+
+      #ellipseLab #elDisk {
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      #ellipseLab #elPoint {
+        cursor: grab;
+      }
+
+      #ellipseLab #elDisk:active,
+      #ellipseLab #elDisk:active #elPoint {
+        cursor: grabbing;
+      }
+
+      #ellipseLab .el-readout {
+        font-family: var(--mono);
+        color: var(--blue);
+        font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+        line-height: 1.45;
+        min-height: 1.45em;
+      }
+
+      #ellipseLab .el-axis {
+        font-size: clamp(0.81rem, 2.1vw, 0.95rem);
+        line-height: 1.4;
+        color: var(--muted);
+        margin-top: 0.25rem;
+      }
+
+      #ellipseLab .el-axis span {
+        color: var(--ink);
+        font-weight: 550;
+      }
+
+      #ellipseLab .el-controls {
+        margin-top: 1.3rem;
+        border-top: 1px solid var(--rule);
+        padding: 1.3rem 0 0;
+        row-gap: 0.55rem;
+      }
+
+      #ellipseLab .el-controls label {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0 0.5rem;
+        line-height: 1.4;
+        font-size: 0.94rem;
+        font-weight: 500;
+      }
+
+      #ellipseLab .el-value {
+        font-family: var(--mono);
+        font-size: 0.92rem;
+        color: var(--blue);
+      }
+
+      #ellipseLab input[type="range"] {
+        display: block;
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        width: 100%;
+        min-height: 44px;
+        cursor: pointer;
+        accent-color: var(--blue);
+      }
+
+      #ellipseLab .el-key {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        margin: 0.5rem auto 0.8rem;
+        font-size: 0.84rem;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+
+      #ellipseLab .el-key span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.42rem;
+      }
+
+      #ellipseLab .el-dash {
+        width: 18px;
+        border-top: 2px dashed var(--gold);
+      }
+
+      #ellipseLab .el-marker {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--red);
+      }
+
+      @media (max-width: 600px) {
+        #ellipseLab .el-controls {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 0.15rem;
+        }
+
+        #ellipseLab .el-pair {
+          column-gap: 6px;
+        }
+
+        #ellipseLab .el-axis span {
+          display: block;
+        }
+
+        #ellipseLab .el-name {
+          min-height: 2.6em;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        #ellipseLab .el-readout {
+          font-size: clamp(0.71rem, 3.4vw, 0.9rem);
+        }
+
+        #ellipseLab .el-key {
+          gap: 0.45rem 0.75rem;
+          font-size: 0.79rem;
+        }
+
+        #ellipseLab #elReset {
+          padding: 0 11px;
+        }
+      }
+
+      #pulseLab .pulse-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+        gap: clamp(20px, 4vw, 52px);
+        align-items: center;
+        margin: 24px 0;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      #pulseLab .pulse-view {
+        min-width: 0;
+        text-align: center;
+      }
+
+      #pulseLab svg {
+        display: block;
+        width: min(100%, 362px);
+        height: auto;
+        margin-inline: auto;
+      }
+
+      #pulseLab .pulse-boundary {
+        fill: var(--paper);
+        stroke: var(--muted);
+        stroke-width: 1.25;
+      }
+
+      #pulseLab .pulse-guides {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 0.8;
+        opacity: 0.29;
+      }
+
+      #pulseLab #pulsePath {
+        fill: var(--blue);
+        fill-opacity: 0.13;
+        stroke: var(--blue);
+        stroke-linejoin: round;
+        stroke-width: 3;
+      }
+
+      #pulseLab[data-count="3"] #pulsePath {
+        stroke: var(--red);
+        stroke-dasharray: 6 5;
+        fill: var(--red);
+        fill-opacity: 0.055;
+      }
+
+      #pulseLab #pulseVertices {
+        fill: var(--card);
+        stroke: var(--blue);
+        stroke-width: 2;
+      }
+
+      #pulseLab[data-count="3"] #pulseVertices {
+        stroke: var(--red);
+      }
+
+      #pulseLab #pulseOrigin circle {
+        fill: var(--red);
+        stroke: var(--card);
+        stroke-width: 2;
+      }
+
+      #pulseLab #pulseOrigin text {
+        fill: var(--ink);
+        font: italic 17px var(--serif);
+        paint-order: stroke;
+        stroke: var(--paper);
+        stroke-width: 4px;
+      }
+
+      #pulseLab .pulse-readout {
+        margin: 7px auto 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #pulseLab #pulseHeadline {
+        display: block;
+        font: 500 clamp(1.3rem, 2.4vw, 1.65rem)/1.2 var(--serif);
+      }
+
+      #pulseLab #pulseSelected {
+        display: block;
+        margin: 7px auto 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      #pulseLab .pulse-picker {
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+        border: 0;
+      }
+
+      #pulseLab legend {
+        margin: 0 0 12px;
+        padding: 0;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      #pulseLab .pulse-head,
+      #pulseLab .pulse-row {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr 1.12fr;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        padding: 0 12px;
+        border-radius: 9px;
+        text-align: right;
+      }
+
+      #pulseLab .pulse-head {
+        padding-bottom: 7px;
+        color: var(--muted);
+        font-size: 0.8125rem;
+      }
+
+      #pulseLab .pulse-head span:first-child {
+        text-align: left;
+      }
+
+      #pulseLab #pulseOptions {
+        display: grid;
+        gap: 2px;
+      }
+
+      #pulseLab .pulse-row {
+        position: relative;
+        margin: 0;
+        min-height: 44px;
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: clamp(0.8125rem, 1.6vw, 0.90625rem);
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+      }
+
+      #pulseLab .pulse-row:hover {
+        background: var(--paper);
+      }
+
+      #pulseLab .pulse-row.is-picked {
+        background: var(--pale);
+        color: var(--blue);
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px var(--blue);
+      }
+
+      #pulseLab .pulse-row:has(:focus-visible) {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+        z-index: 1;
+      }
+
+      @supports selector(:has(:focus-visible)) {
+        #pulseLab .pulse-row input:focus-visible {
+          outline: none;
+        }
+      }
+
+      @supports not selector(:has(:focus-visible)) {
+        #pulseLab .pulse-row:focus-within {
+          outline: 2px solid var(--ink);
+          outline-offset: 2px;
+        }
+      }
+
+      #pulseLab .pulse-index {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      #pulseLab input[type="radio"] {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--blue);
+        cursor: pointer;
+      }
+
+      #pulseLab .pulse-infinity {
+        font: 1.3rem/1 var(--serif);
+      }
+
+      #pulseLab .pulse-key {
+        margin-top: 11px;
+        color: var(--muted);
+        font-size: 0.8125rem;
+      }
+
+      @media (max-width: 760px) {
+        #pulseLab .pulse-layout {
+          grid-template-columns: 1fr;
+          gap: 18px;
+          margin: 18px 0;
+        }
+
+        #pulseLab .pulse-picker {
+          grid-row: 1;
+        }
+
+        #pulseLab .pulse-head,
+        #pulseLab .pulse-value {
+          display: none;
+        }
+
+        #pulseLab #pulseOptions {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 6px;
+        }
+
+        #pulseLab .pulse-row {
+          display: flex;
+          justify-content: center;
+          padding: 0 2px;
+          font-size: 0.9375rem;
+          box-shadow: inset 0 0 0 1px var(--rule);
+        }
+
+        #pulseLab .pulse-index {
+          gap: 0;
+        }
+
+        #pulseLab input[type="radio"] {
+          position: absolute;
+          opacity: 0;
+        }
+
+        #pulseLab .pulse-row.is-picked {
+          color: var(--card);
+          background: var(--blue);
+        }
+
+        #pulseLab .pulse-key {
+          margin-top: 8px;
+        }
+
+        #pulseLab svg {
+          width: min(100%, 295px);
+        }
+      }
+
+      @media (forced-colors: active) {
+        #pulseLab .pulse-row {
+          border: 1px solid ButtonText;
+        }
+
+        #pulseLab .pulse-row.is-picked {
+          border: 3px solid Highlight;
+          text-decoration: underline;
+        }
+      }
+      /* Journal typography and wide figures */
+      .frame {
+        max-width: 1180px;
+      }
+      header .frame {
+        height: 62px;
+      }
+      .identity {
+        font: 650 19px var(--sans);
+        letter-spacing: -0.035em;
+      }
+      .identity svg {
+        width: 33px;
+        height: 33px;
+      }
+      .menu button,
+      .menu > a {
+        font-weight: 500;
+        font-size: 14px;
+      }
+      .cover {
+        padding-block: clamp(28px, 3vw, 52px);
+        grid-template-columns: 52% 46.5%;
+      }
+      .eyebrow,
+      .kicker,
+      .labtitle,
+      .check b {
+        font: 650 12px/1.5 var(--sans);
+        letter-spacing: 0.09em;
+      }
+      .eyebrow::before {
+        background: var(--blue);
+        width: 25px;
+      }
+      .cover h1 {
+        font: 700 min(4.52vw, 59px)/1.075 var(--sans);
+        letter-spacing: -0.055em;
+        margin: 22px 0;
+      }
+      .cover h1 i {
+        font-style: normal;
+        font-weight: inherit;
+      }
+      .standfirst {
+        font: 400 clamp(18px, 1.55vw, 21px)/1.5 var(--sans);
+        max-width: 28em;
+        padding: 0;
+      }
+      .hero-cta .filled {
+        min-height: 48px;
+        padding: 12px 21px;
+        font-size: 15px;
+      }
+      .filled,
+      .toggle-group button,
+      .plain,
+      .action,
+      .tool-select,
+      .toggle-group,
+      #ellipseLab button,
+      .eq.major,
+      .status,
+      #pulseLab .pulse-row {
+        border-radius: 5px;
+      }
+      #coverFig figcaption {
+        font-size: 13px;
+      }
+      .front-controls {
+        padding-inline: 11%;
+      }
+      .start-rule {
+        display: flex;
+        gap: 20px;
+        justify-content: space-between;
+        padding: 24px 4%;
+        border-bottom: 1px solid var(--rule);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .start-rule span {
+        display: block;
+        color: var(--muted);
+        font: 600 11px/1.5 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        margin-bottom: 4px;
+      }
+      .start-rule a {
+        text-decoration: none;
+      }
+      .start-rule a:hover {
+        text-decoration: underline;
+      }
+      .copy,
+      .check p {
+        font: 400 clamp(17px, 1.38vw, 19px)/1.7 var(--sans);
+        letter-spacing: -0.008em;
+      }
+      .copy,
+      .math-note,
+      .check,
+      .source-list,
+      .end-credit {
+        max-width: 680px;
+      }
+      .chapter {
+        margin-block: 76px;
+      }
+      h2,
+      h3 {
+        font-family: var(--sans);
+        font-weight: 650;
+      }
+      h2 {
+        font-size: clamp(31px, 3vw, 42px);
+        letter-spacing: -0.045em;
+        margin-bottom: 22px;
+      }
+      h3 {
+        font-size: clamp(23px, 2vw, 28px);
+      }
+      .pull {
+        font: 500 clamp(22px, 2vw, 27px)/1.42 var(--sans);
+        letter-spacing: -0.025em;
+        border-color: var(--blue);
+        color: var(--ink);
+      }
+      .eq {
+        color: var(--ink);
+        font-size: clamp(21px, 2.2vw, 29px);
+      }
+      .eq.major {
+        color: var(--blue);
+        background: var(--pale);
+        padding-block: 20px;
+      }
+      .lab {
+        border: 0;
+        border-block: 1px solid var(--rule);
+        border-radius: 0;
+        padding-inline: clamp(4px, 2vw, 28px);
+        background: var(--paper);
+      }
+      .lab figcaption {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .status output,
+      .tune .bigread,
+      #designAngle,
+      #pulseLab .pulse-readout span:first-child {
+        font-family: var(--sans);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+      }
+      .check b {
+        color: var(--blue);
+      }
+      .kicker::after {
+        display: none;
+      }
+      @media (min-width: 1180px) {
+        .chapter {
+          position: relative;
+        }
+        .kicker {
+          position: absolute;
+          right: calc(50% + 382px);
+          top: 5px;
+          width: clamp(125px, calc(49vw - 410px), 180px);
+          display: block;
+          border-top: 2px solid var(--blue);
+          padding-top: 11px;
+          line-height: 1.6;
+          font-size: 11px;
+        }
+        .copy:has(> .aside) {
+          position: relative;
+        }
+        .copy .aside {
+          position: absolute;
+          left: calc(100% + 40px);
+          width: min(190px, calc(49vw - 410px));
+          margin: 0;
+          border-top: 1px solid var(--rule);
+          padding-top: 12px;
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 900px) {
+        .start-rule {
+          padding-inline: 0;
+          font-size: 14px;
+        }
+        .hero-cta .filled {
+          font-size: 14px;
+          padding-inline: 15px;
+        }
+      }
+      @media (max-width: 760px) {
+        .cover {
+          padding-block: 32px;
+          gap: 22px;
+        }
+        .cover h1 {
+          font-size: min(9.2vw, 55px);
+          margin: 16px 0;
+        }
+        .cover h1 span {
+          display: block;
+        }
+        .start-rule {
+          display: grid;
+          grid-template-columns: 1fr 1.45fr;
+          gap: 16px 10px;
+          font-size: 14px;
+        }
+        .start-rule > div:nth-child(3) {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        .chapter {
+          margin-block: 55px;
+        }
+        .eyebrow,
+        .kicker,
+        .labtitle,
+        .check b {
+          font-size: 11px;
+        }
+        .lab {
+          margin-inline: 0;
+          padding: 23px 0;
+        }
+        .standfirst {
+          font-size: 17px;
+        }
+        .hero-cta {
+          margin-top: 19px;
+        }
+      }
+      @media (max-width: 400px) {
+        .start-rule {
+          grid-template-columns: 27% 1fr;
+          font-size: 13px;
+        }
+        .eyebrow {
+          font-size: 10px;
+        }
+        .hero-cta .filled {
+          padding-inline: 12px;
+          font-size: 13px;
+        }
+        .cover h1 {
+          font-size: 9vw;
+        }
+      }
+      @media (max-width: 520px) {
+        #loopLab .twin {
+          margin-inline: 0;
+        }
+      }
+      .aside-inline {
+        color: var(--muted);
+        font: 14px/1.6 var(--sans);
+        margin: 22px 0;
+      }
+      .literature {
+        margin-block: 0;
+        border-bottom: 0;
+      }
+      .literature .ledger li {
+        padding: 18px 0;
+      }
+      .literature a {
+        overflow-wrap: anywhere;
+      }
+      #logic-sources {
+        margin-top: 54px;
+      }
+    .deep math[display="block"]{display:block math;max-width:100%;overflow-x:auto;padding:12px 0;margin:16px auto;font-size:1.07em}
+.deep math{font-family:math}
+.deep .scroll,.deep pre{overflow:auto;max-width:100%;margin:22px 0}
+.deep pre{font:14px/1.6 var(--mono);background:var(--soft);padding:16px}
+.deep table{width:100%;border-collapse:collapse;font:15px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+.deep th,.deep td{padding:9px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.deep th{color:var(--muted)}
+.deep details{border-block:1px solid var(--rule);padding:18px 0;margin:26px 0}
+.deep summary{cursor:pointer;color:var(--blue);font-weight:600}
+.deep details[open] summary{margin-bottom:16px}
+#heightLab{margin:30px 0;padding:clamp(14px,4vw,28px);background:var(--pale);border-radius:16px;color:var(--ink);font:16px/1.5 var(--sans)}
+#heightLab figcaption{font:650 21px/1.3 var(--sans);letter-spacing:-.03em;color:var(--ink);margin:0 0 18px;text-align:left}
+#heightLab label,#heightLab select,#heightLab input{display:block;width:100%;color:var(--ink);accent-color:var(--blue)}
+#heightLab select{background:var(--card);font:inherit;border:1px solid var(--rule);padding:8px;margin:5px 0 16px;border-radius:6px}
+#heightLab input{margin:8px 0 14px}
+#axes3>div{display:grid;grid-template-columns:16px 1fr 108px;align-items:center;gap:6px}
+#axes3 code{text-align:right;font:14px var(--mono)}
+#axes3 span{position:relative;height:36px;background:linear-gradient(90deg,transparent calc(50% - .5px),var(--axis) 50%,transparent calc(50% + .5px))}
+#axes3 i{position:absolute;top:11px;height:14px;background:var(--blue);border-radius:3px}
+#axes3>div:last-child i{background:var(--red)}
+#heightLab small{display:block;color:var(--muted);margin-top:15px}
+@media(max-width:460px){.deep math[display="block"]{font-size:min(4.35vw,17px)}.deep math[display="inline"]{max-width:100%;overflow:auto;vertical-align:middle}}
+#guessGate{display:none}#guessGate[data-step]{display:block}
+button.wordHint{display:inline;background:none;color:inherit;border:none;border-bottom:1px dotted var(--blue);font:inherit;letter-spacing:inherit;line-height:1.12;cursor:help;margin:0;padding:0;text-align:inherit;white-space:normal;max-width:100%}
+button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background:var(--pale)}
+.wordIntro{font:14px/1.5 var(--sans);color:var(--muted);margin:0 0 22px}
+.wordIntro button,.dictHead button,#dictAll{font:600 14px/1.4 var(--sans);cursor:pointer;padding:7px 0;border:0;background:transparent;color:var(--blue)}
+#wordBook{padding:22px;width:min(460px,92vw);max-height:78dvh;margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:18px;box-shadow:0 15px 60px #101e4033;font:17px/1.55 var(--sans)}
+#wordBook::backdrop{background:#12204355}
+.dictHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#wordBook h3{margin:0;font:650 21px/1.25 var(--sans)}
+#wordBook p{margin:14px 0}
+#wordBook input{font:inherit;width:100%;padding:9px;border-radius:6px;border:1px solid var(--axis);background:var(--soft);color:var(--ink);margin:15px 0}
+#wordResults{overflow:auto;max-height:45dvh;overscroll-behavior:contain}
+#wordResults button{display:block;text-align:left;width:100%;padding:11px 0;background:none;color:var(--blue);font:inherit;cursor:pointer;border:0;border-bottom:1px solid var(--rule)}
+#guessGate{margin:26px 0;background:var(--soft);border:1px solid var(--rule);border-radius:18px;padding:clamp(12px,4vw,28px);font:16px/1.5 var(--sans)}
+#guessGate figcaption{font:650 clamp(21px,4vw,28px)/1.2 var(--sans);color:var(--ink);margin:16px 0;text-align:left;letter-spacing:-.03em}
+.gateTop,.gateActions,.gateControls,#gateCases,.wireRead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gateTop{font:600 12px var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:.06em}
+#guessGate button{flex:1;border-radius:9px;background:var(--card);color:var(--ink);border:1px solid var(--rule);padding:12px 1px;font:600 clamp(13px,3.4vw,16px) var(--sans);cursor:pointer;min-height:44px}
+#guessGate button:hover,#guessGate button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:var(--pale)}
+#guessGate #gateStep{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+.wireRead{margin:23px 0 16px}
+.wireRead div{flex:1;text-align:center;border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:11px 0}
+.wireRead small{display:block;color:var(--muted);font-size:12px}
+.wireRead b{display:block;font:600 29px/1.5 var(--mono)}
+.wireRead span{color:var(--muted);font:13px var(--mono);text-align:center;flex:.5}
+.wireRead span:after{content:"";display:block;height:2px;margin:4px -6px;background:currentColor}
+#guessGate[data-step="1"] .wireRead :is(span:first-of-type,div:nth-of-type(2)),#guessGate[data-step="2"] .wireRead :is(span:last-of-type,div:last-child){color:var(--red);border-color:var(--red)}
+#gateNote{min-height:4.6em;margin:12px 0}
+#gateSeen{margin:22px 0 12px}
+.gateProof{margin:0 0 22px}
+.gateProof summary{cursor:pointer;font-weight:600;color:var(--blue);margin-bottom:12px}
+@media print{button.wordHint{border:0}.wordIntro,.gateActions{display:none}}
+.trail,.fieldNote,.storyStep{font:400 16px/1.5 var(--sans);color:var(--ink);text-align:left;letter-spacing:normal}
+.trail{max-width:680px;margin:28px auto 42px;border-block:1px solid var(--rule);padding:18px 0}
+.trail strong,.storyStep header{display:block;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.075em;color:var(--muted);margin:0 0 8px}
+.trail a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:550;color:var(--ink);min-height:46px}
+.trail a:hover,.trail a:focus-visible{color:var(--blue)}
+.trail a span{font:14px var(--mono);color:var(--blue)}
+.trail a:after{content:"↓";margin-left:auto;color:var(--blue)}
+.fieldNote,.storyStep{background:var(--pale);border-radius:12px;padding:14px 16px;margin:16px auto;max-width:680px}
+.fieldNote strong,.storyStep strong{color:var(--blue)}
+.storyStep .stepTop{font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.storyStep .timeJump,.storyStep .twoValues{display:flex;gap:8px;margin:12px 0}
+.storyStep .timeJump button{flex:1;min-height:46px;font:600 15px var(--sans);background:var(--card);color:var(--blue);cursor:pointer;border:1px solid var(--rule);border-radius:8px}
+.storyStep .timeJump button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.storyStep .twoValues>div{flex:1;color:var(--muted);font-size:14px}
+.storyStep output{font:600 32px var(--mono);display:block;color:var(--ink)}
+.storyStep #storyRead{min-height:4.5em}
+#copyTask{font-size:15px}
+#copyTask strong{display:block;margin-bottom:3px}
+#copyTask[data-win=yes]{border-left:4px solid var(--blue)}
+#noiseQuick{margin:10px 0 16px;font-size:15px}
+#noiseQuick[data-fail=yes]{border-left:4px solid var(--red)}
+#two-pulses,#guessGate,#heightLab,#nandLab,#circuit,#compiler,#loopLab,#regLab,#timeStory,#micro{scroll-margin-top:0}
+.deep details.walk>summary{line-height:1.5;min-height:44px;display:list-item;padding-block:8px}
+#wordBook button{min-height:44px}
+@media(max-width:700px){
+ .trail{margin-block:16px 32px}
+ .chapter .wordIntro{margin-bottom:14px}
+ .copy .wordHint{line-height:inherit;display:inline;vertical-align:baseline}
+ .chapter .math-note summary,.chapter summary{min-height:44px}
+ #loopTools label,#nandLab .reverse,#waveLab label{min-height:44px;display:flex;align-items:center;gap:8px}
+ #trueSize,#reverseOrder,#signed{height:21px;width:21px}
+ #recipe .scroll th,#recipe .scroll td{padding:9px 3px;white-space:normal;line-height:1.3}
+ #recipe .scroll table{font-size:clamp(11.5px,3.35vw,15px)}
+ #recipe .scroll th{font-size:inherit}
+ #program .romList{max-height:180px;overflow-y:auto}
+ #program .monitor .buttons{gap:5px}
+ #moments button{flex:1;min-height:44px}
+ #loopLab .twin{gap:8px}
+ #loopLab .twin svg{max-height:29svh}
+}
+@media print{.trail{display:none} details.walk:not([open])>*{display:block}}
+.cpuKey{font:15px/1.5 var(--sans);color:var(--muted);margin:6px 0 10px}
+.cpuKey summary{color:var(--blue);cursor:pointer;padding:10px 0}
+#timeStory[hidden]{display:none}
+#moments button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.deep details.walk>summary,.cpuKey summary,.deep details>summary,.gateProof summary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:12px}
+#fourTry{margin:20px auto}
+#fourTry select{font:inherit;border:1px solid var(--axis);background:var(--card);color:var(--ink);border-radius:7px;padding:8px;min-height:44px}
+#fourTry label{display:flex;align-items:center;justify-content:space-between}
+#fourTry svg{display:block;width:100%;height:166px;margin:8px auto}
+.arrowKey{text-align:center;font-size:14px}
+.arrowKey span:first-child{color:var(--blue)}
+.arrowKey span:last-child{color:var(--red)}
+.turnKeys{display:flex;gap:6px;margin:14px 0}
+.turnKeys button{font:600 16px var(--sans);background:var(--card);border:1px solid var(--rule);color:var(--blue);border-radius:7px;min-height:44px;padding:2px;cursor:pointer;flex:1}
+.turnKeys button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+#arrowReport{min-height:4.5em}
+.trailNext{max-width:680px;margin:12px auto 26px;text-align:right;font:550 15px/1.4 var(--sans)}
+.trailNext a{display:inline-block;padding:12px 0}
+.p6{background:#101d36;color:#f4f8ff;border:1px solid #253957;border-radius:19px;padding:clamp(15px,3vw,24px);font:15px/1.45 var(--sans);text-align:left;letter-spacing:0;min-width:0;box-shadow:0 10px 25px #172e5512;--lit:#68f2cd;--quiet:#b2c4e3;color-scheme:dark}
+.p6 .top6,.p6 .row6,.p6 .bottom6{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.p6 .top6,.p6 .tag6{font:600 12px/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--quiet)}
+.p6 .top6 b{color:var(--lit)}
+.p6 button,.p6 select,.p6 input,.p6 textarea{font:600 16px var(--sans);color:#fff;background:#213656;border:1px solid #415778;border-radius:9px;min-height:44px;padding:8px 12px;cursor:pointer;max-width:100%}
+.p6 button:disabled{opacity:.48;cursor:default}
+.p6 button:not(:disabled):hover,.p6 button[aria-pressed=true]{border-color:var(--lit);color:var(--lit)}
+.p6 button.primary6{background:var(--lit);color:#0c2435;border:0}
+.p6 button.primary6:hover{background:#b1ffe8;color:#0c2435}
+.p6 a{color:var(--lit);font-weight:600;text-decoration:none}
+.p6 :focus-visible{outline:3px solid #ffbd68;outline-offset:2px}
+#mini6{margin:18px 0;padding:16px;max-width:530px}
+#mini6 form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#mini6 input{width:56px;padding:6px;text-align:center;font:600 20px var(--mono);cursor:text;appearance:textfield}
+#mini6 input::-webkit-inner-spin-button{appearance:none}
+#mini6 button{padding:7px 12px}
+#mini6 output{font:600 25px var(--mono);color:var(--lit)}
+#mini6 .bottom6{font:13px/1.45 var(--sans);color:var(--quiet);margin-top:9px}
+#miniLights{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;width:clamp(100px,32%,160px)}
+#miniLights i{height:6px;border-radius:2px;background:#374d70}
+#miniLights i.high6{background:var(--lit);box-shadow:0 0 5px #68f2cd38}
+#miniMessage{font:13px/1.5 var(--mono);flex:1;min-width:112px}
+@media(max-width:380px){#mini6 form{gap:5px}#mini6 input{width:43px}#mini6 button{font-size:14px;padding:6px 9px}#mini6{padding:12px}}
+#sixMain{max-width:1060px;margin:auto;padding:34px var(--gutter) 68px}
+#sixMain h1{font:700 clamp(36px,5.5vw,70px)/1.05 var(--sans);letter-spacing:-.06em;margin:18px 0}
+#sixMain h1 span{color:var(--blue)}
+#sixMain .standfirst{max-width:680px}
+#bench6{margin:28px 0 10px}
+#bench6 select{font-size:15px;padding-inline:8px}
+#bench6 .panels6{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:26px;margin-top:18px}
+#bench6 .read6{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0}
+#bench6 .result6{font:600 54px/1.1 var(--mono);letter-spacing:-.07em}
+#bench6 .binary6{display:flex;gap:4px}
+#bench6 .binary6 span{font:600 clamp(18px,4vw,26px) var(--mono);padding:9px 6px;border-radius:6px;background:#203658;color:#9caecd}
+#bench6 .binary6 span.on6{background:var(--lit);color:#122540}
+#bench6 .reg6{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:12px 0;border-block:1px solid #374d70;margin-bottom:14px}
+#bench6 .reg6 b{display:block;font:600 21px var(--mono);color:white}
+#bench6 .reg6 span{font:12px var(--mono);color:var(--quiet)}
+#bench6 .run6{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+#bench6 .run6 button{padding:6px;flex:1;font-size:15px}
+#bench6 .code6{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#071528;padding:12px;border-radius:8px;font:14px var(--mono)}
+#bench6 .code6 strong{color:var(--lit)}
+#bench6 .explain6{min-height:3em;color:#c7d6ed;font-size:15px}
+#bench6 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:46px;color:var(--lit)}
+#bench6 textarea{width:100%;font:16px/1.5 var(--mono);background:#071528;cursor:text;resize:vertical}
+#bench6 .address6{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+#bench6 .address6 button{font:14px var(--mono);min-width:0;padding:2px 0;min-height:36px}
+#bench6 .address6 button.live6{background:#68f2cd;color:#0e2238}
+#bench6 .address6 button[aria-pressed=true]{outline:2px solid #ffbf66;outline-offset:0}
+#bench6 .note6{font:13px/1.5 var(--mono);color:var(--quiet);margin:12px 0}
+#bench6 .pane6{min-width:0}
+#bench6 .top6 select{text-transform:none;letter-spacing:0}
+#bench6 #gateInfo6{font:14px/1.5 var(--mono);margin:14px 0;color:var(--lit)}
+#bench6 #gateGroup6{min-width:0;max-width:100%;width:100%;margin-top:8px}
+#bench6 .bottom6{margin-top:14px;border-top:1px solid #374d70;padding-top:15px;justify-content:flex-start;gap:8px 22px}
+#bench6 .bottom6 span{color:var(--quiet);font:14px/1.4 var(--mono)}
+#bench6 .bottom6 b{color:white}
+#sixMain .chapter{margin:50px auto}
+#sixMain .copy code{font:0.93em var(--mono);color:var(--blue)}
+#sixMain .copy li{margin:12px 0}
+#sixMain .copy ul{padding-left:21px}
+#runTests6{margin:18px 0}
+#editError6{color:#ffc886}
+@media(max-width:760px){#bench6 .panels6{grid-template-columns:100%;gap:14px}#sixMain{padding-top:25px}#bench6 .address6 button{min-height:39px}#bench6 .explain6{min-height:0}}
+@media(max-width:360px){#bench6 .binary6 span{padding:8px 4px}#bench6 .result6{font-size:42px}}
+.demo6{margin:22px auto}
+.demo6 label{display:flex;gap:10px;align-items:center;min-height:45px;cursor:pointer}
+.demo6 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--lit)}
+.demo6 input[type=range]{display:block;padding:0;width:100%;accent-color:var(--lit)}
+.demo6 output{color:var(--lit);font:600 16px var(--mono)}
+.demo6 .row6{margin:8px 0}
+.gradTrack6{height:9px;background:#344f77;border-radius:6px;overflow:hidden;margin-block:12px}
+#gradientFill6{height:100%;background:var(--lit)}
+</style>
+    <script>
+      // Keep downloaded copies and local previews offline.
+      if (location.hostname === "sethuiyer.github.io") {
+        const tracker = document.createElement("script");
+        tracker.async = tracker.defer = true;
+        tracker.src = "https://beampipe.io/js/tracker.js";
+        tracker.setAttribute("data-beampipe-domain", "sethuiyer.github.io");
+        document.head.append(tracker);
+      }
+    </script>
+  <meta name="description" content="Run a six-bit computer powered by 6,466 NAND gates built from controlled pairwise averaging. Edit assembly and differentiate a real program wire."></head>
+  <body id="top">
+    <a class="skip" href="#story">Skip to the essay</a>
+    <header>
+      <div class="frame">
+        <a
+          class="identity"
+          href="#top"
+          aria-label="Sethu Iyer, back to the top"
+        >
+          <svg
+            width="39"
+            height="39"
+            viewBox="-21 -21 42 42"
+            aria-hidden="true"
+          >
+            <g fill="none" stroke="var(--blue)" stroke-width="1.45">
+              <circle r="17" />
+              <ellipse rx="17" ry="7" transform="rotate(-45)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-22.5)" />
+              <ellipse rx="17" ry="11.5" transform="rotate(-67.5)" />
+            </g>
+            <circle cy="-17" r="3.7" fill="var(--hot)" />
+          </svg>
+          Sethu Iyer
+        </a>
+        <div class="menu">
+          <a href="#bench6">Run CPU</a>
+          <a href="#tests6">Checks</a>
+          <a href="index.html">Part I</a>
+          <a href="part3.html">Part III</a>
+          <span class="divider" aria-hidden="true"></span>
+          <button
+            id="menuToggle"
+            aria-controls="contents"
+            aria-expanded="false"
+          >
+            Contents
+            <svg width="14" height="14" aria-hidden="true" viewBox="0 0 16 16">
+              <path
+                d="m3 6 5 5 5-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </button>
+          <button
+            id="theme"
+            aria-label="Toggle dark mode"
+            title="Toggle dark mode"
+            aria-pressed="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="21"
+              height="21"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                id="moon"
+                d="M21 13.6A9 9 0 0 1 10.4 3 9 9 0 1 0 21 13.6Z"
+              />
+              <g id="sun">
+                <circle cx="12" cy="12" r="4.1" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"
+                />
+              </g>
+            </svg>
+          </button>
+          <nav id="contents" aria-label="Essay contents" hidden>
+            <a href="#wordBook" data-words><b>?</b>Math &amp; machine glossary</a>
+            <a href="#bench6"><b>▶</b>Run the CPU</a>
+<a href="#story"><b>01</b>Follow the carry</a><a href="#wires6"><b>02</b>Inside one cycle</a>
+<a href="#ideas6"><b>03</b>Six experiments</a><a href="#gradTitle6"><b>↳</b>Differentiate a program</a>
+<a href="#isa6"><b>04</b>Assembly</a><a href="#tests6"><b>05</b>Run checks</a>
+<a href="index.html"><b>I</b>Squeezing space</a><a href="part2.html"><b>II</b>Mixing numbers</a><a href="part3.html"><b>III</b>Programming dissipation</a>
+</nav>
+        </div>
+      </div>
+      <div id="readBar" aria-hidden="true"></div>
+    </header>
+<main id="sixMain">
+<div class="eyebrow">Interactive mathematics &nbsp; / &nbsp; Part 04</div>
+<h1>A six-bit CPU built from <span>averaging</span></h1>
+<p class="standfirst">Can you make 63 + 1 equal zero? Run the chip, then try the overflow program. One extra bit decides where it goes next.</p>
+<section id="bench6" class="p6" aria-label="Six-bit exchange processor">
+<div class="top6"><b>Pulse Forge / 06</b>
+<select id="demo6" aria-label="Load a program"><option value="add">Addition · 37 + 5</option><option value="wrap">Overflow · 63 + 1</option><option value="sum">Loop · 1 to 10</option><option value="xor">XOR · 42 and 15</option><option id="custom6" hidden value="custom">Your program</option></select></div>
+<div class="panels6"><div class="pane6">
+<div class="row6"><span id="addr6" class="tag6">RAM[63]</span><span id="status6" role="status"></span></div>
+<div class="read6"><strong class="result6" id="answer6"></strong><div class="binary6" id="binary6"></div></div>
+<div id="regs6" class="reg6"></div>
+<div class="code6"><span id="pos6"></span><strong id="ins6"></strong></div>
+<div class="run6"><button id="run6" class="primary6">Run ▶︎</button><button id="back6">Back</button><button id="step6">Step</button><button id="reset6">Reset</button></div>
+<p id="hint6" class="explain6"></p>
+<details id="edit6"><summary>Edit assembly</summary>
+<textarea id="asm6" rows="9" spellcheck="false" autocorrect="off" autocapitalize="characters" aria-label="Assembly program"></textarea>
+<div class="row6"><button id="load6">Load &amp; reset</button><a href="#isa6">Instructions ↓</a></div><p id="editError6" role="alert"></p>
+</details>
+<details><summary>Memory · 64 words</summary><p class="note6">Pick an address to watch. Each cell shows its value. Addresses run from 0 to 63, left to right.</p><div class="address6" id="ram6"></div></details>
+</div>
+<div class="pane6"><label class="tag6" for="gateGroup6">Inside the last cycle · NAND gates</label>
+<select id="gateGroup6"></select>
+<div id="gates6" class="address6"></div>
+<div id="gateInfo6"></div>
+<p class="note6">Tap any gate to read its two controls. Mint means 1. Each page shows up to 64 outputs, ordered left to right.</p></div></div>
+<div class="bottom6"><span>Exchanges <b id="spent6"></b></span><span>Mixing loss <b id="loss6"></b></span><span>Gates per cycle <b>6,466</b></span></div>
+</section>
+<noscript>Enable JavaScript to run the processor locally.</noscript><div class="wordIntro"><a href="#ideas6">Six experiments ↓</a> · <a href="#gradTitle6">Try the derivative</a> · <a href="#tests6">Verify the CPU</a></div>
+<article>
+<section id="story" class="chapter"><div class="copy"><div class="kicker">01 / Follow the carry</div>
+<h2>Where did 64 go?</h2>
+<div class="wordIntro">Tap a dotted term for a definition. <button type="button" data-words>Browse the glossary →</button></div>
+<p>Choose <strong>Overflow</strong> and press Step twice. A holds 63, which lights all six bits. B holds 1. The large number above is still zero because it watches memory. No one has written there yet.</p>
+<p>Step once more. Adding one flips all six ones to zeros, just as 999 rolls over to 000 on a three-digit counter. The extra 1 lands in C, the carry flag. Z lights too, because the six bits in A are all zero.</p>
+<p>Now watch PC, the program counter. <code>JC save</code> takes the carry as permission to jump over <code>LDI 17</code>. The program stores zero. Try changing 63 to 62 in the editor. Which number reaches memory this time?</p>
+<p>In <a href="part3.html#timeStory">Part III</a>, four bits could just hold the sum from 1 to 5. Six bits can hold the sum from 1 to 10. Choose <strong>Loop</strong> and watch the running total in RAM[63]. It reaches 55 before H, the halt flag, lights.</p>
+</div></section>
+<section class="chapter" id="wires6"><div class="copy"><div class="kicker">02 / Inside a cycle</div>
+<h2>What does a green square cost?</h2>
+<p>Pick a gate after a step. If both controls read 1, its output reads 0. Every square uses the same <a href="part2.html#nandLab">two-pulse NAND</a>. Three fresh wires start at (−8, 1, 1). The first control mixes the first pair. The second mixes the last pair.</p>
+<p>For a control <i>q</i> and duration <i>t</i> in pulse units, each wire travels a fraction (1 − 3<sup>−tq²</sup>)/2 of the initial gap toward its partner. The simulator applies that formula to real wire values. The screen rounds them for us. The next pulse receives the unrounded number.</p>
+<p>Even XOR is built out of four NANDs here. The arithmetic unit passes a carry from the low bit toward the high bit. The same list of exchanges runs for an addition, a branch or a store. Changing the instruction changes which signals survive the selection gates.</p>
+<ul><li><strong>6,466 NANDs</strong> use 12,932 exchanges to prepare the next state.</li>
+<li><strong>405 state bits</strong> include 384 memory bits, 18 bits for A, B and PC, and three flags. Eleven exchanges per bit write the new values back onto the same wires.</li>
+<li><strong>17,387 exchanges</strong> complete a cycle. The five-instruction addition takes 86,935. The 112-cycle loop takes 1,947,344.</li></ul>
+<p>The 640 read-only program bits sit outside that count of state bits. The machine also consumes freshly prepared workspace every cycle. The loss meter adds the decreases in half the sum of squared wire values during exchanges. It excludes preparation, timing and readout. It is a mathematical quantity, measured here without assigning a conversion to joules.</p>
+<p>This is a scheduled simulation. The browser reads the halt flag to stop playback. The circuit itself can continue to apply the same schedule after halt and preserve the state.</p>
+</div></section>
+<section class="chapter" id="ideas6"><div class="copy">
+<div class="kicker">03 / Six experiments</div>
+<h2>What else can a squeeze do?</h2>
+<p>The machine above has a peculiar property. A jump can change the next instruction without changing which pair of wires I touch next. That makes it possible to ask questions about this program that would be awkward to ask of a list of Boolean operations.</p>
+<h3>1. Let the old bit prepare its replacement</h3>
+<p>Suppose I want to write 1 onto a wire whose old value is <i>r</i>. Mixing it with a fixed donor leaves some of the old signal behind. What if I let the old wire choose the donor first?</p>
+<p>Start two other wires at −3 and +3. Let <i>r</i> control their exchange. With λ(<i>r</i>) = (1 − 3<sup>−r²</sup>)/2, the positive donor becomes 3 − 6λ(<i>r</i>). Mix that with the old wire for one pulse.</p>
+<div class="eq major">r′ = 1 + ⅔r − 2λ(r)</div>
+<p>If the old value was 0, the donor stayed at 3. If it was 1, the donor fell to 1. Either way the register now holds 1. An exchange with −2 can then write zero. <a href="part3.html#regLab">Try repeated writes on one wire.</a></p>
+<p>The other wires can still carry information about the previous bit. The register is reusable because we spend fresh prepared signals on each write. A charge-sharing prototype would also need a way to control the conductance, isolate the control wire and recharge the donors. Whether those operations can be built without active devices remains an engineering question.</p>
+<h3 id="gradTitle6">2. Differentiate an assembly program</h3>
+<p>Take the addition example and replace the lowest bit of the first instruction’s operand with a real number <i>x</i>. At zero we compute 36 + 5. At one we compute 37 + 5. The lowest bit of the stored answer must go from 1 to 0 somewhere between them.</p>
+<p>Each pulse is a smooth function. Composing a fixed number of them gives a C<sup>∞</sup> map from the real program wires to the raw contents of RAM. This includes the selection circuits for branches and addresses. We can carry a derivative alongside every wire.</p>
+<div class="p6 demo6">
+<div class="top6"><b>4 cycles</b><span>69,548 exchanges</span></div>
+<label for="grad6">Operand wire x <output id="gx6"></output></label>
+<input type="range" min="0" max="1000" value="500" id="grad6">
+<label><input type="checkbox" id="zoom6"> Zoom in on the transition</label>
+<div class="gradTrack6"><div id="gradientFill6"></div></div>
+<div class="row6">RAM[63] · low wire <output id="gy6"></output></div>
+<div class="row6">Derivative <output id="gd6"></output></div>
+</div>
+<p>Slide across the full range, then switch on the zoom. Around <i>x</i> ≈ 0.5627212181 the slope reaches about −1.42 million. Over much of the remaining range the computed derivative is practically zero. The same restoration that keeps bits readable can leave an optimizer with almost no gradient to follow.</p>
+<details class="math-note"><summary>How the derivative travels through a pulse</summary><div class="copy"><p>Let Δ = f(q)(v − u) with f(q) = (1 − 3<sup>−tq²</sup>)/2. Differentiate with respect to the chosen program wire.</p><p>Δ′ = f(q)(v′ − u′) + t ln(3) q 3<sup>−tq²</sup> q′(v − u).</p><p>Add Δ′ to u′ and subtract it from v′. Only the selected ROM wire starts with derivative 1. All other derivatives start at zero. The probe uses forward-mode differentiation through four fixed cycles. It excludes the display, the assembler and the decision to stop playback.</p></div></details>
+<h3>3. Give a wire a shape as well as a value</h3>
+<p>Imagine two signals that both finish at zero. One was silent. The other declined steadily from 1 over one second. Their integrated squared controls are 0 and ⅓. A gate listening the entire time can tell them apart.</p>
+<p>In the separate <a href="part3.html#waveLab">clockless circuit experiment</a>, each layer promises a common envelope G<sub>k</sub>. A wire carrying bit b obeys x(t)² = b G<sub>k</sub>(t)² throughout the computation. Passing an early bit through XOR with 0 or AND with 1 preserves its logical value while changing its shape to fit the layer.</p>
+<p>Both signs of the same envelope drive the next exchange identically. That freedom depends on the squared control law. The six-bit processor above still uses a timed schedule. Extending the clockless construction to the entire processor remains open.</p>
+<h3>4. Count the pulses, then measure the loss</h3>
+<p>There are 17,387 exchanges in every cycle, even if the instruction is a jump. The list of wire addresses and pulse durations is fixed. The amount of mixing depends on the values on those wires.</p>
+<p>For the two-pulse NAND, loss is 18a + 2ab. Try running a second copy on the complemented inputs. Will the two losses add to a constant?</p>
+<div class="p6 demo6"><div class="top6"><b>Complementary pair</b></div><div class="row6"><label><input id="railA6" type="checkbox" checked> Input A</label><label><input id="railB6" type="checkbox" checked> Input B</label></div>
+<output id="power6" aria-live="polite"></output></div>
+<p>Equal inputs cost 20 units. Unequal inputs cost 18. The pair still reveals whether the inputs agree. Even equal totals would leave the time profile to check. This model gives a fixed access schedule per cycle. It makes no guarantee about hardware leakage or the browser’s execution time.</p>
+<h3>5. Borrow a direction</h3>
+<p>A quarter-turn costs at least four squeezes in the plane. Give the press a third direction and <a href="index.html#third-axis">three become possible</a>. The three settings advance by 150° around the auxiliary axis. In a moving frame the normalized step cubes to the identity, leaving a 450° turn in the original coordinates.</p>
+<p>The extra axis returns cleanly with the same common attenuation. The computer-assisted proof draft gives 0.05574% amplitude left at depth three, versus 0.747% for four planar stages. This is a trade between depth and signal strength. An optical implementation would have to realize the assumed real symmetric contractions.</p>
+<h3>6. Check a range of inputs at once</h3>
+<p>We can represent a zero by any signal from −0.10 to 0.10, and a one by any signal from 0.97 to 1.03. A gate earns the right to feed another gate if every allowed input produces an output inside the promised band.</p>
+<p>In <a href="part2.html#noise">the isolated NAND calculation</a>, an additive error of ±0.01308 after each gate still fits, assuming exact initialization, timing and otherwise ideal pulses. The <a href="part3.html#certificate">register proof</a> uses different assumptions, allowing ±0.0005 per exchange target and ±0.012 at the end of a write.</p>
+<p>For this NAND-only CPU, assume the gate model during computation, the register model during writeback, isolated controls, stable storage and freshly prepared workspace. Induct over gates, then over the 405 writes. Each cycle hands the next cycle valid inputs. That argument extends to any finite run under those assumptions. It says nothing about an omitted error source such as drift on an idle wire.</p>
+<p>The 761-box certificate in Part I proves a geometric optimization step. The processor checks below answer a separate question about concrete execution traces.</p>
+</div></section>
+<section class="chapter" id="isa6"><div class="copy"><div class="kicker">04 / Assembly</div><h2>Write your own program</h2>
+<p>Open <a href="#edit6">Edit assembly</a>. Enter one instruction per line and press Load &amp; reset. Operands range from 0 to 63. A name followed by a colon labels a line. Use a semicolon to start a comment. Unused slots contain HLT.</p>
+<ul><li><code>LDI n</code> and <code>LDB n</code> set A and B. <code>ATB</code> copies A to B, and <code>BTA</code> does the reverse.</li>
+<li><code>LD n</code> reads RAM[n] into A. <code>ST n</code> copies A there.</li>
+<li><code>ADD</code>, <code>SUB</code>, <code>AND</code> and <code>XOR</code> combine A and B into A. They update Z and C. Subtraction sets C when no borrow is needed. Logic clears C.</li>
+<li><code>JMP n</code> jumps unconditionally. <code>JZ n</code> and <code>JC n</code> jump when their flag is 1. Loads and stores leave the flags alone.</li>
+<li><code>NOP</code> and <code>NOP2</code> advance PC. <code>HLT</code> holds it in place. Playback pauses after 256 cycles.</li></ul>
+<p>Try storing a result in address 12 instead. Open Memory and select the fifth cell of the second row.</p>
+</div></section>
+<section id="tests6" class="chapter"><div class="copy"><div class="kicker">05 / Reproduction</div><h2>Check every state wire</h2>
+<p>The checker runs the four examples against a separate integer interpreter. After each cycle it compares all 405 state wires with the expected bits, including three extra cycles after halt. The reference answers never drive the exchange circuit.</p>
+<button class="filled" id="runTests6">Run the checks</button><p id="testReport6" role="status"></p>
+<p>Built by Sethu Iyer · ShunyaBar Labs. <a href="index.html#mini6">Return to the first squeeze</a><span id="save6"> · <a href="squeezing-space-offline.zip" download>Download all four parts</a></span></p>
+</div></section>
+</article></main>
+    <footer>
+      <div class="frame lineup">
+        <span>Sethu Iyer &nbsp; / &nbsp; Part 04</span>
+        <div class="buttons">
+          <a href="part2.html">Read Part II →</a>
+          <a href="part3.html">Read Part III →</a>
+          <a href="part4.html" download="part4.html" id="downloadEssay"
+            >Save for offline reading</a
+          >
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+
+<script>
+(()=>{
+"use strict";
+        const byId = (id) => document.getElementById(id);
+        const PI = Math.PI;
+        const quarter = PI / 2;
+        const deg = (radians) => (radians * 180) / PI;
+        const rad = (degrees) => (degrees * PI) / 180;
+        const clip = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a));
+        const round = (n) => +n.toFixed(4);
+        const put = (id, text) => {
+          byId(id).textContent = text;
+        };
+        const attr = (element, key, val) => element.setAttribute(key, val);
+        const path = (id, d) => attr(byId(id), "d", d);
+        const angleLabel = (angle) =>
+          round(deg(angle)).toFixed(1).replace("-", "−") + "°";
+        const point = (x, y) => round(x) + " " + round(y);
+        const setXY = (id, x, y) => {
+          attr(byId(id), "cx", x);
+          attr(byId(id), "cy", y);
+        };
+        function curve(at, steps = 160, end = 1, start = 0) {
+          let d = "";
+          for (let i = 0; i <= steps; i++) {
+            const u = start + ((end - start) * i) / steps;
+            d += (i === 0 ? "M" : "L") + point(...at(u));
+          }
+          return d;
+        }
+
+        /* A standalone file has no need to send reading or preference data anywhere. */
+        const theme = byId("theme");
+        const root = document.documentElement;
+        function syncTheme() {
+          attr(theme, "aria-pressed", root.dataset.theme === "dark");
+        }
+        syncTheme();
+        theme.addEventListener("click", () => {
+          root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+          syncTheme();
+          try {
+            localStorage.setItem("squeeze-theme", root.dataset.theme);
+          } catch {
+            // The theme still works for this reading session.
+          }
+        });
+        const contents = byId("contents");
+        const menu = byId("menuToggle");
+        function showMenu(open) {
+          contents.hidden = !open;
+          attr(menu, "aria-expanded", open);
+        }
+        menu.addEventListener("click", () => showMenu(contents.hidden));
+        document.addEventListener("click", (event) => {
+          if (!menu.contains(event.target)) showMenu(false);
+        });
+        document.addEventListener("focusin", (event) => {
+          if (!contents.contains(event.target) && event.target !== menu)
+            showMenu(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !contents.hidden) {
+            showMenu(false);
+            menu.focus();
+          }
+        });
+        function scrollProgress() {
+          const length = Math.max(1, root.scrollHeight - window.innerHeight);
+          byId("readBar").style.transform =
+            "scaleX(" + clip(window.scrollY / length) + ")";
+        }
+        window.addEventListener("scroll", scrollProgress, { passive: true });
+        window.addEventListener("resize", scrollProgress);
+        document.addEventListener("toggle", scrollProgress, true);
+        scrollProgress();
+
+if(location.protocol==="file:")byId('downloadEssay').hidden=true;
+})();
+</script><script>
+(()=>{
+"use strict";
+        const ISA =
+          "ADD SUB AND XOR LDI LDB LD ST JMP JZ JC ATB BTA NOP NOP2 HLT".split(
+            " ",
+          );
+        const fuel = [-8, 1, 1, -8, 1, 1, -3, 3, 1, 1, 1, 1, -2];
+        const write = [
+          [0, 3, 4, 1],
+          [0, 4, 5, 1],
+          [1, 6, 7, 1],
+          [1, 7, 8, 1],
+          [0, 9, 10, 1],
+          [2, 0, 10, 1],
+          [5, 0, 11, 2],
+          [5, 0, 12, 2],
+          [5, 0, 13, 2],
+          [5, 0, 14, 2],
+          [8, 0, 15, 1],
+        ];
+        const range = (n, first = 0) =>
+          Array.from({ length: n }, (_, i) => i + first);
+        function buildMachine(persistent) {
+          // The first 405 addresses hold state. Then 64 ten-bit instructions.
+          const initial = Array(1045).fill(0),
+            pulses = [],
+            blocks = [];
+          let cells = 0;
+          function block(label) {
+            blocks.push({ label, first: pulses.length });
+          }
+          function cell(kind, values, links, out) {
+            const base = initial.length;
+            initial.push(...values);
+            cells++;
+            for (const [k, i, j] of links)
+              pulses.push([k, base + i, base + j, 1, kind, cells]);
+            return base + out;
+          }
+          function nand(a, b) {
+            return cell(
+              "NAND",
+              [-8, 1, 1],
+              [
+                [a, 0, 1],
+                [b, 1, 2],
+              ],
+              2,
+            );
+          }
+          function xor(a,b) {
+            const p=nand(a,b);
+            return nand(nand(a,p),nand(b,p));
+          }
+          const inv = (a) => nand(a, a),
+            and = (a, b) => inv(nand(a, b)),
+            or = (a, b) => nand(inv(a), inv(b));
+          const choose = (s, a, b) => nand(nand(a, inv(s)), nand(b, s));
+          const mux = (s, a, b) => a.map((x, i) => choose(s, x, b[i]));
+          function read(addr, data) {
+            for (const pin of addr)
+              data = range(data.length / 2).map((i) =>
+                mux(pin, data[2 * i], data[2 * i + 1]),
+              );
+            return data[0];
+          }
+          function decode(bits) {
+            let d = [inv(bits[0]), bits[0]];
+            for (const x of bits.slice(1))
+              d = [inv(x), x].flatMap((r) => d.map((v) => and(v, r)));
+            return d;
+          }
+          const a=range(6),b=range(6,6),pc=range(6,12),
+            ram=range(64).map(i=>range(6,21+6*i));
+          block("Fetch ROM");
+          const byte=read(pc,range(64).map(i=>range(10,405+i*10)));
+          block("Decode");
+          const op=byte.slice(6),arg=byte.slice(0,6),d=decode(op);
+          const halt=or(20,d[15]),go=inv(halt),arith=and(go,inv(or(op[2],op[3])));
+          const enable=i=>and(go,d[i]);
+          block("ALU");
+          const [sub,logic]=op;
+          let c=sub;
+          const result=a.map((x,i)=>{
+            const y=xor(b[i],sub), t=xor(x,y),sum=xor(t,c);
+            c=nand(nand(x,y),nand(t,c));
+            return choose(logic,sum,choose(sub,and(x,b[i]),xor(x,b[i])));
+          });
+          const carry=and(c,inv(logic)),zero=inv(result.reduce(or));
+          block("Read RAM & registers");
+          let nextA = mux(arith, a, result);
+          const mem = read(arg, ram);
+          for (const [code, value] of [
+            [4, arg],
+            [6, mem],
+            [12, b],
+          ])
+            nextA = mux(enable(code), nextA, value);
+          const nextB = mux(enable(11), mux(enable(5), b, arg), a);
+          const flags = mux(arith, [18, 19], [carry, zero]);
+          block("Branch & advance");
+          const inc = [inv(pc[0])];
+          let cy = pc[0];
+          for (const bit of pc.slice(1)) {
+            inc.push(xor(bit, cy));
+            cy = and(bit, cy);
+          }
+          const jump = or(d[8], or(and(d[9], 19), and(d[10], 18)));
+          const nextPC = mux(halt, mux(jump, inc, arg), pc);
+          block("Stage RAM");
+          const store = enable(7);
+          const memory = decode(arg).flatMap((sel, i) =>
+            mux(and(sel, store), ram[i], a),
+          );
+          // All 405 new values are available before the first write to the old bank.
+          const staged = [
+            ...nextA,
+            ...nextB,
+            ...nextPC,
+            ...flags,
+            halt,
+            ...memory,
+          ];
+          if (persistent) {
+            block("Write back");
+            const clk = initial.push(1) - 1;
+            for (const [r, input] of staged.entries()) {
+              const refs = [r, input, clk, ...range(13, initial.length)];
+              initial.push(...fuel);
+              for (const [k, i, j, duration] of write)
+                pulses.push([refs[k], refs[i], refs[j], duration, "Write", r]);
+            }
+          }
+          blocks.forEach(
+            (b, i) => (b.end = blocks[i + 1]?.first ?? pulses.length),
+          );
+          return {
+            initial: Float64Array.from(initial),
+            pulses,
+            blocks,
+            staged,
+            cells,
+            persistent,
+          };
+        }
+        function assemble(src) {
+          const labels = new Map(),
+            rows = [];
+          src.split(/\r?\n/).forEach((line, i) => {
+            let s = line.split(";")[0].trim().toUpperCase();
+            const m = s.match(/^([A-Z_]\w*):/);
+            if (m) {
+              if (labels.has(m[1]))
+                throw Error("Duplicate label on line " + (i + 1) + ".");
+              labels.set(m[1], rows.length);
+              s = s.slice(m[0].length).trim();
+            }
+            if (s) rows.push({ line: i + 1, words: s.split(/\s+/) });
+          });
+          if (rows.length < 1 || rows.length > 64)
+            throw Error("Use 1 to 64 instructions.");
+          const bytes = rows.map(({ line, words }) => {
+            const [name, arg] = words,
+              op = ISA.indexOf(name),
+              needs = op >= 4 && op <= 10;
+            if (op < 0 || words.length !== (needs ? 2 : 1))
+              throw Error(
+                "Check the instruction and operand on line " + line + ".",
+              );
+            const v = needs
+              ? (labels.get(arg) ??
+                (/^(\d+|0X[0-9A-F]+)$/.test(arg) ? Number(arg) : NaN))
+              : 0;
+            if (!(v >= 0 && v < 64))
+              throw Error(
+                "Expected a label or an integer from 0 to 63 on line " +
+                  line +
+                  ".",
+              );
+            return 64 * op + v;
+          });
+          return bytes.concat(Array(64 - bytes.length).fill(960));
+        }
+        function setup(net, program) {
+          const w = net.initial.slice();
+          program.forEach((byte, i) => {
+            for (let j = 0; j < 10; j++) w[405 + 10 * i + j] = (byte >> j) & 1;
+          });
+          return w;
+        }
+        const mix = (q, t) => -Math.expm1(-Math.log(3) * t * q * q) / 2;
+        function exchange(w, [k, i, j, t]) {
+          const f = mix(w[k], t),
+            gap = w[j] - w[i],
+            delta = f * gap;
+          w[i] += delta;
+          w[j] -= delta;
+          return f * (1 - f) * gap * gap;
+        }
+const net=buildMachine(true),N=net.pulses.length,$=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const programs={
+ add:'LDI 37\nLDB 5\nADD\nST 63\nHLT',
+ wrap:'LDI 63\nLDB 1\nADD\nJC save\nLDI 17\nsave: ST 63\nHLT',
+ sum:'LDI 10\nST 0\nloop: LD 0\nATB\nLD 63\nADD\nST 63\nLD 0\nLDB 1\nSUB\nST 0\nJZ done\nJMP loop\ndone: HLT',
+ xor:'LDI 42\nLDB 15\nXOR\nST 63\nHLT'
+};
+function step(w){
+ w.set(net.initial.subarray(1045),1045);
+ let cost=0;
+ for(const edge of net.pulses)cost+=exchange(w,edge);
+ return cost;
+}
+function val(w,i){let n=0;for(let j=5;j>=0;j--)n=2*n+Number(w[i+j]>.5);return n}
+const bits=n=>n.toString(2).padStart(6,'0'),ramAddr=i=>21+i*6;
+const aluStart=net.blocks[2].first/2;
+function gates(w,start){
+ return range(Math.min(64,net.cells-start)).map(i=>{
+ const e=net.pulses[2*(start+i)],f=net.pulses[2*(start+i)+1];
+ return [w[e[0]],w[f[0]],w[f[2]]];
+ });
+}
+function reference(m,rom){
+ const op=rom[m[2]]>>6,x=rom[m[2]]&63,[a,b,pc]=m;
+ if(m[5]||op===15){m[5]=1;return}
+ m[2]=(pc+1)%64;
+ if(op<4){
+ const r=[a+b,a-b,a&b,a^b][op];
+ m[0]=r&63;m[3]=+(op===0?r>=64:op===1&&a>=b);m[4]=+(m[0]===0);
+ }else if(op===4)m[0]=x;else if(op===5)m[1]=x;else if(op===6)m[0]=m[x+6];else if(op===7)m[x+6]=a;
+ else if(op===8||op===9&&m[4]||op===10&&m[3])m[2]=x;
+ else if(op===11)m[1]=a;else if(op===12)m[0]=b;
+}
+function verify(rom,n){
+ const w=setup(net,rom),m=Array(70).fill(0);
+ let max=0;
+ for(let k=0;k<n;k++){
+ step(w);reference(m,rom);
+ for(let i=0;i<405;i++){
+ const expected=i<18?(m[Math.floor(i/6)]>>(i%6))&1:i<21?m[i-15]:(m[6+Math.floor((i-21)/6)]>>((i-21)%6))&1;
+ const err=Math.abs(expected-w[i]);if(!(err<.01))throw Error('Mismatch at cycle '+(k+1)+', wire '+i);
+ max=Math.max(err,max)
+ }}
+ return max;
+}
+function tangent(x){
+ const w=setup(net,assemble(programs.add)),d=new Float64Array(w.length);
+ w[405]=x;d[405]=1;
+ for(let tick=0;tick<4;tick++){
+ w.set(net.initial.subarray(1045),1045);d.fill(0,1045);
+ for(const edge of net.pulses){
+ const [k,i,j,t]=edge,q=w[k],f=mix(q,t);
+ const df=Math.log(3)*t*q*Math.exp(-Math.log(3)*t*q*q)*d[k];
+ const delta=f*(d[j]-d[i])+df*(w[j]-w[i]);
+ d[i]+=delta;d[j]-=delta;exchange(w,edge);
+ }}
+ return [w[399],d[399]];
+}
+let w,rom,src,timer,clock=0,watched=63,loss=0,selected=aluStart,snap,bank=aluStart;
+const pages=[];
+for(const block of net.blocks.slice(0,-1)){
+ for(let i=block.first/2;i<block.end/2;i+=64){
+ const end=Math.min(i+64,block.end/2);
+ pages.push({start:i,end});
+ $('gateGroup6').add(new Option(block.label+' · '+(i+1)+'–'+end,i));
+ }}
+$('gateGroup6').value=aluStart;
+function gateView(){
+ const {start,end}=pages[$('gateGroup6').selectedIndex];
+ const view=$('gates6');
+ if(view.childElementCount!==end-start){
+ view.replaceChildren();
+ for(let j=start;j<end;j++){
+ const el=document.createElement('button');el.onclick=()=>{selected=+el.dataset.index;gateView()};view.append(el)
+ }}
+ const G=snap?gates(snap,start):[];
+ [...view.children].forEach((b,j)=>{
+ const i=start+j;
+ b.dataset.index=i;
+ const bit=snap?Number(G[j][2]>.5):null;
+ b.textContent=bit??'·';b.disabled=!snap;b.classList.toggle('live6',bit===1);
+ b.setAttribute('aria-label','Gate '+(i+1)+(snap?', output '+bit:''));
+ b.setAttribute('aria-pressed',selected===i);
+ });
+ const v=G[selected-start];
+ $('gateInfo6').textContent=v?'Gate '+(selected+1)+' · NAND('+Number(v[0]>.5)+', '+Number(v[1]>.5)+') → '+Number(v[2]>.5)+' · loss '+(18*Number(v[0]>.5)+2*Number(v[0]>.5)*Number(v[1]>.5)):'Press Step to capture the first cycle.';
+}
+$('gateGroup6').onchange=()=>{selected=+$('gateGroup6').value;gateView()};
+for(let i=0;i<64;i++){
+ const b=document.createElement('button');b.onclick=()=>{watched=i;render()};$('ram6').append(b)
+}
+function ins(k){const op=k>>6;return ISA[op]+(op>=4&&op<=10?' '+(k&63):'')}
+function render(){
+ const a=val(w,0),b=val(w,6),pc=val(w,12),h=w[20]>.5,r=val(w,ramAddr(watched)),end=h||clock>=256;
+ $('run6').textContent=timer?'Pause':end?'Replay':clock?'Resume':'Run ▶︎';
+ $('answer6').textContent=r;$('addr6').textContent='RAM['+watched+']';
+ $('binary6').innerHTML=[...bits(r)].map(x=>'<span class="'+(+x?'on6':'')+'">'+x+'</span>').join('');
+ $('status6').textContent=h?'Halted':end?'Budget reached':timer?'Running':clock?'Paused':'Ready';
+ $('pos6').textContent='Cycle '+clock;
+ $('ins6').textContent=h?'HLT':'Next · '+ins(rom[pc]);
+ $('regs6').innerHTML=[a,b,pc,...[18,19,20].map(j=>+(w[j]>.5))].map((v,i)=>'<span>'+['A','B','PC','C','Z','H'][i]+'<b>'+v+'</b></span>').join('');
+ $('spent6').textContent=fmt(clock*N);$('loss6').textContent=fmt(Math.round(loss));
+ $('step6').disabled=end||!!timer;$('back6').disabled=!clock||!!timer;
+ $('hint6').textContent=clock===0?'Watch A and B load. Memory changes only when a store reaches the selected address.':last;
+ [...$('ram6').children].forEach((el,i)=>{el.textContent=val(w,ramAddr(i));el.setAttribute('aria-label','Word '+i+' holds '+el.textContent);el.setAttribute('aria-pressed',i===watched)});
+ gateView()
+}
+let last='';
+function stop(){clearInterval(timer);timer=null}
+function clearState(){stop();clock=loss=0;snap=null;w=setup(net,rom)}
+function load(source){
+ const compiled=assemble(source);
+ src=source;rom=compiled;watched=63;$('asm6').value=src;$('editError6').textContent='';clearState();render();
+}
+function cycle(){
+ const before=val(w,12),code=rom[before],op=code>>6;
+ w.set(net.initial.subarray(1045),1045);
+ for(let j=0;j<N;j++){
+ if(j===net.cells*2)snap=w.slice(0,1045+3*net.cells);
+ loss+=exchange(w,net.pulses[j]);
+ }
+ clock++;
+ last=ins(code)+' · '+(op===15?'Execution stopped. RAM['+watched+'] holds '+val(w,ramAddr(watched))+'.':op===7?'Stored '+val(w,0)+' at address '+(code&63)+'.':op>=8&&op<=10?'Next address is '+val(w,12)+'.':op===5||op===11?'B now holds '+val(w,6)+'.':op>=13?'Advanced one instruction.':'A now holds '+val(w,0)+'.');
+ if(w[20]>.5||clock>=256)stop();
+}
+$('step6').onclick=()=>{cycle();render()};
+$('back6').onclick=()=>{let target=clock-1;clearState();while(clock<target)cycle();render()};
+$('reset6').onclick=()=>{clearState();render()};
+$('run6').onclick=()=>{
+ if(timer){stop();render();return}
+ if(clock>=256||w[20]>.5)clearState();
+ timer=setInterval(()=>{cycle();render()},$('demo6').value==='sum'?85:440);
+ cycle();render();
+};
+$('demo6').onchange=()=>{stop();load(programs[$('demo6').value]);$('edit6').open=false};
+$('edit6').ontoggle=()=>{if($('edit6').open&&timer){stop();render()}};
+$('load6').onclick=()=>{
+ try{const code=$('asm6').value;load(code);programs.custom=code;$('custom6').hidden=false;$('demo6').value='custom';$('edit6').open=false;$('bench6').scrollIntoView()}
+ catch(e){$('editError6').textContent=e.message}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();render()}});
+const params=new URLSearchParams(location.search),args=['a','b'].map(k=>params.get(k));
+if(args.every(v=>/^\d{1,2}$/.test(v)&&+v<=63)){
+ const [a,b]=args.map(Number);programs.custom='LDI '+a+'\nLDB '+b+'\nADD\nST 63\nHLT';
+ $('custom6').hidden=false;$('demo6').value='custom';
+}
+load(programs[$('demo6').value]);
+$('runTests6').onclick=()=>{
+ try{
+ let checks=0,max=0;
+ for(const [k,n] of Object.entries({add:8,wrap:9,sum:115,xor:8})){
+ max=Math.max(max,verify(assemble(programs[k]),n));checks+=405*n;
+ }
+ $('testReport6').textContent=fmt(checks)+' state-bit comparisons passed. Largest absolute deviation: '+max.toExponential(2)+'.'
+ }catch(e){$('testReport6').textContent=e.message}
+};
+function grad(){
+ const zoom=$('zoom6').checked,t=+$('grad6').value/1000,x=zoom?.5627212181121335+(t-.5)*.000004:t;
+ const [out,slope]=tangent(x);
+ $('gx6').textContent=x.toFixed(zoom?10:3);
+ $('gy6').textContent=out.toFixed(7);
+ $('gd6').textContent=slope.toExponential(4);
+ $('gradientFill6').style.width=Math.max(0,Math.min(100,100*out))+'%';
+}
+$('grad6').oninput=grad;$('zoom6').onchange=()=>{$('grad6').value=500;grad()};grad();
+function rails(){
+ const a=+$('railA6').checked,b=+$('railB6').checked;
+ const direct=18*a+2*a*b,other=18*(1-a)+2*(1-a)*(1-b);
+ $('power6').textContent=direct+' + '+other+' = '+(direct+other)+' loss units';
+}
+$('railA6').onchange=$('railB6').onchange=rails;rails();
+
+})();
+</script><dialog id="wordBook" aria-labelledby="dictTitle" aria-describedby="dictMeaning">
+<div class="dictHead"><h3 id="dictTitle">Glossary</h3><button id="dictClose" autofocus>Close ×</button></div>
+<p id="dictMeaning"></p><button id="dictAll">Browse all terms →</button>
+<input id="dictFind" type="search" aria-label="Search definitions" placeholder="Search a term or symbol"><div id="wordResults"></div></dialog>
+<script>(()=>{
+const terms=[[["Six-bit","six bits","six-bit CPU"],"A six-bit unsigned word holds one of 64 possible values, from 0 to 63."],[["Carry flag"],"The extra bit from an addition. On subtraction it is 1 when no borrow was needed."],[["Derivative","gradient probe"],"The local rate at which an output changes when a chosen input changes by a small amount."],[["Assembly"],"A text notation for the operations the machine can perform. Each line here encodes an instruction in ten bits."],[["C∞"],"A function with continuous derivatives of every order."],[["4-bit", "four-bit"], "Four binary positions encode 16 patterns. As an unsigned number they represent 0 through 15."], [["ALU"], "Arithmetic logic unit. The part of the processor that performs arithmetic and bit operations."], [["Amplitude"], "The size of a signal. In the sheet experiment this is the distance from the origin. Halving it leaves one quarter of its squared magnitude."], [["Anisotropy", "anisotropic"], "The action depends on direction. A press that flattens one axis and leaves the other alone is anisotropic."], [["Area form"], "The rule for weighting a small patch of coordinates when computing area. In the upper half-plane it is ordinary area divided by height squared."], [["Arithmetic mean", "arithmetic–geometric mean inequality"], "Add the numbers and divide by their count. For positive inputs this is at least the geometric mean, with equality when they all agree."], [["Attenuation", "log loss", "logarithmic loss"], "If a fraction ρ of the amplitude survives, D = −ln ρ. Successive scale factors multiply, so their log losses add."], [["Autonomous", "unclocked"], "The rates depend on the current state without an external sequence of switching commands. An initial state and a readout time may still be specified."], [["Band margin"], "The smallest separation between the certified output range and the edge of the accepted bit range. A positive margin leaves room for error."], [["Beltrami coefficient"], "For f(z) = az + b times the conjugate of z, μ = b/a records the distortion after common scale and rotation are removed. At μ = 0 the circle is round again."], [["Big O", "O(N⁻⁴)"], "A bound on the scale of the remaining error. O(N⁻⁴) means that for sufficiently large N its magnitude is at most a constant times 1/N⁴."], [["CPU", "processor"], "Central processing unit. It fetches instructions, interprets them and updates stored values. This model uses scheduled exchanges for those operations."], [["Cayley–Hamilton"], "Every square matrix satisfies its own characteristic polynomial. If that polynomial is λ³ − t, substituting B gives B³ = tI."], [["Compiler"], "A procedure translating a circuit into a wiring plan with prepared states and rates. The waveform compiler also aligns signals arriving from different depths."], [["Complex conjugate"], "Reflect a complex number across the horizontal axis. The conjugate of 3 + 4i is 3 − 4i."], [["Composable", "composition"], "The output of one operation can feed the next. For noisy gates, the output must stay inside the next gate’s accepted input band."], [["Condition number", "condition numbers", "κ"], "The strongest stretch divided by the weakest. If one axis keeps its length and the other shrinks to a tenth, κ = 10."], [["Convex blend", "convex combination"], "A weighted average with nonnegative weights adding to one. The result lies between the inputs."], [["Coupling", "couplings"], "A connection that lets two values change together. Its strength sets how quickly the gap between them shrinks."], [["Curvature"], "A measure of how a space departs from flat geometry. Negative curvature makes neighbouring geodesics starting in different directions spread apart rapidly."], [["Determinant", "determinants", "det"], "Signed area scaling in two dimensions or signed volume scaling in three. A rotation has determinant 1."], [["Differential equation", "differential equations"], "A rule for how fast a quantity changes given the present state and possibly the time. Solving it traces the state over time."], [["Dissipation", "dissipative"], "Here a process can decrease the squared length of the state. Mixing two unequal values brings them closer while keeping their sum fixed."], [["Donor", "donors", "reservoir"], "A prepared wire supplying a value for an exchange. Its value also changes, so another use may need a fresh preparation."], [["Eigenvalue", "eigenvalues", "eigenvector", "eigenvectors"], "If a nonzero arrow v satisfies Av = λv, it is an eigenvector and λ is its eigenvalue. A pulse eigenvalue of 1 leaves that arrow intact."], [["Envelope", "envelopes"], "A shared time profile for wires in one layer. Matching squared profiles gives matching integrated control when the represented bits agree."], [["Equalization", "equalizations", "pairwise averaging"], "Two values move toward each other by equal amounts. In one active gate pulse each moves through one third of their original separation."], [["Equilibrium"], "A state with zero velocity. A small disturbance may decay or grow depending on the dynamics nearby."], [["First variation", "first-order"], "The linear part of a change under a tiny perturbation. A first-order area gain beats a second-order perimeter cost for small moves."], [["Generator", "generators"], "The matrix specifying instantaneous motion. Here A sets the damping rates and the state obeys x′ = −Ax."], [["Geodesic", "geodesics", "hyperbolically straight"], "A locally shortest path. In the disk it follows a diameter or a circular arc meeting the rim at right angles."], [["Geometric mean", "geometric means"], "Multiply n positive numbers and take the nth root. The geometric mean of 2 and 8 is 4."], [["Gradient"], "The vector of partial derivatives. It points toward steepest increase under the chosen distance measure."], [["Gradient flow", "gradient flows"], "A state moves downhill on a potential. For the quadratic xᵀAx/2 with symmetric A the velocity is −Ax."], [["Holonomy"], "The change that remains after travelling a closed path. Here distortion returns to zero while the marked arrow has turned."], [["Hyperbolic plane", "hyperbolic geometry", "hyperbolic"], "Geometry with constant negative curvature. Triangles have angles summing to less than 180°. The missing angle in radians gives area at curvature −1."], [["Imaginary unit"], "i, the number whose square is −1. Multiplying x + iy by i sends (x, y) to (−y, x), a quarter-turn."], [["Implicit function theorem"], "When a constraint responds with nonzero derivative to an adjustable variable, small changes elsewhere can be offset locally by adjusting that variable."], [["Injective", "one-to-one"], "Distinct full input states give distinct full output states. A single register can forget its old bit while other wires still encode the difference."], [["Integral", "integrated rate", "integrate"], "The accumulated area under a curve. For a control q(t) the exchange depends on the area under q(t)²."], [["Internal time"], "The amount of mixing a wire has experienced. For control q it advances at rate q², so intervals with zero control contribute nothing."], [["Interval arithmetic", "interval calculation", "interval checks"], "Keep a lower and upper bound through each operation. Outward rounding ensures the computed range contains the true one."], [["Isometry", "isometries"], "A transformation preserving distances measured with the chosen ruler."], [["Isoperimetric inequality", "isoperimetry"], "A bound on the area a fixed perimeter can enclose. With a fixed number of sides the regular hyperbolic polygon wins here."], [["Isotropic", "isotropic loss"], "The same change in every direction. Shrinking both axes equally costs amplitude without changing the shape."], [["Lagrange multiplier"], "At a smooth constrained optimum the objective gradient is proportional to the constraint gradient. The multiplier is that proportionality constant."], [["Linearized"], "Approximated near a state by keeping only first-order changes. The resulting matrix describes the local evolution of small disturbances."], [["Matrix exponential", "exp(−A)"], "The map obtained by letting the constant differential equation x′ = −Ax run for one unit of time. An eigenvalue λ of A becomes exp(−λ)."], [["Metric", "hyperbolic length"], "A rule for measuring distance. In the upper half-plane a short Euclidean step is divided by the height y."], [["Mixing fraction"], "The fraction of the initial gap that each partner travels. For rate q² over time T, this is (1 − exp(−2q²T))/2."], [["Möbius transformation", "Möbius transformations"], "A map z ↦ (az + b)/(cz + d). Real coefficients with ad − bc = 1 preserve distances in the hyperbolic upper half-plane."], [["NAND"], "A two-input gate that returns 0 only when both inputs are 1. Its output is 1 − AB for bits A and B."], [["Numerical integration"], "Approximating an accumulated area or evolving state by combining calculations over small time steps."], [["Open-loop", "open loop"], "The settings are chosen before the input arrives. In the gate, the pulse times are still scheduled but a stored value changes how fast two other wires mix."], [["Orientation-preserving"], "A counterclockwise triangle stays counterclockwise. Its size and angles can change."], [["Orthogonal", "orthogonally"], "Perpendicular directions have dot product zero. An orthogonal matrix preserves lengths and angles."], [["Oscillator", "oscillation"], "A system with repeated swings. A decaying oscillation may fade, so several observed cycles alone do not establish a sustained clock."], [["Parity"], "Whether the number of ones is odd or even. Repeated XOR returns 1 for odd parity."], [["Passive", "passivity"], "Each step can preserve or reduce any input length. No step can amplify an input."], [["Path Laplacian", "Laplacian"], "The matrix of differences between each node and its neighbours on a chain. Its negative drives neighbouring values toward equality."], [["Perimeter"], "The sum of all side lengths, including repeated traversals. In the upper half-plane each active squeeze contributes twice its directional strength."], [["Phase", "geometric phase"], "The angle of a complex number. Here the accumulated change in the angle of a tells us how far the sheet has turned when its distortion returns to zero."], [["Poincaré disk", "Beltrami disk"], "A model of the hyperbolic plane inside a unit circle. Near the rim the same distance on the page represents a longer journey."], [["Positive definite", "positive-definite", "SPD"], "For every nonzero x, xᵀAx is positive. SPD means symmetric positive definite. A pulse can have this property even when its generator has a zero eigenvalue."], [["Positive semidefinite"], "For a symmetric matrix A, xᵀAx is never negative. Zero is allowed, so some directions may escape damping."], [["Principal angle", "principal terminal angle"], "The representative turn between −π and π. The two endpoints describe the same half-turn."], [["Principal minors"], "Determinants formed by selecting the same row and column indices. The three principal minors of size two supply the linear coefficient of a 3-by-3 characteristic polynomial."], [["Program counter"], "The register identifying which instruction to fetch next."], [["Quadratic convergence"], "Here the leading error is proportional to 1/N². Doubling the pulse count reduces that term by a factor of four."], [["Quadratically"], "In the pulse error calculation, error scales like 1/N². For an AND waveform beginning quadratically, its first nonzero term is proportional to the square of internal time."], [["RAM"], "Random-access memory. An address selects a stored word for reading or writing."], [["ROM"], "Read-only memory. It supplies the instructions of the program."], [["Rank one", "rank-one", "rank two", "rank-two"], "Rank counts independent output directions. A rank-one damping generator acts on one axis. Its exponential still has full rank."], [["Real-linear map", "linear map"], "A rule that respects addition and real scaling. Knowing where it sends the two unit arrows determines what it does to the whole plane."], [["Register", "registers"], "A small group of storage wires holding a value between instructions. Writing changes those same wires."], [["Relaxed problem", "relaxed cost"], "Dropping some constraints admits more candidates. A lower bound for that larger minimization problem still holds for the physical machine."], [["Roots of unity"], "Complex numbers that give 1 when raised to a specified integer power. The fifth roots sit equally spaced around a circle."], [["SL(2, ℝ)", "SL(2, R)"], "The group of real two-by-two matrices with determinant 1. Dividing out the common attenuation puts the planar product in this group."], [["Signed area", "oriented area"], "Area counted with direction and repetition. A second lap in the same direction adds area. Retracing the loop backwards cancels it."], [["Skew part", "skew-symmetric"], "Half the difference between a matrix and its transpose. This part generates infinitesimal rotations, and vanishes for a symmetric generator."], [["Spectral norm", "operator norm"], "The largest output length over all unit input arrows. For a symmetric positive definite matrix this is its largest eigenvalue."], [["Sub-Riemannian distance"], "The shortest path length when only certain instantaneous directions are allowed. Here a rotation has to be assembled from symmetric deformations."], [["Symmetric", "symmetric matrix"], "A real matrix equal to its transpose. It has perpendicular principal directions, so its action can be described axis by axis."], [["Taylor polynomial", "Taylor polynomials", "Taylor expansion", "Taylor"], "A local approximation built from a function’s derivatives. The first nonzero power reveals how slowly a waveform begins to rise."], [["Threshold", "thresholding", "intermediate thresholding"], "Turning a continuous value into a bit by comparing it with a cutoff. Here the next gate uses the actual signal directly."], [["Trace", "traceless"], "Add the entries on the main diagonal. A traceless matrix has sum zero. For a damping generator the trace measures total log loss across all axes."], [["Transpose", "transposed"], "Exchange the rows and columns. Transposing a product reverses the order of its factors."], [["Truth table"], "A list of the output for every input combination. Two binary controls give four cases."], [["Two-wire relaxation", "relaxation"], "A pair of values draws closer over time while preserving its sum. With constant positive coupling the gap decays exponentially."], [["Unit vector", "unit vectors"], "An arrow of length one. It specifies a direction without choosing the strength of a squeeze."], [["Universal", "universality"], "In Boolean logic a universal gate can be combined with copies of itself to express any Boolean function."], [["Upper half-plane"], "All points x + iy with y positive. Its boundary is infinitely far away in the hyperbolic metric."], [["Waveform", "waveforms"], "The entire history of a signal over time. Two wires can finish at 1 yet deliver different amounts of control along the way."], [["XOR"], "Exclusive OR gives 1 when exactly one of two inputs is 1. Equal inputs give 0."], [["arcosh", "arsinh", "cosh", "sinh", "tanh"], "Hyperbolic cosine and sine are the half-sum and half-difference of exp(x) and exp(−x). Their ratio sinh/cosh is tanh. The prefix ar denotes the inverse function."], [["θ", "δ"], "Theta is the desired angle of rotation in the pulse recipe. Delta is the angle between consecutive press settings. They need not agree."], [["λ"], "Lambda is a local variable. In the exchange law it denotes the fraction of the gap travelled by each wire. In a matrix calculation it often denotes an eigenvalue."], [["μ"], "In Part I the Greek letter mu denotes the Beltrami coefficient. Its magnitude measures distortion, and its angle tracks the directions of the distortion in the input plane."], [["π"], "A half-turn is π radians or 180 degrees. A quarter-turn is π/2 radians."], [["ρ"], "In Ballantine’s inequality ρ measures the endpoint displacement, zero for a closed loop. In the three-dimensional theorem ρ instead denotes surviving amplitude."]];
+const dialog=document.getElementById('wordBook'),get=id=>document.getElementById(id),search=get('dictFind'),box=get('wordResults'),title=get('dictTitle'),meaning=get('dictMeaning'),browse=get('dictAll');
+const aliases=new Map();
+terms.forEach(([keys],i)=>keys.forEach(k=>aliases.set(k.toLowerCase(),i)));
+const pattern=Array.from(aliases.keys()).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[()]/g,'\\$&').replaceAll(' ','\\s+')).join('|');
+const re=new RegExp('(?<![\\p{L}\\d])('+pattern+')(?![\\p{L}\\d])','giu');
+function open(){if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+function define(i){
+ const [keys,text]=terms[i];title.textContent=keys[0];meaning.textContent=text;
+ search.hidden=box.hidden=true;meaning.hidden=browse.hidden=false;open();get('dictClose').focus({preventScroll:true});
+}
+function results(){
+ const q=search.value.toLowerCase().trim();box.replaceChildren();
+ terms.forEach(([keys,text],i)=>{
+ if(!keys.join(' ').toLowerCase().includes(q)&&!text.toLowerCase().includes(q))return;
+ const b=document.createElement('button');b.textContent=keys[0];b.onclick=()=>define(i);box.append(b);
+ });
+ if(!box.childElementCount)box.textContent='No matches. Try a shorter word or a symbol.';
+ box.scrollTop=0;
+}
+function list(){
+ title.textContent='Math & machine glossary';meaning.hidden=browse.hidden=true;search.hidden=box.hidden=false;search.value='';results();open();search.focus({preventScroll:true});
+}
+get('dictClose').onclick=()=>dialog.close();browse.onclick=()=>list();search.oninput=results;
+dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
+document.querySelectorAll('[data-words]').forEach(a=>a.onclick=e=>{e.preventDefault();list()});
+for(const section of document.querySelectorAll('article section.chapter:not(#sources):not(#methods)')){
+ const used=new Set();
+ for(const p of section.querySelectorAll('.copy p,.math-note p')){
+ if(p.closest('figure,.lab,.source-list'))continue;
+ const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walk.nextNode())if(!walk.currentNode.parentElement.closest('a,button,code,math,svg,script,sup,sub,output'))nodes.push(walk.currentNode);
+ for(const node of nodes){
+ const text=node.data,frag=document.createDocumentFragment();let start=0;
+ for(const match of text.matchAll(re)){
+ const key=match[0].toLowerCase().replace(/\s+/g,' '),i=aliases.get(key);
+ if(i===undefined||key==='trace'&&/^(?:s? a | the path| out )/.test(text.slice(match.index+5)))continue;
+ if(used.has(i))continue;
+ if(key==='trace'&&!document.getElementById('third-axis'))continue;
+ if(key==='phase'&&['inside','clock','waves','depth'].includes(section.id))continue;
+ used.add(i);frag.append(text.slice(start,match.index));
+ const b=document.createElement('button');b.type='button';b.className='wordHint';b.textContent=match[0];b.setAttribute('aria-label','Define '+match[0]);b.setAttribute('aria-haspopup','dialog');b.onclick=()=>define(i);frag.append(b);start=match.index+match[0].length;
+ }
+ if(start){frag.append(text.slice(start));node.replaceWith(frag)}
+ }
+ }
+}
+})();
+</script></body></html>
