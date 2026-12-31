@@ -2010,6 +2010,65 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 .gateProof{margin:0 0 22px}
 .gateProof summary{cursor:pointer;font-weight:600;color:var(--blue);margin-bottom:12px}
 @media print{button.wordHint{border:0}.wordIntro,.gateActions{display:none}}
+.trail,.fieldNote,.storyStep{font:400 16px/1.5 var(--sans);color:var(--ink);text-align:left;letter-spacing:normal}
+.trail{max-width:680px;margin:28px auto 42px;border-block:1px solid var(--rule);padding:18px 0}
+.trail strong,.storyStep header{display:block;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.075em;color:var(--muted);margin:0 0 8px}
+.trail a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:550;color:var(--ink);min-height:46px}
+.trail a:hover,.trail a:focus-visible{color:var(--blue)}
+.trail a span{font:14px var(--mono);color:var(--blue)}
+.trail a:after{content:"↓";margin-left:auto;color:var(--blue)}
+.fieldNote,.storyStep{background:var(--pale);border-radius:12px;padding:14px 16px;margin:16px auto;max-width:680px}
+.fieldNote strong,.storyStep strong{color:var(--blue)}
+.storyStep .stepTop{font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.storyStep .timeJump,.storyStep .twoValues{display:flex;gap:8px;margin:12px 0}
+.storyStep .timeJump button{flex:1;min-height:46px;font:600 15px var(--sans);background:var(--card);color:var(--blue);cursor:pointer;border:1px solid var(--rule);border-radius:8px}
+.storyStep .timeJump button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.storyStep .twoValues>div{flex:1;color:var(--muted);font-size:14px}
+.storyStep output{font:600 32px var(--mono);display:block;color:var(--ink)}
+.storyStep #storyRead{min-height:4.5em}
+#copyTask{font-size:15px}
+#copyTask strong{display:block;margin-bottom:3px}
+#copyTask[data-win=yes]{border-left:4px solid var(--blue)}
+#noiseQuick{margin:10px 0 16px;font-size:15px}
+#noiseQuick[data-fail=yes]{border-left:4px solid var(--red)}
+#two-pulses,#guessGate,#heightLab,#nandLab,#circuit,#compiler,#loopLab,#regLab,#timeStory,#micro{scroll-margin-top:0}
+.deep details.walk>summary{line-height:1.5;min-height:44px;display:list-item;padding-block:8px}
+#wordBook button{min-height:44px}
+@media(max-width:700px){
+ .trail{margin-block:16px 32px}
+ .chapter .wordIntro{margin-bottom:14px}
+ .copy .wordHint{line-height:inherit;display:inline;vertical-align:baseline}
+ .chapter .math-note summary,.chapter summary{min-height:44px}
+ #loopTools label,#nandLab .reverse,#waveLab label{min-height:44px;display:flex;align-items:center;gap:8px}
+ #trueSize,#reverseOrder,#signed{height:21px;width:21px}
+ #recipe .scroll th,#recipe .scroll td{padding:9px 3px;white-space:normal;line-height:1.3}
+ #recipe .scroll table{font-size:clamp(11.5px,3.35vw,15px)}
+ #recipe .scroll th{font-size:inherit}
+ #program .romList{max-height:180px;overflow-y:auto}
+ #program .monitor .buttons{gap:5px}
+ #moments button{flex:1;min-height:44px}
+ #loopLab .twin{gap:8px}
+ #loopLab .twin svg{max-height:29svh}
+}
+@media print{.trail{display:none} details.walk:not([open])>*{display:block}}
+.cpuKey{font:15px/1.5 var(--sans);color:var(--muted);margin:6px 0 10px}
+.cpuKey summary{color:var(--blue);cursor:pointer;padding:10px 0}
+#timeStory[hidden]{display:none}
+#moments button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.deep details.walk>summary,.cpuKey summary,.deep details>summary,.gateProof summary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:12px}
+#fourTry{margin:20px auto}
+#fourTry select{font:inherit;border:1px solid var(--axis);background:var(--card);color:var(--ink);border-radius:7px;padding:8px;min-height:44px}
+#fourTry label{display:flex;align-items:center;justify-content:space-between}
+#fourTry svg{display:block;width:100%;height:166px;margin:8px auto}
+.arrowKey{text-align:center;font-size:14px}
+.arrowKey span:first-child{color:var(--blue)}
+.arrowKey span:last-child{color:var(--red)}
+.turnKeys{display:flex;gap:6px;margin:14px 0}
+.turnKeys button{font:600 16px var(--sans);background:var(--card);border:1px solid var(--rule);color:var(--blue);border-radius:7px;min-height:44px;padding:2px;cursor:pointer;flex:1}
+.turnKeys button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+#arrowReport{min-height:4.5em}
+.trailNext{max-width:680px;margin:12px auto 26px;text-align:right;font:550 15px/1.4 var(--sans)}
+.trailNext a{display:inline-block;padding:12px 0}
 </style>
     <script>
       // Keep downloaded copies and local previews offline.
@@ -2258,6 +2317,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
         <div><span>Level</span>Beginner</div>
       </div>
       <article>
+<nav class="trail" aria-label="Three experiments"><strong>Just here to play? Try these three</strong><a href="#nandLab"><span>01</span>Reverse the order of two pulses</a><a href="#circuit"><span>02</span>Connect four gates to make XOR</a><a href="#compiler"><span>03</span>Make a circuit that copies A</a></nav>
         <noscript
           ><div class="copy">
             <p>
@@ -2600,8 +2660,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
           <figure class="lab" id="nandLab" aria-labelledby="nandTitle">
             <div class="labtitle" id="nandTitle">Fig. 03 / Build a NAND gate</div>
             <p class="hint">
-              Choose the inputs. Take one step, predict the light, then run the
-              second pulse. Try reversing the order with both switches on.
+              Each active pair moves a third of the way toward each other. Leave both inputs on. Run both pulses, tap Reverse order and repeat. Does the light still go out?
             </p>
             <div class="gate-layout">
               <div class="gate-left">
@@ -2730,7 +2789,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               operations in the order you choose. The last column gives the desired
               answer.
             </figcaption>
-          </figure>
+          </figure><div class="trailNext"><a href="#circuit">Run four gates together ↓</a></div>
           <div class="copy">
             <h3>Read the cases without a table</h3>
             <p>
@@ -2929,7 +2988,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               rounded for display. The next gate receives the full signal. Only the
               final bit uses a threshold, after pulse eight.
             </figcaption>
-          </figure>
+          </figure><div class="trailNext"><a href="#compiler">Invent a two-input gate ↓</a></div>
 
           <div class="copy">
             <p>
@@ -3415,7 +3474,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
                 <button class="action" id="noiseTry" type="button">Try 0.02</button>
               </div>
             </div>
-            <div class="ns-legend" aria-hidden="true">
+            <div id="noiseQuick" class="fieldNote" role="status"></div><div class="ns-legend" aria-hidden="true">
               <span><i class="ns-swatch ns-allowed"></i>Accepted band</span>
               <span><i class="ns-swatch ns-inside"></i>Possible outputs</span>
               <span><i class="ns-swatch ns-outside"></i>Outside band</span>
@@ -3578,6 +3637,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               </div>
               <output id="functionName" aria-label="Function"></output>
             </div>
+            <div class="fieldNote" id="copyTask" aria-live="polite"><strong id="goalCount">Copy A</strong><div id="goalTip"></div></div>
             <div class="compiler-layout">
               <table id="targets">
                 <caption class="visually-hidden">
@@ -3645,7 +3705,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
                 <dd id="wireCount"></dd>
               </div>
               <div>
-                <dt>Rows correct</dt>
+                <dt>Got matches Want</dt>
                 <dd id="matchCount"></dd>
               </div>
             </dl>
@@ -3696,6 +3756,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               a sequence of squeezes. Here a wire does something more. It gets to
               operate the next press.
             </p>
+            <p>But the spare wires started at −8, 1 and 1. Who puts them back? In <a href="part3.html#timeStory">Part III, follow the number 15</a> as a four-bit computer saves its answer and reuses the register that held it.</p>
           </div>
         </section>
         <section class="chapter" id="sources">
@@ -4816,6 +4877,9 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
           );
           const failed = rows.filter((row) => !row.draw(epsilon)).length;
           report.classList.toggle("ns-spill", failed > 0);
+          const quick=panel.querySelector('#noiseQuick');
+          quick.dataset.fail=failed?'yes':'no';
+          quick.textContent='Lowest output for (0, 1) or (1, 0): '+format(mixed.min-epsilon,4)+(failed?' — below 0.97. We lose the guarantee for the next gate.':' — still within the 1 band. Try increasing the error.');
           if (failed) {
             verdict.textContent =
               failed === 1
@@ -4982,7 +5046,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
         function redraw() {
           const program = compile();
           const count = program.gates.length;
-          let correct = 0;
+          let correct = 0, copied = 0;
           for (let row = 0; row < 4; row++) {
             const [a, b] = inputs(row);
             const output = execute(program, a, b);
@@ -5000,6 +5064,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
             tr.cells[2].textContent = output.bit;
             tr.cells[3].textContent = display(output.loss);
             if (output.bit === bit) correct++;
+            if (output.bit === a) copied++;
             if (row === selected) traceList(output.trace);
           }
           for (const p of presets)
@@ -5009,6 +5074,9 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
           put("pulseCount", 2 * count);
           put("wireCount", 2 + 3 * count);
           put("matchCount", correct + " / 4");
+          find("copyTask").dataset.win=copied===4?"yes":"no";
+          put("goalCount","Copy A · "+copied+" of 4 rows match A");
+          put("goalTip",copied===4?"Solved. Flip B in either pair of rows. The output stays equal to A.": "Compare Got with the first input in each row. Tap Want where they differ.");
           const messages = {
             0: "No row is selected. The first two gates build a constant 1 and the third flips it.",
             3: "You made a copy of A. With A held fixed, changing B has no effect on the answer.",

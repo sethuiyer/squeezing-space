@@ -1958,6 +1958,65 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 .gateProof{margin:0 0 22px}
 .gateProof summary{cursor:pointer;font-weight:600;color:var(--blue);margin-bottom:12px}
 @media print{button.wordHint{border:0}.wordIntro,.gateActions{display:none}}
+.trail,.fieldNote,.storyStep{font:400 16px/1.5 var(--sans);color:var(--ink);text-align:left;letter-spacing:normal}
+.trail{max-width:680px;margin:28px auto 42px;border-block:1px solid var(--rule);padding:18px 0}
+.trail strong,.storyStep header{display:block;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.075em;color:var(--muted);margin:0 0 8px}
+.trail a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:550;color:var(--ink);min-height:46px}
+.trail a:hover,.trail a:focus-visible{color:var(--blue)}
+.trail a span{font:14px var(--mono);color:var(--blue)}
+.trail a:after{content:"↓";margin-left:auto;color:var(--blue)}
+.fieldNote,.storyStep{background:var(--pale);border-radius:12px;padding:14px 16px;margin:16px auto;max-width:680px}
+.fieldNote strong,.storyStep strong{color:var(--blue)}
+.storyStep .stepTop{font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.storyStep .timeJump,.storyStep .twoValues{display:flex;gap:8px;margin:12px 0}
+.storyStep .timeJump button{flex:1;min-height:46px;font:600 15px var(--sans);background:var(--card);color:var(--blue);cursor:pointer;border:1px solid var(--rule);border-radius:8px}
+.storyStep .timeJump button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.storyStep .twoValues>div{flex:1;color:var(--muted);font-size:14px}
+.storyStep output{font:600 32px var(--mono);display:block;color:var(--ink)}
+.storyStep #storyRead{min-height:4.5em}
+#copyTask{font-size:15px}
+#copyTask strong{display:block;margin-bottom:3px}
+#copyTask[data-win=yes]{border-left:4px solid var(--blue)}
+#noiseQuick{margin:10px 0 16px;font-size:15px}
+#noiseQuick[data-fail=yes]{border-left:4px solid var(--red)}
+#two-pulses,#guessGate,#heightLab,#nandLab,#circuit,#compiler,#loopLab,#regLab,#timeStory,#micro{scroll-margin-top:0}
+.deep details.walk>summary{line-height:1.5;min-height:44px;display:list-item;padding-block:8px}
+#wordBook button{min-height:44px}
+@media(max-width:700px){
+ .trail{margin-block:16px 32px}
+ .chapter .wordIntro{margin-bottom:14px}
+ .copy .wordHint{line-height:inherit;display:inline;vertical-align:baseline}
+ .chapter .math-note summary,.chapter summary{min-height:44px}
+ #loopTools label,#nandLab .reverse,#waveLab label{min-height:44px;display:flex;align-items:center;gap:8px}
+ #trueSize,#reverseOrder,#signed{height:21px;width:21px}
+ #recipe .scroll th,#recipe .scroll td{padding:9px 3px;white-space:normal;line-height:1.3}
+ #recipe .scroll table{font-size:clamp(11.5px,3.35vw,15px)}
+ #recipe .scroll th{font-size:inherit}
+ #program .romList{max-height:180px;overflow-y:auto}
+ #program .monitor .buttons{gap:5px}
+ #moments button{flex:1;min-height:44px}
+ #loopLab .twin{gap:8px}
+ #loopLab .twin svg{max-height:29svh}
+}
+@media print{.trail{display:none} details.walk:not([open])>*{display:block}}
+.cpuKey{font:15px/1.5 var(--sans);color:var(--muted);margin:6px 0 10px}
+.cpuKey summary{color:var(--blue);cursor:pointer;padding:10px 0}
+#timeStory[hidden]{display:none}
+#moments button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.deep details.walk>summary,.cpuKey summary,.deep details>summary,.gateProof summary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:12px}
+#fourTry{margin:20px auto}
+#fourTry select{font:inherit;border:1px solid var(--axis);background:var(--card);color:var(--ink);border-radius:7px;padding:8px;min-height:44px}
+#fourTry label{display:flex;align-items:center;justify-content:space-between}
+#fourTry svg{display:block;width:100%;height:166px;margin:8px auto}
+.arrowKey{text-align:center;font-size:14px}
+.arrowKey span:first-child{color:var(--blue)}
+.arrowKey span:last-child{color:var(--red)}
+.turnKeys{display:flex;gap:6px;margin:14px 0}
+.turnKeys button{font:600 16px var(--sans);background:var(--card);border:1px solid var(--rule);color:var(--blue);border-radius:7px;min-height:44px;padding:2px;cursor:pointer;flex:1}
+.turnKeys button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+#arrowReport{min-height:4.5em}
+.trailNext{max-width:680px;margin:12px auto 26px;text-align:right;font:550 15px/1.4 var(--sans)}
+.trailNext a{display:inline-block;padding:12px 0}
 </style>
     <script>
       // Keep downloaded copies and local previews offline.
@@ -2290,6 +2349,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
         </p></noscript
       >
       <article>
+<nav class="trail" aria-label="Three experiments"><strong>Just here to play? Try these three</strong><a href="#loopLab"><span>01</span>Reverse a turn or undo it?</a><a href="#heightLab"><span>02</span>Try three squeezes in 3D</a><a href="#two-pulses"><span>03</span>Predict the output of a gate</a></nav>
         <section class="chapter" id="story">
           <div class="copy">
             <div class="kicker">01 &nbsp; The rubber sheet</div>
@@ -2781,6 +2841,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               machine.
             </p>
             <h3>Two equations to follow</h3>
+<p>Keep three quantities in mind. <strong>μ</strong> tells us how squashed the sheet is and in which direction. <strong>θ</strong> tracks the turn. <strong>D</strong> keeps the bill. You can <a href="#loopLab">compare three paths with the same bill</a> before reading the equations.</p>
             <p>
               As the press runs, let θ be the angle of <i>a</i>, counted
               continuously from zero. It may pass a full revolution. The
@@ -3046,6 +3107,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
                 ><input type="checkbox" id="trueSize" /> Show true size</label
               >
             </div>
+            <div class="fieldNote" id="tripRead" aria-live="polite"></div>
             <div class="twin">
               <div>
                 <strong>Distortion disk</strong>
@@ -3196,7 +3258,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
                 >The sheet is magnified to keep its long radius fixed.</span
               >
             </figcaption>
-          </figure>
+          </figure><div class="trailNext"><a href="#heightLab">Try the third axis ↓</a></div>
           <div class="copy">
             <p>
               Watch the two angles early in the trip. The red mark follows
@@ -3937,6 +3999,10 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
           </div>
         </section>
 <section class="chapter deep" id="signed-area"><div class="copy"><div class="kicker">09 &nbsp; The geometric bound</div><h2>What if the loop crosses itself?</h2>
+<p>Imagine drawing a five-pointed star. You went around the middle twice. Did that buy you more turn for the same five squeezes?</p>
+<p>Give each side a length of two on our curved ruler. A regular pentagon encloses <strong>3.906</strong> units of area. The star gets only <strong>1.125</strong>, even with double credit in the middle. The regular polygon still wins.</p>
+<p>Crossings cannot rescue a three-pulse turn either. A finite triangle falls short of the required area π. The proof below covers every number of sides.</p>
+<details class="walk" open><summary>Follow the proof from a squeeze to a signed area</summary>
 <p>Take a pencil and mark two points on the sheet, one at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(1,0)</annotation></semantics></math> and another at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0,1)</annotation></semantics></math>. Turning the first point is easy. The second point is the witness. It has to turn through precisely the same angle and finish at precisely the same distance from the origin. Otherwise the sheet still carries some distortion.</p>
 <p>Let's turn the picture into instructions for a press. I'll use the upper half-plane for the calculation. It's the same hyperbolic plane as the disk above, drawn in coordinates where one squeeze is especially easy to measure.</p>
 <h3 id="one-squeeze-one-side">One squeeze, one side</h3>
@@ -3986,8 +4052,40 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 <p>Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><mn>2</mn><mi>D</mi></mrow><annotation encoding="application/x-tex">L\le2D</annotation></semantics></math>, setting <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>D</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">F_N(2D)=2a</annotation></semantics></math> gives the smallest possible loss for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>2</mn><mo>+</mo><mn>2</mn><mi>a</mi><mi>/</mi><mi>π</mi></mrow><annotation encoding="application/x-tex">N&gt;2+2a/\pi</annotation></semantics></math>.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>N</mi><mo>arcosh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>/</mi><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>cos</mo><mfrac><mrow><mi>π</mi><mo>+</mo><mi>a</mi></mrow><mi>N</mi></mfrac></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">D_N(a)=N\operatorname{arcosh}\left(\frac{\cos(\pi/N)}{\cos\frac{\pi+a}{N}}\right).</annotation></semantics></math></p>
 <p>This is <a href="https://msp.org/pjm/1967/23-3/pjm-v23-n3-p02-s.pdf">Ballantine's planar bound</a> expressed in the units of our machine. The <a href="PassiveRotations-v2.pdf">planar companion paper</a> gives the full signed-area argument.</p>
+</details>
 </div></section>
 <section class="chapter deep" id="recipe"><div class="copy"><div class="kicker">10 &nbsp; The control law</div><h2>Four squeezes you can run</h2>
+<p>Set the press to <strong>0°, 67.5°, 135° and 202.5°</strong>. At each setting leave one axis alone and shrink the other to about 8.64% of its length. Watch the red arrow turn. I’ve drawn the two arrows at equal length so you can still see the last move. The percentage gives the actual size.</p><figure id="fourTry" class="fieldNote">
+<label>Starting arrow <select id="arrowPick"><option>(3, 4)</option><option>(1, 0)</option><option>(0, 1)</option><option>(−2, 1)</option></select></label>
+<svg viewBox="0 0 300 162" role="img" aria-label="Blue starting direction and red current direction, drawn at equal length">
+<circle cx="150" cy="81" r="73" fill="var(--card)" stroke="var(--rule)"/>
+<path d="M60 81H240M150 1V161" stroke="var(--axis)" stroke-dasharray="2 4"/>
+<path id="origDir" d="M0 0H70M61 -5L70 0L61 5" stroke="var(--blue)" stroke-width="3" fill="none"/>
+<path id="endDir" d="M0 0H70M61 -5L70 0L61 5" stroke="var(--red)" stroke-width="3" fill="none"/>
+</svg>
+<div class="arrowKey">Direction only · <span>Start</span> / <span>Now</span></div>
+<div class="turnKeys" role="group" aria-label="Number of squeezes applied"><button>Start</button><button>1</button><button>2</button><button>3</button><button>4</button></div>
+<div id="arrowReport" aria-live="polite"></div>
+</figure>
+<script>
+(()=>{
+const q=document.querySelector('#fourTry'),pick=q.querySelector('select'),keys=[...q.querySelectorAll('button')];
+function show(n){
+ let [x,y]=[[3,4],[1,0],[0,1],[-2,1]][pick.selectedIndex];
+ const a=Math.atan2(y,x),L=Math.hypot(x,y),step=3*Math.PI/8,ratio=Math.exp(-2*Math.acosh(Math.cos(Math.PI/4)/Math.cos(step)));
+ for(let j=0;j<n;j++){
+ const c=Math.cos(j*step),s=Math.sin(j*step),d=(ratio-1)*(x*c+y*s);x+=d*c;y+=d*s;
+ }
+ const b=Math.atan2(y,x);
+ for(const [id,v] of [['origDir',a],['endDir',b]])q.querySelector('#'+id).setAttribute('transform','translate(150 81) rotate('+(-v*180/Math.PI)+')');
+ keys.forEach((el,i)=>el.setAttribute('aria-pressed',i===n));
+ q.querySelector('#arrowReport').textContent=(n?'After '+n+' of 4':'Before the first squeeze')+' · '+(100*Math.hypot(x,y)/L).toFixed(3)+'% of length left. '+(n===4?'A quarter-turn for every starting arrow. Try another.':'Tap '+(n+1)+' to squeeze along '+(n*67.5)+'°.');
+}
+keys.forEach((el,i)=>el.onclick=()=>show(i));pick.onchange=()=>show(keys.findIndex(k=>k.getAttribute('aria-pressed')==='true'));show(1);
+})();
+</script>
+
+<details class="walk" open><summary>Why 67.5° works and how to tune any angle</summary>
 <h3 id="why-the-press-advances-by-67.5">Why the press advances by 67.5°</h3>
 <p>Set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msub><mi>D</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">h=D_N(a)/N</annotation></semantics></math>. At stage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, place the press along the unit vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>j</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mi>δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">q_j=(\cos(j\delta),\sin(j\delta))^\top</annotation></semantics></math> and use</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mfrac><mrow><mo>sgn</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mo>+</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>N</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta=\frac{\operatorname{sgn}(\theta)(\pi+a)}{N}.</annotation></semantics></math></p>
@@ -3996,6 +4094,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 <p>Imagine following the press with a frame that advances one step after every squeeze, including the last. In that frame every step uses the same matrix. Put <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mo>diag</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>h</mi></mrow></msup><mo>,</mo><msup><mi>e</mi><mi>h</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H=\operatorname{diag}(e^{-h},e^h)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mi>R</mi><mrow><mi>−</mi><mi>δ</mi></mrow></msub><mi>H</mi></mrow><annotation encoding="application/x-tex">M=R_{-\delta}H</annotation></semantics></math>. The intermediate frame changes cancel in pairs.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>N</mi><mi>h</mi></mrow></msup><msub><mi>P</mi><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>⋯</mi><msub><mi>P</mi><mn>0</mn></msub><mo>=</mo><msub><mi>R</mi><mrow><mi>N</mi><mi>δ</mi></mrow></msub><msup><mi>M</mi><mi>N</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">e^{Nh}P_{N-1}\cdots P_0=R_{N\delta}M^N.</annotation></semantics></math></p>
 <p>By design <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mi>M</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\det M=1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mi>M</mi><mo>=</mo><mn>2</mn><mo>cos</mo><mi>δ</mi><mo>cosh</mo><mi>h</mi><mo>=</mo><mn>2</mn><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>/</mi><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{tr}M=2\cos\delta\cosh h=2\cos(\pi/N)</annotation></semantics></math>. The two distinct eigenvalues are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>±</mi><mi>i</mi><mi>π</mi><mi>/</mi><mi>N</mi></mrow></msup><annotation encoding="application/x-tex">e^{\pm i\pi/N}</annotation></semantics></math>. Raising both to the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>th power gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>M</mi><mi>N</mi></msup><mo>=</mo><mi>−</mi><mi>I</mi></mrow><annotation encoding="application/x-tex">M^N=-I</annotation></semantics></math>. For our four pulses the frame contributes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>270</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">270^\circ</annotation></semantics></math> and the flip contributes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>. That makes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>450</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">450^\circ</annotation></semantics></math>, one full revolution plus the quarter-turn we wanted.</p>
+</details>
 <h3 id="a-five-unit-arrow-goes-through-the-press">A five-unit arrow goes through the press</h3>
 <p>I ran the four matrices on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(3,4)</annotation></semantics></math>. Multiplication by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> should send it to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-4,3)</annotation></semantics></math>. Here is what actually came out before any magnification.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>0.029878666918</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>0.022409000189</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0.029878666918,\;0.022409000189)</annotation></semantics></math></p>
@@ -4066,17 +4165,21 @@ void main(){
     writeln(&quot;PASS: endpoint, square and determinant assertions&quot;);
 }
 </code></pre></details>
+<details class="walk" open><summary>Compare the tuned pulses with a smooth approximation</summary>
 <p>The program compares two ways to set the pressure. The midpoint version divides the smooth optimum evenly among the pulses. At four stages its normalized matrix misses the target by <strong>1.244</strong> in the worst entry. The tuned schedule adjusts the pressure to close the polygon. Its four-stage error was <strong>2.89 × 10⁻¹⁵</strong> on my run. The midpoint error falls quadratically, reaching <strong>5.08 × 10⁻⁹</strong> at 65,536 stages.</p>
 <p>At large <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> the ratio of two cosines rounds perilously close to one. The program keeps the small difference by using the equivalent expression with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>a</mi><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">t=a/(2N)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mo>+</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">c=(\pi+a)/N</annotation></semantics></math></p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>2</mn><mo>arsinh</mo><msqrt><mfrac><mrow><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>sin</mo><mi>t</mi></mrow><mrow><mo>cos</mo><mi>c</mi></mrow></mfrac></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">h=2\operatorname{arsinh}\sqrt{\frac{\sin(c-t)\sin t}{\cos c}}.</annotation></semantics></math></p>
 <p>The call to <code>expm1</code> does the same job for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>h</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e^{-2h}-1</annotation></semantics></math>. Dividing out the attenuation is a diagnostic step. The physical machine never amplifies a signal.</p>
+</details>
 <h3 id="how-much-is-another-pulse-worth">How much is another pulse worth?</h3>
 <div class="scroll"><table><thead><tr><th>Pulses</th><th>Log loss</th><th>Amplitude left</th><th>Peak κ</th></tr></thead><tbody><tr><td>4</td><td>4.896905</td><td>0.74697%</td><td>11.570427</td></tr><tr><td>5</td><td>4.212410</td><td>1.48106%</td><td>5.392258</td></tr><tr><td>8</td><td>3.737647</td><td>2.38101%</td><td>2.545716</td></tr><tr><td>16</td><td>3.564454</td><td>2.83124%</td><td>1.561359</td></tr><tr><td>64</td><td>3.515586</td><td>2.97304%</td><td>1.116124</td></tr><tr><td>Limit</td><td>3.512407</td><td>2.98250%</td><td>1.000000</td></tr></tbody></table></div>
-<p>The fifth squeeze nearly doubles the surviving radius. By sixteen the machine is already keeping about 95% of what continuous control can save. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>π</mi><mo>+</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">b=\pi+a</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>π</mi><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">d=\sqrt{b^2-\pi^2}</annotation></semantics></math>, expanding the cosine ratio gives</p>
+<p>The fifth squeeze nearly doubles the surviving radius. By sixteen the machine is already keeping about 95% of what continuous control can save. The final column, κ, measures the ratio between the strongest and weakest stretches in a pulse.</p><details class="walk" open><summary>Derive the rate of improvement and the conditioning bound</summary>
+<p id="moreCost">With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mi>π</mi><mo>+</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">b=\pi+a</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>π</mi><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">d=\sqrt{b^2-\pi^2}</annotation></semantics></math>, expanding the cosine ratio gives</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>N</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>d</mi><mo>+</mo><mfrac><mrow><mi>d</mi><msup><mi>b</mi><mn>2</mn></msup></mrow><mrow><mn>6</mn><msup><mi>N</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>N</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">D_N(a)=d+\frac{db^2}{6N^2}+O(N^{-4}).</annotation></semantics></math></p>
 <p>The last column measures the greatest ratio between the strong and weak axes of a single pulse. Even with active gain allowed, dividing every positive definite factor by its largest eigenvalue produces a passive schedule with the same condition numbers. Its log loss is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mi>j</mi></msub><mo>log</mo><msub><mi>κ</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\tfrac12\sum_j\log\kappa_j</annotation></semantics></math>. Hence the geometric mean of the condition numbers is at least <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mn>2</mn><msub><mi>D</mi><mi>N</mi></msub><mi>/</mi><mi>N</mi></mrow></msup><annotation encoding="application/x-tex">e^{2D_N/N}</annotation></semantics></math>. The arithmetic mean and maximum are at least as large. Our equal pulses hit all three bounds simultaneously.</p>
 <p>For instance, five factors giving a half-turn need a peak condition number of at least <strong>25.377</strong>. Compare the five-factor example in <a href="https://arxiv.org/abs/2507.12560">Abdelgalil and Georgiou</a>. The press designer can also read the result backwards. A cap <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">K\ge1</annotation></semantics></math> on every stage limits the principal angle to the smaller of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math> and</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>arccos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>π</mi><mi>/</mi><mi>N</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>cosh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mo>log</mo><mi>K</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>π</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">N\arccos\left(\frac{\cos(\pi/N)}{\cosh((\log K)/2)}\right)-\pi.</annotation></semantics></math></p>
+</details>
 </div></section>
 <section class="chapter deep" id="third-axis"><div class="copy"><div class="kicker">11 &nbsp; A third dimension</div><h2>Can a third axis save a squeeze?</h2>
 <p>Take the same two pencil marks and put them on a block of transparent rubber. Add a third mark directly above the origin. For a moment, allow the press to push the first two marks out of the plane. Can we get them back in just three squeezes?</p>
@@ -4087,14 +4190,15 @@ void main(){
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mo>*</mo></msub><mo>=</mo><mn>0.0005573989791473685</mn><mi>…</mi></mrow><annotation encoding="application/x-tex">\rho_* = 0.0005573989791473685\ldots</annotation></semantics></math></p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mo>*</mo></msub><mo>=</mo><mi>−</mi><mo>log</mo><msub><mi>ρ</mi><mo>*</mo></msub><mo>=</mo><mn>7.492229274372412</mn><mi>…</mi></mrow><annotation encoding="application/x-tex">D_*=-\log\rho_*=7.492229274372412\ldots</annotation></semantics></math></p>
 <p>That is <strong>6.235 times</strong> the amplitude of the rescaled 1968 example. The four-pulse planar machine still keeps <strong>13.40 times</strong> as much as the best three-pulse block. We saved one switch and paid for it in signal.</p>
+<p>Start with the rightward mark. Move the slider to pulse 2, then pulse 3. Can you catch the red height bar disappearing just as the arrow turns upward?</p>
 <figure id="heightLab">
-<figcaption>Follow a mark through the block</figcaption>
+<figcaption>Follow a mark through the block</figcaption><p style="margin:0 0 14px">Three squeezes can turn the sheet if the mark can briefly move up. Slide from 0 to 3. Red shows height, blue shows the two directions on the sheet.</p>
 <label>Starting mark <select id="mark3"><option>Right (1, 0, 0)</option><option>Forward (0, 1, 0)</option><option>Upright (0, 0, 1)</option><option>Arrow (3, 4, 0)</option></select></label>
 <label>After <output id="count3">1 pulse</output><input id="stage3" type="range" min="0" max="3" value="1" step="1"></label>
 <div id="axes3" aria-live="polite"></div>
 <small>Bars share a scale within each step. The numbers give the actual coordinates, without gain.</small>
 <noscript>Enable JavaScript to step through the three matrices.</noscript>
-</figure>
+</figure><div class="trailNext"><a href="#two-pulses">Let a wire control the press ↓</a></div>
 <script>
 (()=>{
  const lab=document.getElementById('heightLab'),mark=lab.querySelector('select'),stage=lab.querySelector('input');
@@ -4115,6 +4219,7 @@ void main(){
 </script>
 
 <p>Watch the third coordinate after the first squeeze. The press has mixed a horizontal displacement into height. The next two settings remove that height while transferring the horizontal displacement to the other axis. Try the upright mark too. Its temporary sideways motion must cancel just as precisely.</p>
+<details class="walk" open><summary>Build the three matrices and check the optimality argument</summary>
 <h3 id="the-exact-recipe">The exact recipe</h3>
 <p>The numbers come from a quadratic. Use the smaller root and form the following quantities. Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> denotes a design parameter, independent of the input vector.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mfrac><mrow><mn>515</mn><mo>+</mo><mn>2</mn><msqrt><mn>3</mn></msqrt></mrow><mn>299</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mo>=</mo><mfrac><mrow><mi>γ</mi><mo>−</mo><msqrt><mrow><msup><mi>γ</mi><mn>2</mn></msup><mo>−</mo><mn>3</mn></mrow></msqrt></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\gamma=\frac{515+2\sqrt3}{299},\qquad z=\frac{\gamma-\sqrt{\gamma^2-3}}2.</annotation></semantics></math></p>
@@ -4136,7 +4241,8 @@ void main(){
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">4(1-w)(1-v)=3(1-wv)^2.</annotation></semantics></math></p>
 <p>Substitute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z=(1-w)/(1-wv)</annotation></semantics></math>. Differentiating the remaining one-variable cost and eliminating the eigenvalue <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> leaves <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mn>2</mn></msup><mo>−</mo><mi>γ</mi><mi>z</mi><mo>+</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z^2-\gamma z+3/4=0</annotation></semantics></math>. Comparing the two candidates picks the smaller root. The three actual presses above attain the bound.</p>
 <p>The <a href="ThreePulse-Source.zip">reproduction package</a> includes the integer verifier, symbolic identities and an 80-digit product check. Run <code>python3 certificate.py</code> with assertions enabled. The interval step uses only the standard library. The mathematical reduction is open for independent review.</p>
-<p>There is still a question I can't answer from this result. Give both machines <strong>four</strong> pulses. The block can always imitate the sheet by damping its third coordinate separately. Can it keep more signal by letting the pencil marks leave the plane?</p>
+</details>
+<p class="aside"><a href="ThreePulse.pdf">Read the proof draft</a> · <a href="ThreePulse-Source.zip">Download the verifier</a></p><p>There is still a question I can't answer from this result. Give both machines <strong>four</strong> pulses. The block can always imitate the sheet by damping its third coordinate separately. Can it keep more signal by letting the pencil marks leave the plane?</p>
 </div></section>
         <section class="chapter" id="computation">
           <div class="copy">
@@ -4198,7 +4304,7 @@ void main(){
 <p>After pulse A the middle wire holds 1 − 3A. Pulse B moves the last wire a third of the difference when B is on. Its new value is 1 + B((1 − 3A) − 1)/3 = <strong>1 − AB</strong>. Only two ones give zero.</p>
 <p>The smooth control law uses rate <i>q</i>² for time (ln 3)/2. For a bit <i>q</i>, that gives exactly the two mixing fractions above. A later gate can use this output directly, with no intermediate thresholding. Each fresh gate still needs its prepared wires.</p></details>
 <p>Now feed that last wire into another gate. How far can we take this before anyone has to read a bit?</p>
-<p>In <a href="part2.html#nandLab">Part II, build the NAND gate</a> and follow four copies into an XOR circuit. Then <a href="part3.html#machine">run <code>sum.asm</code> on the four-bit CPU</a> in Part III. It takes 57 cycles and 211,641 scheduled exchanges to put 5 + 4 + 3 + 2 + 1 into memory. Try to catch the moment the register gives up its old value.</p>
+<p>In <a href="part2.html#nandLab">Part II, reverse the two pulses</a> and see whether the same two inputs still work. Already tried it? <a href="part2.html#circuit">Wire four gates together for XOR</a>. Then <a href="part3.html#machine">run <code>sum.asm</code> on the four-bit CPU</a> in Part III. It takes 57 cycles and 211,641 scheduled exchanges to put 5 + 4 + 3 + 2 + 1 into memory. Try to catch the moment the register gives up its old value.</p>
 <p class="aside"><a href="squeezing-space-offline.zip" download>Download the whole trilogy</a> · Unzip the folder and open <code>index.html</code> to explore all three chapters and the proof files offline.</p>
 <script>
 (()=>{
@@ -5981,6 +6087,17 @@ for(const section of document.querySelectorAll('article section.chapter:not(#sou
  }
  }
 }
+})();
+</script><script>
+(()=>{
+const folds=document.querySelectorAll('.walk');
+if(matchMedia('(max-width:700px)').matches)folds.forEach(f=>f.open=false);
+function reveal(){const target=document.getElementById(location.hash.slice(1));if(!target)return;const f=target.closest('details.walk');if(f&&!f.open){f.open=true;target.scrollIntoView()}}
+reveal();addEventListener('hashchange',reveal);
+const hint=document.getElementById('tripRead');
+function explain(){const m=document.querySelector('[data-trip][aria-pressed=true]').dataset.trip;
+hint.textContent={forward:'Left shows the squeeze, right shows the dot. A full loop turns it 90°. Which brings it home, Reverse or Retrace?',reverse:'Reverse goes all the way around in the other direction. The dot finishes at −90°.',retrace:'Retrace turns back halfway. The return trip cancels the angle, but the shrinking continues. Final turn: 0°.'}[m]}
+document.querySelectorAll('[data-trip]').forEach(b=>b.addEventListener('click',explain));explain();
 })();
 </script></body>
 </html>

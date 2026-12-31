@@ -1946,6 +1946,65 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 .gateProof{margin:0 0 22px}
 .gateProof summary{cursor:pointer;font-weight:600;color:var(--blue);margin-bottom:12px}
 @media print{button.wordHint{border:0}.wordIntro,.gateActions{display:none}}
+.trail,.fieldNote,.storyStep{font:400 16px/1.5 var(--sans);color:var(--ink);text-align:left;letter-spacing:normal}
+.trail{max-width:680px;margin:28px auto 42px;border-block:1px solid var(--rule);padding:18px 0}
+.trail strong,.storyStep header{display:block;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.075em;color:var(--muted);margin:0 0 8px}
+.trail a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:550;color:var(--ink);min-height:46px}
+.trail a:hover,.trail a:focus-visible{color:var(--blue)}
+.trail a span{font:14px var(--mono);color:var(--blue)}
+.trail a:after{content:"↓";margin-left:auto;color:var(--blue)}
+.fieldNote,.storyStep{background:var(--pale);border-radius:12px;padding:14px 16px;margin:16px auto;max-width:680px}
+.fieldNote strong,.storyStep strong{color:var(--blue)}
+.storyStep .stepTop{font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.storyStep .timeJump,.storyStep .twoValues{display:flex;gap:8px;margin:12px 0}
+.storyStep .timeJump button{flex:1;min-height:46px;font:600 15px var(--sans);background:var(--card);color:var(--blue);cursor:pointer;border:1px solid var(--rule);border-radius:8px}
+.storyStep .timeJump button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.storyStep .twoValues>div{flex:1;color:var(--muted);font-size:14px}
+.storyStep output{font:600 32px var(--mono);display:block;color:var(--ink)}
+.storyStep #storyRead{min-height:4.5em}
+#copyTask{font-size:15px}
+#copyTask strong{display:block;margin-bottom:3px}
+#copyTask[data-win=yes]{border-left:4px solid var(--blue)}
+#noiseQuick{margin:10px 0 16px;font-size:15px}
+#noiseQuick[data-fail=yes]{border-left:4px solid var(--red)}
+#two-pulses,#guessGate,#heightLab,#nandLab,#circuit,#compiler,#loopLab,#regLab,#timeStory,#micro{scroll-margin-top:0}
+.deep details.walk>summary{line-height:1.5;min-height:44px;display:list-item;padding-block:8px}
+#wordBook button{min-height:44px}
+@media(max-width:700px){
+ .trail{margin-block:16px 32px}
+ .chapter .wordIntro{margin-bottom:14px}
+ .copy .wordHint{line-height:inherit;display:inline;vertical-align:baseline}
+ .chapter .math-note summary,.chapter summary{min-height:44px}
+ #loopTools label,#nandLab .reverse,#waveLab label{min-height:44px;display:flex;align-items:center;gap:8px}
+ #trueSize,#reverseOrder,#signed{height:21px;width:21px}
+ #recipe .scroll th,#recipe .scroll td{padding:9px 3px;white-space:normal;line-height:1.3}
+ #recipe .scroll table{font-size:clamp(11.5px,3.35vw,15px)}
+ #recipe .scroll th{font-size:inherit}
+ #program .romList{max-height:180px;overflow-y:auto}
+ #program .monitor .buttons{gap:5px}
+ #moments button{flex:1;min-height:44px}
+ #loopLab .twin{gap:8px}
+ #loopLab .twin svg{max-height:29svh}
+}
+@media print{.trail{display:none} details.walk:not([open])>*{display:block}}
+.cpuKey{font:15px/1.5 var(--sans);color:var(--muted);margin:6px 0 10px}
+.cpuKey summary{color:var(--blue);cursor:pointer;padding:10px 0}
+#timeStory[hidden]{display:none}
+#moments button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.deep details.walk>summary,.cpuKey summary,.deep details>summary,.gateProof summary{display:flex;list-style:none;align-items:center;justify-content:space-between;gap:12px}
+#fourTry{margin:20px auto}
+#fourTry select{font:inherit;border:1px solid var(--axis);background:var(--card);color:var(--ink);border-radius:7px;padding:8px;min-height:44px}
+#fourTry label{display:flex;align-items:center;justify-content:space-between}
+#fourTry svg{display:block;width:100%;height:166px;margin:8px auto}
+.arrowKey{text-align:center;font-size:14px}
+.arrowKey span:first-child{color:var(--blue)}
+.arrowKey span:last-child{color:var(--red)}
+.turnKeys{display:flex;gap:6px;margin:14px 0}
+.turnKeys button{font:600 16px var(--sans);background:var(--card);border:1px solid var(--rule);color:var(--blue);border-radius:7px;min-height:44px;padding:2px;cursor:pointer;flex:1}
+.turnKeys button[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+#arrowReport{min-height:4.5em}
+.trailNext{max-width:680px;margin:12px auto 26px;text-align:right;font:550 15px/1.4 var(--sans)}
+.trailNext a{display:inline-block;padding:12px 0}
 </style>
     <script>
       // Keep downloaded copies and local previews offline.
@@ -2181,6 +2240,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
         <div><span>Level</span>Intermediate</div>
       </div>
       <article>
+<nav class="trail" aria-label="Three experiments"><strong>Just here to play? Try these three</strong><a href="#timeStory"><span>01</span>Find the missing 15</a><a href="#regLab"><span>02</span>Overwrite a single wire</a><a href="#micro"><span>03</span>Look inside one ADD instruction</a></nav>
         <section class="chapter" id="story">
           <div class="copy">
             <div class="kicker">01 / The machine</div>
@@ -2191,12 +2251,16 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               supposed to add five numbers.
             </p>
             <p>
-              Go back to cycle 50 of <code>sum.asm</code>. Register A holds 15.
-              One instruction later, <code>ST 15</code> copies it to memory
-              address 15. Then the program borrows A to count down from one to
-              zero. The answer survives in memory as four ones.
+              The number 15 appears twice in this story. One is the answer to our sum. The other is an address, like the number on a locker. <code>ST 15</code> means “copy whatever is in register A into locker 15.” Watch what each one holds.
             </p>
-            <p>
+            <div class="storyStep" id="timeStory">
+<div class="stepTop">sum.asm · Follow the last addition</div>
+<div class="timeJump" role="group" aria-label="Compare completed cycles">
+<button data-cycle="50">50 · Add</button><button data-cycle="51">51 · Store</button><button data-cycle="57">57 · Halt</button></div>
+<div class="twoValues"><div>Register A<output id="storyA"></output></div><div>RAM[15]<output id="storyM"></output></div></div>
+<div id="storyRead"></div>
+</div>
+            <div class="trailNext"><a href="#regLab">Write to the same wire twice ↓</a></div><p>
               Try the last few instructions. The highlighted line is the one the
               computer will read next. The monitor shows the state it will read.
               Addresses use hexadecimal, so F is 15.
@@ -2245,6 +2309,8 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
                   aria-label="CPU cycle"
                 />
                 <div id="registers" class="values"></div>
+                <details class="cpuKey"><summary>What do A, B, PC, C, Z and H mean?</summary>
+                <p>A holds the working result. B holds a second input. PC points to the next instruction. C records carry, Z flags a zero result and H means the machine has halted. The memory addresses A through F below are hexadecimal digits for 10 through 15.</p></details>
                 <div class="legend">Memory · select a word to inspect it</div>
                 <div class="memory" id="memory"></div>
                 <div class="barline">
@@ -2525,7 +2591,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               register, 7–10 pull low-start errors towards one, and 11 writes
               the bit. The last point includes the output disturbance.
             </figcaption>
-          </figure>
+          </figure><div class="trailNext"><a href="#micro">See every exchange inside ADD ↓</a></div>
           <div class="copy">
             <p>
               Real-valued signals need room for error. I use [−0.10, 0.10] for
@@ -2773,6 +2839,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
               been listening all along, those are different messages.
             </p>
             <p>
+              Take a wire that falls steadily from 1 to 0 in one second. Halfway through, its value is ½ and its mixing rate is ¼ of full speed. Across the whole second it delivers the same mixing as a fully active wire for a third of a second. The silent wire delivers none.</p><p>
               The gap in a pair controlled by a moving signal <i>q</i> shrinks
               by a factor of exp(−2<i>K</i> ∫ <i>q</i>² dt). The receiving gate
               remembers an integral. The last sample alone can’t tell you what
@@ -3174,7 +3241,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
             <div class="kicker">Notes / Reproduction</div>
             <h2>Run the checks yourself</h2>
             <p>
-              The entire experiment lives in
+              <span id="saveTrio"><a href="squeezing-space-offline.zip" download>Save all three parts and the proofs</a> for offline use. Unzip the folder and open <code>index.html</code>.</span></p><p>The entire experiment lives in
               <a
                 href="https://github.com/sethuiyer/squeezing-space/blob/main/part3.html"
                 >this HTML file</a
@@ -4037,6 +4104,12 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
             halt = w[14] > 0.5,
             op = ins(program[pc]);
           const watchVal = ram(w, watch);
+          $("timeStory").hidden=key!=="sum";
+          if(key==="sum"){
+            put("storyA",word(w,0));put("storyM",ram(w,15));
+            put("storyRead",cycle===50?"A just added 1 to 14. Memory still holds 14. Tap Store to copy the answer.":cycle===51?"Both hold 15. Will memory change when A goes back to zero? Tap Halt.":cycle===57?"A counted down to zero. Memory kept 15, written as 1111 in binary.": "Cycle "+cycle+". A is the working register. RAM[15] is the last memory slot. Tap 50 to see the sum before it’s stored.");
+            each("[data-cycle]",btn=>btn.setAttribute("aria-pressed",Number(btn.dataset.cycle)===cycle));
+          }
           put("watch", "RAM[" + watch + "]");
           put("result", watchVal);
           put("binary", bin(watchVal));
@@ -4325,7 +4398,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
           slider.addEventListener("input", () => go(+slider.value)),
         );
         each("[data-cycle]", (btn) =>
-          btn.addEventListener("click", () => go(+btn.dataset.cycle)),
+          btn.addEventListener("click", () => {watch=15; go(+btn.dataset.cycle)}),
         );
         $("speed").onchange = () => {
           if (timer) {
