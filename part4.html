@@ -2090,7 +2090,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
         document.head.append(tracker);
       }
     </script>
-  <meta name="description" content="Run a six-bit computer powered by 6,466 NAND gates built from controlled pairwise averaging. Edit assembly and differentiate a real program wire."></head>
+  <meta name="description" content="Run a six-bit computer powered by 6,466 NAND gates built from controlled pairwise averaging. Edit assembly and differentiate a real program wire."><style>#formal6 pre{overflow:auto;font-size:clamp(12px,3.2vw,16px);line-height:1.6;padding:12px;background:#8881}#proofCard6 input[type=number]{width:5em;padding:8px;font-size:16px}#proofOut6{display:block;white-space:pre-line;margin:14px 0;line-height:1.55}#formal6 summary{cursor:pointer;font-weight:bold}</style></head>
   <body id="top">
     <a class="skip" href="#story">Skip to the essay</a>
     <header>
@@ -2171,7 +2171,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
             <a href="#bench6"><b>▶</b>Run the CPU</a>
 <a href="#story"><b>01</b>Follow the carry</a><a href="#wires6"><b>02</b>Inside one cycle</a>
 <a href="#ideas6"><b>03</b>Six experiments</a><a href="#gradTitle6"><b>↳</b>Differentiate a program</a>
-<a href="#isa6"><b>04</b>Assembly</a><a href="#tests6"><b>05</b>Run checks</a>
+<a href="#isa6"><b>04</b>Assembly</a><a href="#formal6"><b>05</b>A proof in Ada</a><a href="#tests6"><b>06</b>Run checks</a>
 <a href="index.html"><b>I</b>Squeezing space</a><a href="part2.html"><b>II</b>Mixing numbers</a><a href="part3.html"><b>III</b>Programming dissipation</a>
 </nav>
         </div>
@@ -2205,7 +2205,7 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 <p class="note6">Tap any gate to read its two controls. Mint means 1. Each page shows up to 64 outputs, ordered left to right.</p></div></div>
 <div class="bottom6"><span>Exchanges <b id="spent6"></b></span><span>Mixing loss <b id="loss6"></b></span><span>Gates per cycle <b>6,466</b></span></div>
 </section>
-<noscript>Enable JavaScript to run the processor locally.</noscript><div class="wordIntro"><a href="#ideas6">Six experiments ↓</a> · <a href="#gradTitle6">Try the derivative</a> · <a href="#tests6">Verify the CPU</a></div>
+<noscript>Enable JavaScript to run the processor locally.</noscript><div class="wordIntro"><a href="#ideas6">Six experiments ↓</a> · <a href="#gradTitle6">Try the derivative</a> · <a href="#formal6">What did we prove?</a></div>
 <article>
 <section id="story" class="chapter"><div class="copy"><div class="kicker">01 / Follow the carry</div>
 <h2>Where did 64 go?</h2>
@@ -2278,7 +2278,43 @@ button.wordHint:hover,button.wordHint:focus-visible{color:var(--blue);background
 <li><code>NOP</code> and <code>NOP2</code> advance PC. <code>HLT</code> holds it in place. Playback pauses after 256 cycles.</li></ul>
 <p>Try storing a result in address 12 instead. Open Memory and select the fifth cell of the second row.</p>
 </div></section>
-<section id="tests6" class="chapter"><div class="copy"><div class="kicker">05 / Reproduction</div><h2>Check every state wire</h2>
+<section id="formal6" class="chapter"><div class="copy">
+<div class="kicker">05 / Formal verification</div>
+<h2>Can a broken adder pass every test?</h2>
+<p>Imagine I snip the carry wire. The machine still prints zero for 63 + 1. In the <a href="#story">program we started with</a>, that one missing bit makes the jump fall through. Memory gets 17 instead of zero.</p>
+<p>Try the fault below. This runs one real cycle of the browser simulator in a fresh copy. The switch forces the carry to zero only at readout. Your program above stays untouched.</p>
+<div class="p6 demo6" id="proofCard6">
+<div class="row6"><label>A <input id="proofA6" type="number" min="0" max="63" value="63"></label><label>B <input id="proofB6" type="number" min="0" max="63" value="1"></label></div>
+<label><input id="fault6" type="checkbox"> Force carry to zero</label>
+<output id="proofOut6" aria-live="polite"></output>
+<button type="button" id="edge6">Try 62 + 1</button>
+</div>
+<p>Checking only the last six bits lets the broken adder pass <strong>all 4,096 pairs</strong>. Checking the carry too catches 2,016 failures. For each A there are exactly A choices of B that overflow, so the count is 0 + 1 + … + 63.</p>
+<h3>Write down what “correct” means</h3>
+<p>Formal verification means proving that a precise model satisfies a precise claim for every input the claim allows. Here the claim fits on one line of Ada. A <em>subtype</em> limits the allowed values. A <em>postcondition</em> says what must hold when the procedure returns.</p>
+<pre><code>subtype Bit is Integer range 0 .. 1;
+subtype Word is Integer range 0 .. 63;
+
+procedure Add (A, B : Word;
+               S : out Word;
+               Carry : out Bit)
+  with Post =&gt; S + 64 * Carry = A + B;</code></pre>
+<p>The ranges do real work. For 63 + 1, the equation alone would accept S = 64 and Carry = 0. A six-bit word cannot hold 64. That leaves exactly one answer, S = 0 and Carry = 1.</p>
+<h3>How two exchanges become a proof</h3>
+<p>Start with the <a href="part2.html">three wires</a> (−8, 1, 1). For exact control bits, an exchange either does nothing or moves each target one third of the way toward its partner. Keep only the values used downstream.</p>
+<pre><code>Middle := 1 + A * ((-8 - 1) / 3);
+Result := 1 + B * ((Middle - 1) / 3);</code></pre>
+<p>Middle is 1 or −2. The second division is exact either way. Substitution gives 1 − A × B, the NAND truth table. Four NANDs give parity, the bit that says whether two inputs differ. Two parity operations and three more NANDs make a one-column adder.</p>
+<p>Call the incoming carry c and the outgoing carry k. Each column promises <strong>digit + 2k = a + b + c</strong>. Multiply the six promises by 1, 2, 4, 8, 16 and 32, then add. The first column hands over 2k. The second receives the same 2k on the opposite side of the equation. Every internal carry cancels that way. The first carry starts at zero. The last survives with weight 64. There’s our Ada contract.</p>
+<details><summary>What does the loop remember?</summary>
+<p>An invariant is a statement that stays true at each pass. At place value P, the Ada code has already written S and has two unprocessed tails X and Y. It keeps <code>S + P × (X + Y + Carry) = A + B</code>. After the first column of 63 + 1 this reads 0 + 2 × (31 + 0 + 1) = 64. After six columns both tails are zero and P is 64.</p></details>
+<h3>Which part is machine-checked?</h3>
+<p><strong>The integer model.</strong> Z3, a solver for logical formulas, looked for a counterexample to each of three claims about the gates, one column and the six linked columns. It returned <code>unsat</code> three times. No allowed assignment violates those claims in the supplied equations.</p>
+<p><strong>The Ada implementation.</strong> I ran the compiled adder with assertions enabled on all 64 × 64 input pairs. Every sum and carry matched. GNATprove checked initialization and termination. Its full proof run could not open a local solver socket, so the functional proof applies to the separately written equations. The translation into Ada remains a separate obligation.</p>
+<p><strong>The browser CPU.</strong> The proof fixes the instruction to ADD and uses exact bits. It says nothing by itself about instruction decoding, writes, floating-point error or noise. The <a href="#tests6">trace checker below</a> exercises those program paths on specific examples. The <a href="part3.html#certificate">register certificate</a> addresses bounded errors under its own assumptions.</p>
+<p><a href="six-bit-ada.zip" download>Download the Ada source, Z3 proof and run instructions</a></p>
+</div></section>
+<section id="tests6" class="chapter"><div class="copy"><div class="kicker">06 / Reproduction</div><h2>Check every state wire</h2>
 <p>The checker runs the four examples against a separate integer interpreter. After each cycle it compares all 405 state wires with the expected bits, including three extra cycles after halt. The reference answers never drive the exchange circuit.</p>
 <button class="filled" id="runTests6">Run the checks</button><p id="testReport6" role="status"></p>
 <p>Built by Sethu Iyer · ShunyaBar Labs. <a href="index.html#mini6">Return to the first squeeze</a><span id="save6"> · <a href="squeezing-space-offline.zip" download>Download all four parts</a></span></p>
@@ -2724,6 +2760,18 @@ if(args.every(v=>/^\d{1,2}$/.test(v)&&+v<=63)){
  $('custom6').hidden=false;$('demo6').value='custom';
 }
 load(programs[$('demo6').value]);
+function showContract6(){
+ const a=$('proofA6').valueAsNumber,b=$('proofB6').valueAsNumber,o=$('proofOut6');
+ if(![a,b].every(x=>Number.isInteger(x)&&x>=0&&x<=63)){o.textContent='Enter two integers from 0 to 63.';return}
+ const w=setup(net,assemble('ADD\nHLT'));
+ for(let i=0;i<6;i++){w[i]=(a>>i)&1;w[6+i]=(b>>i)&1}
+ step(w);
+ const s=val(w,0),c=$('fault6').checked?0:Number(w[18]>.5),v=s+64*c;
+ o.textContent='Sum '+s+' · Carry '+c+'\nLow six bits '+(s===(a+b)%64?'pass':'fail')+'\nFull contract '+(v===a+b?'passes':'fails')+'\n'+s+' + 64 × '+c+' = '+v+(v===a+b?'':' ≠ '+(a+b));
+}
+for(const id of ['proofA6','proofB6','fault6'])$(id).oninput=showContract6;
+$('edge6').onclick=()=>{const a=$('proofA6').value==='62'?63:62;$('proofA6').value=a;$('proofB6').value=1;$('edge6').textContent='Try '+(125-a)+' + 1';showContract6()};
+showContract6();
 $('runTests6').onclick=()=>{
  try{
  let checks=0,max=0;
